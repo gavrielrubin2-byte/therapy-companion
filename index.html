@@ -475,7 +475,7 @@ const say = (kind, text) => { view.flash = [kind, text]; };
 
 function shell(content) {
   const staff = view.who === "c";
-  const more = staff ? [["apps", "Tools & video visits"], ["billing", "Billing & insurance"], ["forms", "Forms & intake"], ["sharing", "Sharing & automation"], ["settings", "Settings"], ["audit", "Activity log"]]
+  const more = staff ? [["apps", "Tools & video visits"], ["reports", "Practice reports"], ["billing", "Billing & insurance"], ["forms", "Forms & intake"], ["sharing", "Sharing & automation"], ["settings", "Settings"], ["audit", "Activity log"]]
     : [["apps", "Tools & video visits"], ["billing", "Billing & payments"], ["forms", "Forms & documents"], ["assistant", "AI relationship assistant"], ["settings", "Settings"], ["help", "Help & safety"]];
   const tabs = [["home", "Home"], ["sessions", "Sessions"], ["summaries", "Patient Summaries"], ["activities", "Activities"], ["contact", unreadMsgs(view.who) ? `Messages (${unreadMsgs(view.who)})` : "Messages"]];
   return `<header class="topbar"><div class="topbar-inner">
@@ -1845,7 +1845,14 @@ function afterGenerated(s) {
   S.summaries.forEach((x) => { if (x.sessionId === s.id && x.status === "approved") x.status = "superseded"; });
   m.status = "approved"; s.status = "summary_approved"; log("summary.auto_approved"); enqueue(s, "summary", m.id); return true;
 }
-function afterApproved(s) { if (sharing().summary !== "manual") { const m = latestSummary(s.id, true); if (m) enqueue(s, "summary", m.id); } }
+// approving a summary also files the progress note (in the chosen style) and the approved summary to the session record
+function fileOnApprove(s) {
+  const m = latestSummary(s.id, true); if (!m) return;
+  const fmt = S.noteFormat || "soap", key = s.id + ":" + fmt, rec = T_().savedNotes;
+  if (!rec[key]) rec[key] = { text: noteText(fmt, s, m).replace("AI draft for clinician review. Not a clinical finding until you review and save it.", `Approved by ${S.people.c.name} on ${fmtDT(Date.now())}.`), at: iso(Date.now()), auto: true };
+  s.record = { summaryId: m.id, noteKey: key, approvedAt: iso(Date.now()) }; log("note.saved_on_approval");
+}
+function afterApproved(s) { fileOnApprove(s); if (sharing().summary !== "manual") { const m = latestSummary(s.id, true); if (m) enqueue(s, "summary", m.id); } }
 function afterProposed(s) {
   const st = sharing(); if (st.activity === "manual") return;
   const std = new Set(LIB.map((l) => l.kind));
@@ -2075,10 +2082,10 @@ async function act(el) {
       log("activities.generated"); save(); view.busy = null;
       say(note || n2 ? "warn" : "ok", note || n2 || "Draft summary and proposed activities are ready for your review."); render(); document.getElementById("summary")?.scrollIntoView({ behavior: "smooth" }); return;
     }
-    case "approve": { const m = draftOrApproved(s.id); S.summaries.forEach((x) => { if (x.sessionId === s.id && x.status === "approved") x.status = "superseded"; }); m.status = "approved"; s.status = "summary_approved"; log("summary.approved"); afterApproved(s); save(); say("ok", "Approved and saved as the official record. You can now share selected parts."); render(); return; }
+    case "approve": { const m = draftOrApproved(s.id); S.summaries.forEach((x) => { if (x.sessionId === s.id && x.status === "approved") x.status = "superseded"; }); m.status = "approved"; s.status = "summary_approved"; log("summary.approved"); afterApproved(s); save(); say("ok", `Approved and saved as the official record, along with your ${NOTE_FORMATS[S.noteFormat || "soap"].name} progress note. You can now share selected parts.`); render(); return; }
     case "save-summary": {
       const sections = Object.fromEntries(SECTIONS.map(([k]) => [k, document.getElementById("e-" + k).value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.startsWith("~") ? { text: l.replace(/^~\s*/, ""), basis: "interpretation" } : { text: l, basis: "stated" })]));
-      const ap = el.dataset.approve === "1"; newSummary(s, sections, "counselor", null, ap); log(ap ? "summary.approved" : "summary.edited"); if (ap) afterApproved(s); save(); say("ok", ap ? "Edited summary approved." : "Draft saved."); render(); return;
+      const ap = el.dataset.approve === "1"; newSummary(s, sections, "counselor", null, ap); log(ap ? "summary.approved" : "summary.edited"); if (ap) afterApproved(s); save(); say("ok", ap ? `Edited summary approved and saved, along with your ${NOTE_FORMATS[S.noteFormat || "soap"].name} progress note.` : "Draft saved."); render(); return;
     }
     case "share": {
       const m = latestSummary(s.id, true); let n = 0;
@@ -2272,7 +2279,7 @@ function noteFormatCard(s, sum) {
     <p class="hint"><strong>${esc(f.name)}:</strong> ${esc(FORMAT_GUIDE[fmt].why)} ${T_().aiNotes[s.id + ":" + fmt] ? "Drafted by Claude in this style." : useAI() ? "" : "Written in this style by the offline engine from your notes. Turn on Claude for a fuller draft."}</p>
     ${busy("note", "Claude is writing the " + f.name + " note…")}
     ${f.parts.map(([l, label], i) => `<div class="section-block"><h3><span class="badge info" style="margin-right:6px">${esc(l)}</span>${esc(label)}</h3><p class="hint" style="margin-top:-4px">${esc(FORMAT_GUIDE[fmt].parts[i])}</p>${S.noteShape === "narrative" && parts[i].length ? `<p>${parts[i].map((x) => x.basis === "interpretation" ? `<em class="item interp">${esc(x.text)} (interpretation: verify)</em>` : esc(x.text)).join(" ")}</p>` : parts[i].map(item).join("") || `<p class="notice warn" style="margin:6px 0">${esc(NOTE_GAPS[label] || "Nothing in the notes for this section.")}</p>`}</div>`).join("")}
-    ${saved ? `<p class="notice ok">You saved a ${esc(f.name)} note for this session on ${esc(fmtDT(saved.at))}.</p>` : ""}
+    ${saved ? `<p class="notice ok">${saved.auto ? `Saved to the session record when you approved the summary` : `You saved this ${esc(f.name)} note`} on ${esc(fmtDT(saved.at))}.</p>` : ""}
     <details ${view.noteEdit ? "open" : ""}><summary>Edit before saving</summary><label for="note-edit">${esc(f.name)} note</label><textarea id="note-edit" class="tall">${esc(saved ? saved.text : noteText(fmt, s, sum))}</textarea>
       <div class="btn-row">${btn("Save to session record", "save-note")}${saved ? btn("Start again from the draft", "reset-note", "", "btn quiet") : ""}</div></details>
     <div class="btn-row">${useAI() ? btn((T_().aiNotes[s.id + ":" + fmt] ? "Redraft" : "Draft") + " this " + f.name + " note with Claude", "ai-note") : ""}${btn("Copy " + f.name + " note", "copy-note", "", "btn secondary")}</div>
@@ -2312,6 +2319,7 @@ const TOOL_GROUPS = [
     ["payment", "Payments", "Invoices, saved cards, AutoPay and superbills.", "all"],
     ["files", "File sharing", "Send and receive documents with your counselor.", "all"],
     ["fax", "Fax", "Send records to a fax number with a cover sheet.", "c"],
+    ["reports", "Practice reports", "Caseload, attendance, revenue, claims and notes awaiting review.", "c"],
   ]],
 ];
 const T_ = () => S.tools;
@@ -2426,7 +2434,7 @@ function faxPage() {
       ${btn("Send fax", "fax-send")}</section>
     ${T_().faxes.length ? `<h2>Sent</h2><ul class="list">${T_().faxes.map((f) => `<li class="row between"><span>${esc(f.doc)} to ${esc(f.to)} · ${esc(f.num)}<br><small class="muted">${esc(fmtDT(f.at))}</small></span>${badge("Sent (simulated)", "ok")}</li>`).join("")}</ul>` : ""}`;
 }
-const TOOL_PAGES = { apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
+const TOOL_PAGES = { reports: reportsPage, apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
 const TOOL_LINKS = { assess: (c) => c ? ["activities", "outcomes"] : ["activities", "checkins"], worksheets: (c) => c ? ["activities", "exercises"] : ["activities", null], consent: () => ["more", "forms"], payment: () => ["more", "billing"] };
 
 function toolsAct(a, el) {
@@ -2463,8 +2471,11 @@ function toolsAct(a, el) {
       T_().waiting = T_().waiting.filter((w) => w.who !== view.who); T_().waiting.push({ who: view.who, appt: ap.id, at: iso(Date.now()) }); log("waiting_room.checked_in");
       notify("c", "care", `${nameOf(view.who)} is in the waiting room.`); say("ok", "You're checked in. Your counselor will bring you in shortly."); return true;
     }
-    case "admit": T_().waiting = T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
-    case "join-call": T_().waiting = T_().waiting.filter((w) => w.who !== view.who); view.callWith = "c"; view = { ...view, page: "call", flash: null }; return true;
+    case "admit": T_().waiting = el.dataset.who === "both" ? [] : T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
+    case "room-save": { const r = room(); r.name = document.getElementById("room-name").value.trim() || r.name; r.welcome = document.getElementById("room-welcome").value.trim(); log("waiting_room.customized"); say("ok", "Waiting room saved. Sign in as a patient to see it."); return true; }
+    case "dev-test": if (view.devTest) { view.devTest = false; stopStream("cam"); return "render"; }
+      view.devTest = true; navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then((st) => { media.cam = st; render(); }, () => render()); return "render";
+    case "join-call": view.callJoint = nextVisit(view.who)?.attendees === "both"; T_().waiting = T_().waiting.filter((w) => w.who !== view.who); view.callWith = "c"; view = { ...view, page: "call", flash: null }; return true;
     case "cam": if (media.cam) { stopStream("cam"); render(); return false; }
       navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then((st) => { media.cam = st; view.muted = false; render(); }, () => { say("warn", "The camera wasn't allowed or isn't available. You can still try the rest of the room."); render(); }); return false;
     case "mute": view.muted = !view.muted; media.cam?.getAudioTracks().forEach((tr) => { tr.enabled = !view.muted; }); return "render";
@@ -2517,22 +2528,57 @@ function toolsAct(a, el) {
 const media = { cam: null, screen: null };
 const stopStream = (k) => { media[k]?.getTracks().forEach((tr) => tr.stop()); media[k] = null; };
 const nextVisit = (who) => S.appointments.filter((a) => a.status === "scheduled" && (a.attendees === who || a.attendees === "both") && new Date(a.when) > new Date(Date.now() - 3600e3)).sort((a, b) => a.when.localeCompare(b.when))[0];
+const room = () => (T_().room ??= { name: S.practice.name.replace(" (demo)", ""), welcome: "Welcome. Please find a quiet, private spot. I'll bring you in shortly." });
+function deviceCheck() {
+  if (!view.devTest) return btn("Test camera, microphone and connection", "dev-test", "", "btn secondary");
+  const net = navigator.connection?.effectiveType, v = media.cam?.getVideoTracks().length, au = media.cam?.getAudioTracks().length;
+  return `<div class="call-tile" style="max-width:320px;margin:8px 0">${media.cam ? '<video id="v-self" autoplay playsinline muted></video>' : '<div class="call-avatar">You</div>'}</div>
+    <ul class="list"><li>${v ? "✓ Camera is working" : "✗ Camera not found or not allowed"}</li><li>${au ? "✓ Microphone is working" : "✗ Microphone not found or not allowed"}</li>
+    <li>${navigator.onLine ? `✓ Online${net ? ` (connection looks like ${esc(net)})` : ""}` : "✗ You appear to be offline"}</li></ul>${btn("Done testing", "dev-test", "", "btn quiet")}`;
+}
+function reportsPage() {
+  syncBilling();
+  const now = Date.now(), d30 = now - 30 * 864e5, ap = S.appointments, b = B_();
+  const done = ap.filter((a) => a.status === "completed"), done30 = done.filter((a) => new Date(a.when) > d30), canc = ap.filter((a) => a.status === "cancelled");
+  const upcoming = ap.filter((a) => a.status === "scheduled" && new Date(a.when) > now);
+  const attend = done.length + canc.length ? Math.round(100 * done.length / (done.length + canc.length)) : 100;
+  const charges = b.items.reduce((t, i) => t + (+i.fee || 0), 0), collected = b.payments.reduce((t, p) => t + (+p.amount || 0), 0), owed = balanceOf("A") + balanceOf("B");
+  const claimsBy = b.claims.reduce((m, c) => (m[c.status] = (m[c.status] || 0) + 1, m), {});
+  const notesDue = S.sessions.filter((x) => x.status !== "summary_approved");
+  const tile = (n, l) => `<div class="tile"><strong style="font-size:1.6rem;font-family:var(--serif)">${n}</strong><span>${esc(l)}</span></div>`;
+  const rows = [["Sessions completed (30 days)", done30.length], ["Upcoming sessions", upcoming.length], ["Attendance rate", attend + "%"], ["Charges", money(charges)], ["Collected", money(collected)], ["Patient balances owed", money(owed)], ["Notes awaiting review", notesDue.length]];
+  const csv = "data:text/csv;charset=utf-8," + encodeURIComponent([["Measure", "Value"], ...rows].map((r) => r.map((x) => `"${x}"`).join(",")).join("\n"));
+  return toolHead("Practice reports", "How the practice is doing, from this demo's fictional records.") +
+    `<h2>Caseload</h2><div class="grid">${tile(done30.length, "sessions completed in the last 30 days")}${tile(upcoming.length, "upcoming sessions")}${tile(attend + "%", "attendance (completed vs. cancelled)")}${tile(Object.keys(S.people).length - 1, "active patients")}</div>
+    <h2>Money</h2><div class="grid">${tile(money(charges), "charges")}${tile(money(collected), "collected from patients and insurance")}${tile(money(owed), "owed by patients")}${tile(Object.entries(claimsBy).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(", ") || "None", "insurance claims")}</div>
+    <h2>Documentation</h2><div class="card">${notesDue.length ? `<ul class="list">${notesDue.map((x) => `<li class="row between"><span>${esc(fmtDate(x.date))} · ${x.type === "joint" ? "Joint" : "Individual (" + esc(nameOf(x.subject)) + ")"}</span>${btn("Open", "open-session", `data-id="${x.id}"`, "btn secondary")}</li>`).join("")}</ul>` : '<p class="muted">All notes are reviewed.</p>'}</div>
+    <div class="btn-row"><a class="btn secondary" href="${csv}" download="practice-report.csv">Download report (CSV)</a></div>`;
+}
 function waitingPage() {
-  const staff = view.who === "c", q = T_().waiting;
-  if (staff) return toolHead("Waiting room", "Patients who checked in for a video visit. Bring them in when you're ready.") +
-    `<section class="card"><ul class="list">${q.map((w) => `<li class="row between"><span><strong>${esc(nameOf(w.who))}</strong><br><small class="muted">Checked in ${esc(fmtDT(w.at))}</small></span>${btn("Start visit", "admit", `data-who="${w.who}"`)}</li>`).join("") || '<li class="muted">Nobody is waiting. Sign in as Jordan or Sam and check in to see it work.</li>'}</ul></section>
-    <p class="hint">Patients join from a link with no app or account to install. Each practice has its own private room link.</p>`;
+  const staff = view.who === "c", q = T_().waiting, r = room();
+  if (staff) return toolHead("Waiting room", "Patients who checked in for a video visit. Bring them in one at a time, or together for a joint session.") +
+    `<section class="card"><ul class="list">${q.map((w) => `<li class="row between"><span><strong>${esc(nameOf(w.who))}</strong><br><small class="muted">Checked in ${esc(fmtDT(w.at))}</small></span>${btn("Start visit", "admit", `data-who="${w.who}"`)}</li>`).join("") || '<li class="muted">Nobody is waiting. Sign in as Jordan or Sam and check in to see it work.</li>'}</ul>
+      ${q.length > 1 ? `<div class="btn-row">${btn(`Start joint visit with all ${q.length}`, "admit", 'data-who="both"')}</div>` : ""}</section>
+    <section class="card"><h2 style="margin-top:0">Your waiting room</h2><p class="muted">What patients see while they wait.</p>
+      <label for="room-name">Room name</label><input type="text" id="room-name" value="${esc(r.name)}">
+      <label for="room-welcome">Welcome message</label><textarea id="room-welcome" rows="3">${esc(r.welcome)}</textarea>
+      <div class="btn-row">${btn("Save waiting room", "room-save")}</div></section>
+    <p class="hint">Patients join from your room link in any browser, with no app or account to install. Joint sessions put both partners and you in one call, each from their own device.</p>`;
   const ap = nextVisit(view.who), waiting = q.some((w) => w.who === view.who);
-  return toolHead("Waiting room", "Check in for your video visit and wait here until your counselor brings you in.") +
-    `<section class="card">${ap ? `<p><strong>${esc(fmtDT(ap.when))}</strong> · ${esc(ap.format)} with ${esc(S.people.c.name)}</p>` : '<p class="muted">No upcoming visit. You can still try the room.</p>'}
-      ${waiting ? `<p class="notice info">You're checked in. ${esc(S.people.c.name)} will bring you in shortly.</p><p class="hint">Before you start: find a private place where you won't be overheard, and test your camera below.</p>${btn("Join now (demo shortcut)", "join-call")}` : btn("Check in", "check-in", ap ? "" : "disabled", "btn big")}</section>`;
+  return toolHead(r.name, "") +
+    `<section class="card tint"><p style="margin:0">${esc(r.welcome)}</p><p class="hint">${esc(S.people.c.name)}</p></section>
+    <section class="card">${ap ? `<p><strong>${esc(fmtDT(ap.when))}</strong> · ${ap.attendees === "both" ? "Joint" : "Individual"} · ${esc(ap.format)} with ${esc(S.people.c.name)}</p>` : '<p class="muted">No upcoming visit. You can still try the room.</p>'}
+      ${waiting ? `<p class="notice info">You're checked in. ${esc(S.people.c.name)} will bring you in shortly.</p>${btn("Join now (demo shortcut)", "join-call")}` : btn("Check in", "check-in", ap ? "" : "disabled", "btn big")}</section>
+    <section class="card"><h2 style="margin-top:0">Check your setup</h2><p class="muted">Takes 20 seconds. Nothing is recorded.</p>${deviceCheck()}</section>`;
 }
 const CALL_TOOLS = [["notes", "Notepad"], ["timer", "Timer"], ["calm", "Breathing"], ["cards", "Cards"], ["board", "Whiteboard"]];
 function callPage() {
-  const staff = view.who === "c", other = view.callWith && view.callWith !== "c" ? nameOf(view.callWith) : staff ? nameOf("A") : S.people.c.name, ct = view.callTool;
+  const staff = view.who === "c", ct = view.callTool;
+  const others = staff ? (view.callWith === "both" ? [nameOf("A"), nameOf("B")] : [nameOf(view.callWith || "A")]) : view.callJoint ? [S.people.c.name, nameOf(view.who === "A" ? "B" : "A")] : [S.people.c.name];
+  const other = others.join(" and ");
   return toolHead("Video visit", `With ${other}. Demo: your own camera works if you allow it; ${other}'s video is a placeholder.`) +
     `<section class="card" style="padding:10px"><div class="call-grid">
-      <div class="call-tile">${media.screen ? '<video id="v-screen" autoplay playsinline muted></video><span class="call-name">Your screen</span>' : `<div class="call-avatar">${esc(other[0])}</div><span class="call-name">${esc(other)} (simulated)</span>`}</div>
+      ${media.screen ? '<div class="call-tile"><video id="v-screen" autoplay playsinline muted></video><span class="call-name">Your screen</span></div>' : `<div class="call-others" style="display:grid;gap:8px;grid-template-columns:repeat(${others.length},1fr)">${others.map((n) => `<div class="call-tile"><div class="call-avatar">${esc(n[0])}</div><span class="call-name">${esc(n)} (simulated)</span></div>`).join("")}</div>`}
       <div class="call-tile self">${media.cam ? '<video id="v-self" autoplay playsinline muted></video>' : '<div class="call-avatar">You</div>'}<span class="call-name">You${view.muted ? " · muted" : ""}</span></div></div>
       <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${btn(media.cam ? "Camera off" : "Turn on camera", "cam", "", "btn secondary")}${btn(view.muted ? "Unmute" : "Mute", "mute", media.cam ? "" : "disabled", "btn secondary")}${btn(media.screen ? "Stop sharing" : "Share screen", "share", "", "btn secondary")}${btn("End visit", "end-call", "", "btn danger")}</div></section>
     <section class="card"><h2 style="margin-top:0">In-call tools</h2><div class="row" style="gap:6px">${CALL_TOOLS.map(([k, l]) => `<button type="button" class="btn ${ct === k ? "" : "secondary"}" data-act="call-tool" data-v="${k}" aria-pressed="${ct === k}">${l}</button>`).join("")}</div>
@@ -2551,7 +2597,7 @@ function afterRender() {
   clearInterval(timerTick); clearInterval(breathTick); cancelAnimationFrame(emdrFrame);
   const vs = document.getElementById("v-self"); if (vs && media.cam) vs.srcObject = media.cam;
   const vsc = document.getElementById("v-screen"); if (vsc && media.screen) vsc.srcObject = media.screen;
-  if (view.page !== "call" && (media.cam || media.screen)) { stopStream("cam"); stopStream("screen"); }
+  if (!(view.page === "call" || (view.page === "waiting" && view.devTest)) && (media.cam || media.screen)) { stopStream("cam"); stopStream("screen"); }
   const tl = document.getElementById("timer-left");
   if (tl && view.timerEnd) timerTick = setInterval(() => {
     const left = Math.max(0, Math.round((view.timerEnd - Date.now()) / 1000)); tl.textContent = clock(left);
