@@ -575,6 +575,9 @@ function cSession() {
         <label class="choice"><input type="radio" name="rmode" value="dictation" ${consentOk && view.startHow !== "dictation" ? "" : "checked"}><span><strong>Dictate my notes</strong><span class="hint">Speak your own notes after the session. No patients present.</span></span></label>
         <label class="choice"><input type="checkbox" id="attest"><span>For dictation: only my voice will be recorded; no patients are present.</span></label>
         <label class="choice"><input type="checkbox" id="autoAll" checked><span><strong>When I stop, automatically draft everything</strong><span class="hint">Drafts for your review. Nothing is shared or assigned unless your Sharing &amp; automation settings say so.</span></span></label></fieldset>
+      <label for="rec-style">Progress note style for this recording</label>
+      <select id="rec-style" ${view.busy === "rec" ? "disabled" : ""}>${Object.entries(NOTE_FORMATS).map(([k, x]) => `<option value="${k}" ${k === (S.noteFormat || "soap") ? "selected" : ""}>${x.name}: ${esc(FORMAT_GUIDE[k].why)}</option>`).join("")}</select>
+      <p class="hint">When you stop, the progress note is drafted in this style. You can switch styles afterwards.</p>
       ${view.busy === "rec" ? `<p class="row"><span class="rec-dot"></span> <strong>Recording (simulated)…</strong> ${btn("■ Stop and draft everything", "stop-rec", "", "btn danger")}</p>` : btn("● Record", "record", "", "btn big")}`}
     </section>
     <section class="card" id="notes"><details ${sum ? "" : "open"}><summary><h2 style="margin:0">Session notes</h2></summary>${sessionFields(s)}
@@ -1922,14 +1925,14 @@ async function runPipeline(s) {
   }
   save(); view.pipeline = null;
   say(notes.length ? "warn" : "ok", notes[0] || (view.recAuto ? `Done. Transcript added to your notes; the summary, ${AUTO_QUESTIONS.length} key questions, follow-up activities and ${S.topics.filter((t) => t.status === "open").length} key topics from patient chats are ready below.${S.queue.some((q) => q.sessionId === s.id && q.status !== "cancelled") ? " Items your sharing settings send automatically are under “Scheduled to send”." : " Nothing has been shared or assigned."}` : "Simulated transcript added to your private notes."));
-  render(); document.getElementById(view.recAuto ? "summary" : "notes")?.scrollIntoView({ behavior: "smooth" });
+  render(); document.getElementById(view.recAuto ? (document.getElementById("noteformat") ? "noteformat" : "summary") : "notes")?.scrollIntoView({ behavior: "smooth" });
 }
 
 async function act(el) {
   const a = el.dataset.act, s = view.page === "session" ? sessionById(view.id) : null;
   const cared = careAct(a, el); if (cared !== null) { if (cared) { save(); render(); window.scrollTo(0, 0); } return; }
   const billed = billingAct(a, el); if (billed !== null) { if (billed) { save(); render(); window.scrollTo(0, 0); } return; }
-  const tooled = toolsAct(a, el); if (tooled !== null) { if (tooled === "render") render(); else if (tooled) { save(); render(); if (!["note-fmt", "call-chat", "card-draw", "save-note", "reset-note"].includes(a)) window.scrollTo(0, 0); } return; }
+  const tooled = toolsAct(a, el); if (tooled !== null) { if (tooled === "render") render(); else if (tooled) { save(); render(); if (!["note-fmt", "note-shape", "call-chat", "card-draw", "save-note", "reset-note"].includes(a)) window.scrollTo(0, 0); } return; }
   switch (a) {
     case "fill": { const a = S.accounts[el.dataset.who]; document.getElementById("si-email").value = a.email; document.getElementById("si-pw").value = a.password; document.getElementById("si-pw").focus(); return; }
     case "signin": {
@@ -1971,7 +1974,7 @@ async function act(el) {
       const mode = document.querySelector("input[name=rmode]:checked")?.value;
       if (mode === "dictation" && !document.getElementById("attest").checked) { say("danger", "For dictation, confirm that only your voice will be recorded."); render(); return; }
       if (!mode) { say("danger", "Choose what you're recording."); render(); return; }
-      view.recMode = mode; view.recAuto = document.getElementById("autoAll").checked; view.busy = "rec"; view.flash = null; render(); return;
+      view.recMode = mode; view.recAuto = document.getElementById("autoAll").checked; S.noteFormat = document.getElementById("rec-style")?.value || S.noteFormat; view.busy = "rec"; view.flash = null; render(); return;
     }
     case "stop-rec": return runPipeline(s);
     case "save-prefs": {
@@ -2165,6 +2168,30 @@ const RX_INTERVENTION = /\b(exercise|homework|practi[cs]ed?|tried|role[- ]?play\
 const RX_RESPONSE = /\b(calmer|felt heard|appreciat\w*|laugh\w*|engaged|relieved|open to|willing|helped|manageable|eye contact|apologi[sz]ed)\b/i;
 const NOTE_GAPS = { Objective: "No observations recorded. Add what you observed in session.", Intervention: "No intervention is described in the notes. Add what you did in session.",
   Response: "The notes don't say how the patient responded. Add it before saving.", Evaluation: "The notes don't say how the patient responded. Add it before saving.", "Additional history": "Not in these notes. Complete it during the full intake." };
+/* offline style writer: rewrites each line in clinical third person for its section, so the note reads in the chosen style
+   without AI. It only re-voices what the notes say; it never adds facts. */
+const PLAN_LABELS = new Set(["Plan", "Goals for counseling", "Goals"]);
+const LEAD = { Problem: "Presenting problem: ", "Presenting concern": "Couple is seeking help with ", Subjective: "Topics raised: ", Data: "Topics addressed: ", Behavior: "Topics raised: ", Goals: "Goals addressed: " };
+const ING = { feel: "feeling", need: "needing", want: "wanting", wish: "wishing" };
+function restyle(label, text, basis) {
+  let t = text.trim().replace(/^Counselor observation:\s*/i, "Clinician observed: ");
+  t = t.replace(/^Both (agreed|said)/, (m, v) => "Both partners " + (v === "said" ? "said" : v)).replace(/^(Clinician observed: )(\w)/, (m, a, c) => a + c.toLowerCase());
+  t = t.replace(/\b(said|says)( that)? they (feel|need|want|wish)s?\b/g, (m, a, b, v) => "reports " + ING[v]).replace(/\b(said|says)( that)?\b/g, "reported")
+.replace(/\breported they felt\b/, "reported feeling").replace(/(reports \w+ing\b.*?) and feel\b/, "$1 and feeling")
+    .replace(/^We practi[cs]ed\b/i, "Clinician guided the couple through").replace(/^We (\w+)/i, (m, v) => "Clinician and couple " + v).replace(/^I (\w+)/, (m, v) => "Clinician " + v);
+  if (PLAN_LABELS.has(label) || label === "Evaluation") {
+    t = t.replace(/^(\w+) will (\w+)/, (m, n, v) => `Homework: ${n} to ${v}`);
+    if (/^[a-z]/.test(t) && label !== "Evaluation") t = "Goal: " + t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  if (!/[.!?:)"]$/.test(t)) t += ".";
+  return { text: t, basis };
+}
+function styleSection(label, items) {
+  const frag = items.filter((i) => i.text.length < 45 && !/[.!?]$/.test(i.text.trim()) && !/^[A-Z][a-z]+ (said|will)/.test(i.text)), rest = items.filter((i) => !frag.includes(i));
+  const lead = frag.length && LEAD[label] ? [{ text: LEAD[label] + frag.map((i) => i.text.trim().toLowerCase()).join(", ") + ".", basis: "stated" }] : frag.map((i) => restyle(label, i.text, i.basis));
+  return [...lead, ...rest.map((i) => restyle(label, i.text, i.basis))];
+}
 function noteParts(fmt, s, sum) {
   const ai = S.tools?.aiNotes?.[s.id + ":" + fmt]; if (ai) return ai.parts;
   const sec = (k) => sum.sections[k] || [], st = (arr) => arr.filter((i) => i.basis === "stated");
@@ -2184,21 +2211,23 @@ function noteParts(fmt, s, sum) {
   }[fmt];
   // each item lands in only one section: response-type lines go to the response section, everything else to the first section that claims it
   const respIdx = { pie: 2, birp: 2, girp: 2 }[fmt], seen = new Set(respIdx == null ? [] : map[respIdx].filter((i) => RX_RESPONSE.test(i.text)).map((i) => i.text));
-  return map.map((items, k) => items.filter((i) => k === respIdx && RX_RESPONSE.test(i.text) ? true : !seen.has(i.text) && seen.add(i.text)).filter((i, j, a) => a.findIndex((x) => x.text === i.text) === j).slice(0, 6));
+  const labels = NOTE_FORMATS[fmt].parts.map(([, l]) => l);
+  return map.map((items, k) => items.filter((i) => k === respIdx && RX_RESPONSE.test(i.text) ? true : !seen.has(i.text) && seen.add(i.text)).filter((i, j, a) => a.findIndex((x) => x.text === i.text) === j).slice(0, 6)).map((items, k) => styleSection(labels[k], items));
 }
 function noteText(fmt, s, sum) {
   const f = NOTE_FORMATS[fmt], parts = noteParts(fmt, s, sum);
   return `${f.name} note · ${S.couple} · ${s.date}\nAI draft for clinician review. Not a clinical finding until you review and save it.\n\n` +
-    f.parts.map(([, label], i) => `${label}:\n` + (parts[i].length ? parts[i].map((x) => `- ${x.text}${x.basis === "interpretation" ? " (interpretation: verify)" : ""}`).join("\n") : `- [${NOTE_GAPS[label] || "Nothing in the notes for this section."}]`)).join("\n\n");
+    f.parts.map(([, label], i) => `${label}:\n` + (parts[i].length ? S.noteShape === "narrative" ? parts[i].map((x) => x.text + (x.basis === "interpretation" ? " [interpretation: verify]" : "")).join(" ") : parts[i].map((x) => `- ${x.text}${x.basis === "interpretation" ? " (interpretation: verify)" : ""}`).join("\n") : `- [${NOTE_GAPS[label] || "Nothing in the notes for this section."}]`)).join("\n\n");
 }
 function noteFormatCard(s, sum) {
   const fmt = S.noteFormat || "soap", f = NOTE_FORMATS[fmt], parts = noteParts(fmt, s, sum), saved = T_().savedNotes[s.id + ":" + fmt];
   return `<section class="card" id="noteformat"><div class="row between"><h2 style="margin:0">Progress note</h2>${badge("AI draft: for your review", "ai")}</div>
     <p class="muted">The same session, written in the documentation format you use. It's built only from your notes and the summary above. Gaps are flagged, never filled in.</p>
     <div class="row" role="group" aria-label="Note format" style="gap:6px">${Object.entries(NOTE_FORMATS).map(([k, x]) => `<button type="button" class="btn ${k === fmt ? "" : "secondary"}" data-act="note-fmt" data-v="${k}" aria-pressed="${k === fmt}">${x.name}</button>`).join("")}</div>
-    <p class="hint"><strong>${esc(f.name)}:</strong> ${esc(FORMAT_GUIDE[fmt].why)} ${T_().aiNotes[s.id + ":" + fmt] ? "Drafted by Claude in this style." : useAI() ? "" : "Arranged by the offline engine; turn on Claude for wording written in this style."}</p>
+    <div class="row" role="group" aria-label="Note layout" style="gap:6px;margin-top:8px">${[["bullets", "Bullet points"], ["narrative", "Narrative paragraphs"]].map(([k, l]) => `<button type="button" class="btn quiet" data-act="note-shape" data-v="${k}" aria-pressed="${(S.noteShape || "bullets") === k}" style="${(S.noteShape || "bullets") === k ? "text-decoration:underline;text-underline-offset:5px" : ""}">${l}</button>`).join("")}</div>
+    <p class="hint"><strong>${esc(f.name)}:</strong> ${esc(FORMAT_GUIDE[fmt].why)} ${T_().aiNotes[s.id + ":" + fmt] ? "Drafted by Claude in this style." : useAI() ? "" : "Written in this style by the offline engine from your notes. Turn on Claude for a fuller draft."}</p>
     ${busy("note", "Claude is writing the " + f.name + " note…")}
-    ${f.parts.map(([l, label], i) => `<div class="section-block"><h3><span class="badge info" style="margin-right:6px">${esc(l)}</span>${esc(label)}</h3><p class="hint" style="margin-top:-4px">${esc(FORMAT_GUIDE[fmt].parts[i])}</p>${parts[i].map(item).join("") || `<p class="notice warn" style="margin:6px 0">${esc(NOTE_GAPS[label] || "Nothing in the notes for this section.")}</p>`}</div>`).join("")}
+    ${f.parts.map(([l, label], i) => `<div class="section-block"><h3><span class="badge info" style="margin-right:6px">${esc(l)}</span>${esc(label)}</h3><p class="hint" style="margin-top:-4px">${esc(FORMAT_GUIDE[fmt].parts[i])}</p>${S.noteShape === "narrative" && parts[i].length ? `<p>${parts[i].map((x) => x.basis === "interpretation" ? `<em class="item interp">${esc(x.text)} (interpretation: verify)</em>` : esc(x.text)).join(" ")}</p>` : parts[i].map(item).join("") || `<p class="notice warn" style="margin:6px 0">${esc(NOTE_GAPS[label] || "Nothing in the notes for this section.")}</p>`}</div>`).join("")}
     ${saved ? `<p class="notice ok">You saved a ${esc(f.name)} note for this session on ${esc(fmtDT(saved.at))}.</p>` : ""}
     <details ${view.noteEdit ? "open" : ""}><summary>Edit before saving</summary><label for="note-edit">${esc(f.name)} note</label><textarea id="note-edit" class="tall">${esc(saved ? saved.text : noteText(fmt, s, sum))}</textarea>
       <div class="btn-row">${btn("Save to session record", "save-note")}${saved ? btn("Start again from the draft", "reset-note", "", "btn quiet") : ""}</div></details>
@@ -2365,6 +2394,7 @@ function toolsAct(a, el) {
       if (TOOL_LINKS[id]) { const [tab, page] = TOOL_LINKS[id](staff); go(tab, page); return false; }
       view = { ...view, tab: "more", page: id, flash: null, menu: false }; return true;
     }
+    case "note-shape": S.noteShape = el.dataset.v; return true;
     case "note-fmt": S.noteFormat = el.dataset.v; log("note.format_changed"); return true;
     case "copy-note": {
       const s = sessionById(view.id), sum = draftOrApproved(s.id), fmt = S.noteFormat || "soap";
