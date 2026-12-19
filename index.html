@@ -1203,10 +1203,12 @@ const CONN = {
 const conn = () => (B_().conn ??= { mode: "builtin", accounting: "none", payments: "builtin", claims: "builtin", synced: [], log: [] });
 const claimsVia = () => conn().mode === "thirdparty" && conn().claims !== "builtin" ? conn().claims : "Therapy Companion's claims service";
 function unsynced() { const c = conn(), b = B_(); return [...b.invoices.map((i) => ["inv", i.id]), ...b.payments.map((p) => ["pay", p.id])].filter(([, id]) => !c.synced.includes(id)); }
+const patientCode = (w) => "Patient " + ({ A: "1001", B: "1002" }[w] || "0000");
 function qbCsv() {
   const b = B_(), rows = [["Type", "Number", "Date", "Customer", "Description", "Amount"]];
-  b.invoices.forEach((i) => rows.push(["Invoice", i.id, (i.created || "").slice(0, 10), nameOf(i.client), i.desc || "Session fee", (+i.amount).toFixed(2)]));
-  b.payments.forEach((p) => rows.push(["Payment", p.id, (p.at || "").slice(0, 10), p.kind === "insurance" ? p.from : nameOf(p.from), p.method || "", (+p.amount).toFixed(2)]));
+  // accounting tools don't sign HIPAA business associate agreements: patients go by code, services by a generic label
+  b.invoices.forEach((i) => rows.push(["Invoice", i.id, (i.created || "").slice(0, 10), patientCode(i.client), "Professional services", (+i.amount).toFixed(2)]));
+  b.payments.forEach((p) => rows.push(["Payment", p.id, (p.at || "").slice(0, 10), p.kind === "insurance" ? "Insurance payment" : patientCode(p.from), p.kind === "insurance" ? "Insurance payment" : "Patient payment", (+p.amount).toFixed(2)]));
   return "data:text/csv;charset=utf-8," + encodeURIComponent(rows.map((r) => r.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\n"));
 }
 function connCard() {
@@ -1220,7 +1222,7 @@ function connCard() {
     <div class="btn-row">${btn(third ? "Connect and save" : "Save", "conn-save")}</div>
     ${third && c.accounting !== "none" ? `<div class="notice ${wait.length ? "warn" : "ok"}"><strong>${esc(c.accounting)}: connected (simulated).</strong> ${wait.length ? `${wait.filter(([k]) => k === "inv").length} invoice(s) and ${wait.filter(([k]) => k === "pay").length} payment(s) waiting to sync.` : "Everything is in sync."}</div>
       <div class="btn-row" style="margin-top:0">${btn("Sync now", "conn-sync", wait.length ? "" : "disabled")}<a class="btn secondary" href="${qbCsv()}" download="therapy-companion-${c.accounting.toLowerCase().replace(/\W+/g, "-")}-export.csv">Download export (CSV)</a></div>` : ""}
-    ${third ? `<p class="hint">Claims go out through <strong>${esc(claimsVia())}</strong>; card payments through <strong>${esc(c.payments === "builtin" ? "the built-in processor" : c.payments)}</strong>. Sync sends invoice and payment amounts and patient names only, never session notes or diagnoses.</p>` : ""}
+    ${third ? `<p class="hint">Claims go out through <strong>${esc(claimsVia())}</strong>; card payments through <strong>${esc(c.payments === "builtin" ? "the built-in processor" : c.payments)}</strong>. Accounting sync sends amounts, dates and a patient code (like “Patient 1001”), never names, diagnoses, service details or notes, because accounting tools aren't covered by HIPAA agreements. Card processors get only what's needed to take a payment, and the charge reads “Professional services”.</p>` : ""}
     ${c.log.length ? `<details><summary>Sync history</summary><ul class="list">${c.log.slice(0, 8).map((l) => `<li><small>${esc(fmtDT(l.at))}: ${esc(l.text)}</small></li>`).join("")}</ul></details>` : ""}</div>`;
 }
 
