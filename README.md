@@ -4,14 +4,13 @@
 
 ## Planned pricing
 
-| Plan | Price | Includes |
+| Plan | Price | Limit |
 |---|---|---|
-| Free | $0 | 5 progress notes a month |
-| Notes | $29/month | Unlimited notes, up to 30 recorded sessions, superbills and card payments |
-| Practice | $69/month | Everything in Notes, plus insurance billing (eligibility, claims, payment posting; 100 claims a month included, then $0.75 a claim) |
-| Group & agency | Quote | Per clinician, with reports by clinician |
+| Starter | $59/month | Up to 3 patients a day (15 a week) |
+| Full-time | $119/month | Up to 6 patients a day (30 a week) |
+| Group | $109/month per therapist | Up to 6 patients a day per therapist; front desk and billing logins free |
 
-Founding therapists: Notes for $19 a month. Month to month, no contract. Prices may change before launch.
+Every plan includes everything: AI notes and transcription, video, insurance claims, payments, reminders and the patient portal. No add-ons or per-claim fees. Going over a limit never blocks a session or adds a charge. 30-day free trial, yearly billing gets 2 months free, and the first 25 therapists keep their price for life. Prices may change before launch.
 
 An interactive demo of Therapy Companion that runs entirely in the browser. All people and data are fictional and are saved only in the visitor's own browser.
 

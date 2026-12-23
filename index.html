@@ -1850,10 +1850,9 @@ function signInPage() {
 
 /* ============================================================== pricing (planned; may change before launch) */
 const PLANS = [
-  { name: "Free", price: "$0", per: "", for: "Try it with your own caseload", items: ["5 progress notes a month, in any style", "Typed, dictated or imported notes", "Audit check and treatment-plan goals on every note", "Patient portal: messages, forms, check-ins"] },
-  { name: "Notes", price: "$29", per: "/month", for: "For most therapists in private practice", badge: "Most popular", items: ["Unlimited typed, dictated and imported notes", "Up to 30 recorded sessions a month", "SOAP, DAP, PIE, BIRP, GIRP, intake and your own format", "Session prep page and approved summaries for patients", "Superbills and patient card payments", "Video visits, waiting room and in-session tools"] },
-  { name: "Practice", price: "$69", per: "/month", for: "For therapists who bill insurance", items: ["Everything in Notes", "Insurance billing: eligibility checks, claims sent for you, payments posted automatically, denials explained in plain English", "Up to 100 insurance claims a month included, then $0.75 a claim", "Up to 80 recorded sessions a month", "Money insights and de-identified reports", "QuickBooks and other accounting connections"] },
-  { name: "Group & agency", price: "Let's talk", per: "", for: "Several clinicians under one practice", items: ["Everything in Practice, per clinician", "Reports by clinician for owners and supervisors", "Shared intake, billing and settings", "Help moving your records over"] },
+  { name: "Starter", price: "$59", per: "/month", for: "For part-time therapists", items: ["Up to 3 patients a day (15 a week)", "Everything included: AI notes and transcription, video, insurance claims, payments, reminders, portal", "One therapist"] },
+  { name: "Full-time", price: "$119", per: "/month", for: "For one full-time therapist", badge: "Most popular", items: ["Up to 6 patients a day (30 a week)", "Everything included: AI notes and transcription, video, insurance claims, payments, reminders, portal", "One therapist"] },
+  { name: "Group", price: "$109", per: "/month per therapist", for: "For practices with 2 or more therapists", items: ["Up to 6 patients a day per therapist", "Everything included: AI notes and transcription, video, insurance claims, payments, reminders, portal", "Free logins for front desk and billing staff", "Reports by therapist, shared intake, billing and settings"] },
 ];
 function pricingPage() {
   return `<header class="topbar"><div class="topbar-inner"><span class="brand">Therapy Companion</span></div></header>
@@ -1862,12 +1861,15 @@ function pricingPage() {
     <div class="grid">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
-    <section class="card"><h2 style="margin-top:0">Founding therapists</h2><p style="margin:0">The first therapists to join get the Notes plan for <strong>$19 a month</strong>.</p></section>
+    <section class="card"><h2 style="margin-top:0">Every plan includes everything</h2><p style="margin:0">Patient portal, scheduling and calendar sync, text and email reminders, video sessions, AI progress notes and transcription, check-in scales, insurance eligibility checks and claims, card payments and AutoPay, QuickBooks and Square links, e-signatures and secure messaging. The plans differ only in how many patients you see. No add-ons, no setup fees, no per-claim or per-note charges.</p></section>
+    <section class="card"><h2 style="margin-top:0">Founding therapists</h2><p style="margin:0">The first 25 therapists to join keep their plan's price for life.</p></section>
     <section class="card"><h2 style="margin-top:0">Every plan</h2><ul>
-      <li>Month to month. No contract; cancel any time.</li>
+      <li>The price you see is the price you pay. The only other cost is the card fee on patient payments (2.9% + 30¢), which goes to the card processor, not to us.</li>
+      <li>Going over your limit never blocks a session and never adds a charge. If you're over for 2 weeks in a row, we'll suggest the next plan and you decide.</li>
+      <li>30-day free trial, no card needed. Month to month; cancel any time.</li>
+      <li>Pay yearly and get 2 months free.</li>
       <li>Export all your data whenever you like.</li>
-      <li>You choose how AI is used, per patient, and AI never suggests a diagnosis.</li>
-      <li>Don't bill insurance? You never pay for insurance billing.</li></ul>
+      <li>You choose how AI is used, per patient, and AI never suggests a diagnosis.</li></ul>
       <p class="hint">In this demo, billing, claims and payments are simulated. Nothing is sent to an insurer or charged to a card.</p>
       <p class="muted" style="margin-bottom:0">Questions: TherapyCompanion1@gmail.com · (551) 286-4066</p></section>
   </main>`;
