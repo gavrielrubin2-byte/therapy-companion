@@ -6,9 +6,9 @@
 
 | Plan | Price | Limit |
 |---|---|---|
-| Light | $49/month | Up to 20 patients a week |
-| Standard | $79/month | Up to 35 patients a week |
-| Full | $109/month | Up to 50 patients a week |
+| Light | $59/month | Up to 20 patients a week |
+| Standard | $89/month | Up to 35 patients a week |
+| Full | $119/month | Up to 50 patients a week |
 
 Each plan is for one therapist. Group practices, or anyone seeing more than 50 a week, contact us directly for a price.
 
