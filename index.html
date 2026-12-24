@@ -73,6 +73,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 </div></div>
 <div id="app"></div>
 
+<script src="worksheets.js"></script>
 <script>
 "use strict";
 /* ============================================================== data */
@@ -771,6 +772,45 @@ function pActivities() {
   return `<div class="page-head"><h1>Activities &amp; Exercises</h1><p>Homework from ${esc(S.people.c.name)}</p></div>${flash()}
     ${groups.map(([k, t, c]) => { const list = mine.filter((a) => stateOf(a, me) === k); return `<h2>${t} ${badge(list.length, c)}</h2>${list.map((a) => `<button type="button" class="tile as-button" style="margin-bottom:10px" data-act="open-assignment" data-id="${a.id}"><strong>${esc(a.title)}</strong><span>${a.minutes} min · ${esc(nameOf(a.assignee))}${a.due ? " · due " + fmtDate(a.due) : ""}</span><br>${badge("Assigned by your counselor", "ok")}</button>`).join("") || '<p class="muted">None.</p>'}`; }).join("")}`;
 }
+/* ---------- worksheet library: original worksheets (worksheets.js) the counselor can assign, and anyone can print or download */
+const WS = () => window.WORKSHEETS || [];
+function cWorksheets() {
+  const cats = [...new Set(WS().map((w) => w.category))], cat = view.wsCat || "", q = (view.wsQ || "").toLowerCase();
+  const list = WS().filter((w) => (!cat || w.category === cat) && (!q || (w.title + " " + w.purpose + " " + w.category).toLowerCase().includes(q)));
+  return `<div class="page-head"><h1>Worksheet library</h1><p>${WS().length} worksheets across ${cats.length} topics. Assign one, or print or download it to use on paper.</p></div>${flash()}
+    <section class="card"><div class="grid"><div><label for="ws-q">Search</label><input id="ws-q" type="text" value="${esc(view.wsQ || "")}" placeholder="e.g. cravings, sleep, conflict"></div>
+      <div><label for="ws-cat">Topic</label><select id="ws-cat"><option value="">All topics</option>${cats.map((c) => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <div><label for="ws-to">Assign to</label><select id="ws-to"><option value="both">Both partners</option><option value="A">${esc(S.people.A.name)}</option><option value="B">${esc(S.people.B.name)}</option></select></div></div>
+      <div class="btn-row">${btn("Search", "ws-search", "", "btn secondary")}${cat || q ? btn("Clear", "ws-clear", "", "btn quiet") : ""}</div>
+      <p class="hint">Written for Therapy Companion from widely used techniques. They support your care; they aren't a diagnosis or treatment on their own.</p></section>
+    <p class="muted">${list.length} shown</p>
+    ${list.map((w) => `<section class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.title)}</h2><div class="row" style="margin-top:4px">${badge(w.category)}${badge(w.minutes + " min")}</div></div></div>
+      <p>${esc(w.purpose)}</p>
+      ${view.wsOpen === w.id ? `<h3>Instructions</h3><ol class="steps">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>Questions</h3><ul>${w.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <div class="btn-row">${btn("Assign", "ws-assign", `data-id="${w.id}"`)}${btn(view.wsOpen === w.id ? "Hide preview" : "Preview", "ws-open", `data-id="${w.id}"`, "btn secondary")}${btn("Print", "ws-print", `data-id="${w.id}"`, "btn quiet")}${btn("Download", "ws-download", `data-id="${w.id}"`, "btn quiet")}</div></section>`).join("") || '<p class="muted">No worksheets match.</p>'}`;
+}
+// A clean, printable page for a worksheet, with the person's answers if they have any.
+function worksheetDoc(w, answers, who) {
+  const e = (x) => esc(x || "");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${e(w.title)}</title><style>
+    body{font:16px/1.5 Georgia,serif;max-width:720px;margin:32px auto;padding:0 20px;color:#222}h1{margin-bottom:4px}.meta{color:#666;margin:0 0 16px}
+    .q{margin:18px 0 6px;font-weight:bold}.a{min-height:80px;border:1px solid #bbb;border-radius:6px;padding:8px;white-space:pre-wrap}footer{margin-top:28px;color:#777;font-size:12px}
+    @media print{body{margin:0}}</style></head><body>
+    <h1>${e(w.title)}</h1><p class="meta">${e(w.category || "")}${w.minutes ? " · about " + w.minutes + " minutes" : ""}${who ? " · " + e(who) : ""}</p>
+    <p>${e(w.purpose)}</p><h2>Instructions</h2><ol>${w.steps.map((x) => `<li>${e(x)}</li>`).join("")}</ol>
+    <h2>Your answers</h2>${(w.questions || w.reflection).map((q, i) => `<p class="q">${e(q)}</p><div class="a">${e(answers?.[i])}</div>`).join("")}
+    <p class="q">Anything else you noticed?</p><div class="a">${e(answers?.extra)}</div>
+    <footer>Therapy Companion worksheet. Keep it private: it may contain personal information.</footer></body></html>`;
+}
+function printDoc(html) {
+  const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0"; document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 250);
+}
+function downloadDoc(html, name) {
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" })), link = document.createElement("a");
+  link.href = url; link.download = name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".html"; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function pAssignment() {
   const me = view.who, a = S.assignments.find((x) => x.id === view.id && assignedTo(x, me));
   if (!a) return `<div class="page-head"><h1>Not available</h1><p class="notice danger">This activity isn't assigned to you.</p></div>`;
@@ -785,7 +825,8 @@ function pAssignment() {
       <label for="ans-x">Anything else you noticed? <span class="hint">Optional.</span></label><textarea id="ans-x" rows="2">${esc(mine?.reflection ?? "")}</textarea>
       <fieldset><legend>Who can see your answers?</legend>${Object.entries(VIS).map(([k, [l, d]]) => `<label class="choice"><input type="radio" name="vis" value="${k}" ${vis === k ? "checked" : ""}><span><strong>${l}</strong><span class="hint">${d}</span></span></label>`).join("")}</fieldset>
       <div class="btn-row">${btn("Save progress", "save-sub", 'data-done="0"', "btn secondary")}${mine?.status === "completed" ? "" : btn("Mark complete", "save-sub", 'data-done="1"')}</div>
-      <p class="hint">Your counselor sees whether you've completed it. Your answers follow the sharing choice above.</p></section>
+      <div class="btn-row">${btn("Print", "as-print", "", "btn quiet")}${btn("Download", "as-download", "", "btn quiet")}</div>
+      <p class="hint">Your counselor sees whether you've completed it. Your answers follow the sharing choice above. Printing and downloading include your saved answers, so keep the copy private.</p></section>
     ${a.assignee === "both" ? `<section class="card"><h3 style="margin-top:0">${esc(nameOf(other))}'s responses</h3>${theirs ? `${a.reflection.map((q, i) => theirs.answers?.[i] ? `<p class="muted" style="margin-bottom:0"><small>${esc(q)}</small></p><p>${esc(theirs.answers[i])}</p>` : "").join("")}${badge(VIS[theirs.visibility][0])}`
       : `<p class="muted">Not visible to you. ${S.subs[a.id]?.[other]?.visibility === "on_completion" ? `${esc(nameOf(other))} chose to share once you've both finished.` : `${esc(nameOf(other))} hasn't shared their answers with you.`}</p>`}</section>` : ""}`;
 }
@@ -1000,7 +1041,8 @@ const mask = (s) => s ? "•••• " + String(s).slice(-4) : "";
 const paidOn = (it) => B_().invoices.filter((i) => i.itemId === it.id).reduce((t, i) => t + i.paid, 0) + (it.insPaid || 0);
 const monthKey = (d) => d.slice(0, 7);
 const monthName = (k) => new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-const posFor = (it) => (S.appointments.find((a) => a.id === it.apptId)?.format === "Video") ? "10 (telehealth, patient's home)" : "11 (office)";
+const fmtOf = (it) => S.appointments.find((a) => a.id === it.apptId)?.format || "In person";
+const posFor = (it) => { const f = fmtOf(it); return f === "Video" ? "10 (telehealth, patient's home) · modifier 95 (video)" : f.startsWith("Phone") ? "10 (telehealth, patient's home) · modifier 93 (audio only)" : f.startsWith("Live chat") ? "Not billable to insurance (typed session)" : "11 (office)"; };
 
 /* ---------- session documentation for billing (the part an insurer reads if it reviews a longer session) */
 function docComplete(it) {
@@ -1062,6 +1104,7 @@ function takePayment(w, amount, method) {
 // The checks a clearinghouse runs before a claim goes out ("scrub errors" in SimplePractice), plus the practice's own rule for longer sessions.
 function scrub(it) {
   const p = B_().provider, ins = bc(it.client).ins, e = [];
+  if (it.apptId && fmtOf(it).startsWith("Live chat")) e.push("Insurers generally don't pay for typed chat sessions. Bill the patient directly or give a superbill instead.");
   if (!ins) e.push(`${nameOf(it.client)} has no insurance on file.`);
   else {
     if (!ins.memberId) e.push("Member ID is missing.");
@@ -1261,6 +1304,8 @@ function pBilling() {
       ${bal > 0 && !view.payOpen ? btn("Pay now", "pay-open", "", "btn big") : ""}</div>
       ${view.payOpen ? `<hr><h3>Pay your balance</h3>
         <label for="pay-amt">Amount</label><input id="pay-amt" type="number" min="1" step="0.01" value="${bal.toFixed(2)}">
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">${btn("Apple Pay", "pay-wallet", 'data-v="Apple Pay" aria-label="Pay with Apple Pay"', "btn wallet apple")}${btn("Google Pay", "pay-wallet", 'data-v="Google Pay" aria-label="Pay with Google Pay"', "btn wallet gpay")}</div>
+        <p class="hint" style="margin-top:0">Apple Pay, Google Pay and all major cards are accepted, including HSA and FSA cards. Payments go through ${esc(conn().payments !== "builtin" ? conn().payments : "Stripe or Square, whichever your counselor uses")}. Demo: no real payment is taken. Or pay by card:</p>
         ${c.card ? `<label class="choice"><input type="radio" name="pm" data-act="pay-method" data-v="saved" ${!view.payNew ? "checked" : ""}><span>${esc(c.card.brand)} •••• ${esc(c.card.last4)} (exp ${esc(c.card.exp)})</span></label><label class="choice"><input type="radio" name="pm" data-act="pay-method" data-v="new" ${view.payNew ? "checked" : ""}><span>Use a different card</span></label>` : ""}
         <div id="newcard">${cardFields(!c.card || view.payNew)}</div>
         <div class="btn-row">${btn("Pay", "pay-submit", "", "btn big")}${btn("Cancel", "pay-cancel", "", "btn quiet")}</div>` : ""}</div>
@@ -1434,6 +1479,11 @@ function billingAct(a, el) {
       if (!card || view.payNew) { const [k, err] = readCard(); if (err) { say("danger", err); return true; } card = k; if (document.getElementById("cc-save")?.checked) c.card = k; }
       takePayment(w, amt, `${card.brand} •••• ${card.last4}`); view.payOpen = false; say("ok", `Paid ${money(amt)}. A receipt is in your notifications.`); return true;
     }
+    case "pay-wallet": {
+      const w = view.who, amt = Math.round(+document.getElementById("pay-amt").value * 100) / 100, bal = balanceOf(w);
+      if (!(amt > 0) || amt > bal + 0.001) { say("danger", `Enter an amount up to your balance of ${money(bal)}.`); return true; }
+      takePayment(w, amt, el.dataset.v); view.payOpen = false; say("ok", `Paid ${money(amt)} with ${el.dataset.v} (simulated). A receipt is in your notifications.`); return true;
+    }
     case "card-open": view.cardOpen = true; return true;
     case "card-cancel": view.cardOpen = false; return true;
     case "card-save": { const [k, err] = readCard(); if (err) { say("danger", err); return true; } bc(view.who).card = k; view.cardOpen = false; log("billing.card_saved"); say("ok", `${k.brand} •••• ${k.last4} saved.`); return true; }
@@ -1600,7 +1650,8 @@ function pBook() {
     ${conf.map((a) => `<div class="notice warn"><strong>${esc(nameOf(a.bookedBy))} booked a joint session for ${fmtDT(a.when)}.</strong> Does it work for you?<div class="btn-row">${btn("Yes, confirm", "appt-confirm", `data-id="${a.id}"`)}${btn("No, it doesn't work", "appt-decline", `data-id="${a.id}"`, "btn quiet")}</div></div>`).join("")}
     ${!bk.on ? `<div class="card"><p>Online booking is turned off. Use ${esc(S.practice.label)} to request a time.</p></div>` : `<div class="card">
       <label for="bk-type">Type of session</label><select id="bk-type"><option value="both">Joint session (both of us)</option><option value="${me}">Individual session (just me)</option></select>
-      <label for="bk-fmt">Where</label><select id="bk-fmt"><option>In person</option><option>Video</option></select>
+      <label for="bk-fmt">Where</label><select id="bk-fmt"><option>In person</option><option>Video</option><option>Phone (audio only)</option><option>Live chat (typed)</option></select>
+      <p class="hint">Phone works on any phone or weak internet. Live chat is a typed session at the booked time; insurance usually doesn't pay for typed sessions.</p>
       <fieldset><legend>Open times (next two weeks)</legend>${Object.keys(byDay).length ? Object.entries(byDay).slice(0, 8).map(([d, list]) => `<div style="margin:8px 0"><strong>${fmtDate(d)}</strong><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${list.map((s) => `<label class="choice" style="margin:0;padding:6px 10px"><input type="radio" name="slot" value="${s}"><span>${new Date(s).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></label>`).join("")}</div></div>`).join("") : '<p class="muted">No open times in the next two weeks.</p>'}</fieldset>
       <p class="hint">Cancellation policy: cancel at least ${bk.cancelHours} hours ahead to avoid a ${money(bk.lateFee)} late cancellation fee.</p>
       <div class="btn-row">${btn("Book this time", "book")}</div></div>`}
@@ -1623,18 +1674,21 @@ function cBooking() {
 /* ---------- messages */
 function msgList(t, viewer) {
   const list = C_().msgs.filter((m) => m.thread === t).sort((a, b) => a.at.localeCompare(b.at));
-  return list.length ? list.map((m) => `<div style="align-self:${m.from === viewer ? "flex-end" : "flex-start"};max-width:85%"><div class="bubble ${m.from === viewer ? "user" : ""}">${esc(m.text)}</div><small class="muted">${m.from === "c" ? esc(S.people.c.name) : esc(nameOf(m.from))} · ${fmtDT(m.at)}</small></div>`).join("") : '<p class="muted">No messages yet.</p>';
+  const canRemove = (m) => m.from === viewer && !m.removed && (viewer === "c" || C_().msgRemoval !== false);
+  return list.length ? list.map((m) => `<div style="align-self:${m.from === viewer ? "flex-end" : "flex-start"};max-width:85%"><div class="bubble ${m.from === viewer ? "user" : ""}">${m.removed ? '<em class="muted">Message removed</em>' : esc(m.text)}</div><small class="muted">${m.from === "c" ? esc(S.people.c.name) : esc(nameOf(m.from))} · ${fmtDT(m.at)}</small>${canRemove(m) ? ` <button type="button" class="linkish" data-act="msg-remove" data-id="${m.id}" style="font-size:.85rem">Remove</button>` : ""}</div>`).join("") : '<p class="muted">No messages yet.</p>';
 }
 function messagesPage() {
   const me = view.who, ts = threadsFor(me), t = ts.includes(view.thread) ? view.thread : ts.find((x) => C_().msgs.some((m) => m.thread === x && m.from !== me && !m.read[me])) || ts[0];
   C_().msgs.forEach((m) => { if (m.thread === t) m.read[me] = true; }); save();
   return `<div class="page-head"><h1>Messages</h1><p>${me === "c" ? "Each partner's private thread, plus one for the couple" : "Private to you, or shared with your partner. You choose for each message."}</p></div>${flash()}
     <p class="notice danger"><strong>Not for emergencies.</strong> Messages are read during business hours. If you are in danger, call 911, or call or text 988.</p>
+    ${me === "c" ? `<label class="choice"><input type="checkbox" data-act="msg-removal" ${C_().msgRemoval !== false ? "checked" : ""}><span><strong>Let patients remove messages they sent.</strong> Removed messages are erased and show as "Message removed". Turn this off if your practice keeps every message in the record.</span></label>` : C_().msgRemoval !== false ? '<p class="hint">You can remove a message you sent. It will show as "Message removed" for everyone.</p>' : ""}
     <div class="row" style="flex-wrap:wrap;gap:6px">${ts.map((x) => { const n = C_().msgs.filter((m) => m.thread === x && m.from !== me && !m.read[me]).length;
       return `<button type="button" class="btn ${x === t ? "" : "secondary"}" data-act="thread" data-id="${x}">${threadName(x, me)}${n ? ` <span class="badge danger">${n}</span>` : ""}</button>`; }).join("")}</div>
     <div class="card"><p class="hint" style="margin-top:0">${t === "couple" ? (me === "c" ? "Both partners can read this thread." : `${esc(nameOf(others(me)))} can read this thread.`) : me === "c" ? `Only ${esc(nameOf(t))} can read this thread. ${C_().secrets === "none" ? "Under your no-secrets policy, anything important to the relationship may come up in a joint session." : "Under your limited-secrets policy, this stays private unless they choose to share it."}` : `${esc(nameOf(others(me)))} can't see this thread.`}</p>
       <div class="chat" style="display:flex;flex-direction:column;gap:10px">${msgList(t, me)}</div>
       <label for="msg-text" class="sr-only">Message</label><textarea id="msg-text" rows="${view.msgDraft ? 7 : 3}" maxlength="2000" placeholder="Write a message">${esc(view.msgDraft || "")}</textarea>
+      ${view.removeId ? `<div class="notice warn">Remove this message? It will be erased for everyone and show as "Message removed". This can't be undone.<div class="btn-row">${btn("Remove message", "msg-remove-yes", `data-id="${view.removeId}"`, "btn danger")}${btn("Keep it", "msg-remove-no", "", "btn quiet")}</div></div>` : ""}
       <div class="btn-row">${btn("Send", "msg-send", `data-id="${t}"`)}${me === "c" && T_().practice.voice ? btn("Draft a reply in my voice", "voice-draft", `data-id="${t}"`, "btn secondary") : ""}</div>
       ${me === "c" && T_().practice.voice ? `${busy("voice", "Claude is drafting in your voice…")}<p class="hint">Drafts are never sent on their own. Read and edit before you press Send.</p>${voiceCard()}` : ""}</div>`;
 }
@@ -1788,6 +1842,10 @@ function careAct(a, el) {
       to.forEach((w) => notify(w, "messages", `New message from ${me === "c" ? S.people.c.name : nameOf(me)}.`)); log("message.sent");
       view.thread = t; view.msgDraft = null; say("ok", "Sent."); return true;
     }
+    case "msg-remove": view.removeId = el.dataset.id; return true;
+    case "msg-remove-no": view.removeId = null; return true;
+    case "msg-remove-yes": { const m = c.msgs.find((x) => x.id === el.dataset.id); if (m && m.from === me) { m.text = ""; m.removed = true; log("message.removed"); } view.removeId = null; say("ok", "Message removed."); return true; }
+    case "msg-removal": c.msgRemoval = el.checked; log("settings.message_removal"); say("ok", el.checked ? "Patients can remove messages they sent." : "Messages are kept; patients can't remove them."); return true;
     case "doc-view": view.docOpen = view.docOpen === el.dataset.id ? null : el.dataset.id; return true;
     case "doc-sign": {
       const id = el.dataset.id, name = document.getElementById("sig-" + id).value.trim();
@@ -1879,7 +1937,7 @@ function pricingPage() {
 /* ============================================================== render */
 const SUBNAV = {
   p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], activities: [[null, "Activities"], ["checkins", "Check-ins"], ["plan", "Treatment plan"], ["journal", "Journal"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
-  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
+  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Worksheet library"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
 };
 function render() {
   if (S?.queue) processQueue();
@@ -1890,7 +1948,7 @@ function render() {
   const c = view.who === "c";
   const pages = c
     ? { home: cHome, sessions: view.page === "new" ? cNewSession : view.page === "booking" ? cBooking : cSessions, summaries: view.page === "session" ? cSession : cSummaries,
-        activities: view.page === "outcomes" ? cOutcomes : view.page === "exercises" ? cExercises : cActivities, contact: view.page === "requests" ? cContact : messagesPage, more: view.page === "messages" ? messagesPage : view.page === "outcomes" ? cOutcomes : view.page === "forms" ? cForms : view.page === "booking" ? cBooking : view.page === "billing" ? cBilling : view.page === "superbill" ? superbillPage : view.page === "audit" ? cAudit : view.page === "sharing" ? cSharing : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : cExercises }
+        activities: view.page === "outcomes" ? cOutcomes : view.page === "exercises" ? cExercises : view.page === "worksheets" ? cWorksheets : cActivities, contact: view.page === "requests" ? cContact : messagesPage, more: view.page === "messages" ? messagesPage : view.page === "outcomes" ? cOutcomes : view.page === "forms" ? cForms : view.page === "booking" ? cBooking : view.page === "billing" ? cBilling : view.page === "superbill" ? superbillPage : view.page === "audit" ? cAudit : view.page === "sharing" ? cSharing : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : cExercises }
     : { home: pHome, sessions: view.page === "book" ? pBook : pSessions, summaries: view.page === "share" ? pShare : pSummaries,
         activities: view.page === "assignment" ? pAssignment : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "journal" ? pJournal : pActivities, contact: view.page === "request" ? pContact : messagesPage,
         more: view.page === "book" ? pBook : view.page === "messages" ? messagesPage : view.page === "forms" ? formsPage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "billing" ? pBilling : view.page === "superbill" ? superbillPage : view.page === "journal" ? pJournal : view.page === "voice" ? pVoice : view.page === "help" ? pHelp : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : pAssistant };
@@ -2234,6 +2292,18 @@ async function act(el) {
       S.queue.forEach((q) => { if (q.ref === p.id && (q.status === "scheduled" || q.status === "held")) q.status = "cancelled"; });
       save(); say("ok", who === "counselor" ? "Approved as a counselor-led activity." : `Assigned to ${nameOf(who)}. Sign in as ${who === "B" ? "Sam" : "Jordan"} to complete it.`); render(); return;
     }
+    case "ws-search": view.wsQ = document.getElementById("ws-q").value.trim(); view.wsCat = document.getElementById("ws-cat").value; render(); return;
+    case "ws-clear": view.wsQ = ""; view.wsCat = ""; render(); return;
+    case "ws-open": view.wsOpen = view.wsOpen === el.dataset.id ? null : el.dataset.id; render(); return;
+    case "ws-print": { const w = WS().find((x) => x.id === el.dataset.id); printDoc(worksheetDoc(w)); log("worksheet.printed"); return; }
+    case "ws-download": { const w = WS().find((x) => x.id === el.dataset.id); downloadDoc(worksheetDoc(w), w.title); log("worksheet.downloaded"); return; }
+    case "ws-assign": { const w = WS().find((x) => x.id === el.dataset.id), to = document.getElementById("ws-to").value;
+      S.assignments.push({ id: uid(), title: w.title, purpose: w.purpose, steps: w.steps, reflection: w.questions, minutes: w.minutes, category: w.category, assignee: to, due: null, startsOn: day(0), source: "library", status: "active" });
+      (to === "both" ? ["A", "B"] : [to]).forEach((x) => notify(x, "care", "Your counselor assigned you a new activity."));
+      log("assignment.created"); save(); say("ok", `Assigned “${w.title}” to ${to === "both" ? "both partners" : nameOf(to)}.`); render(); return; }
+    case "as-print": case "as-download": { const asg = S.assignments.find((x) => x.id === view.id), mine = S.subs[asg.id]?.[view.who];
+      const html = worksheetDoc(asg, mine ? { ...mine.answers, extra: mine.reflection } : null, nameOf(view.who));
+      if (a === "as-print") printDoc(html); else downloadDoc(html, asg.title); return; }
     case "assign-template": { const t = S.templates.find((x) => x.id === document.getElementById("tp").value); S.assignments.push({ id: uid(), title: t.title, purpose: t.purpose, steps: t.steps, reflection: t.reflection, minutes: t.minutes, assignee: document.getElementById("tw").value, due: null, startsOn: day(0), source: "template", status: "active" }); log("assignment.created"); save(); say("ok", "Assigned."); render(); return; }
     case "handle": { S.requests.find((r) => r.id === el.dataset.id).status = "handled"; save(); render(); return; }
     case "save-sub": {
@@ -2868,13 +2938,15 @@ function toolsAct(a, el) {
       T_().waiting = T_().waiting.filter((w) => w.who !== view.who); T_().waiting.push({ who: view.who, appt: ap.id, at: iso(Date.now()) }); log("waiting_room.checked_in");
       notify("c", "care", `${nameOf(view.who)} is in the waiting room.`); say("ok", "You're checked in. Your counselor will bring you in shortly."); return true;
     }
-    case "admit": T_().waiting = el.dataset.who === "both" ? [] : T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
+    case "admit": view.callFormat = nextVisit(el.dataset.who === "both" ? "A" : el.dataset.who)?.format; T_().waiting = el.dataset.who === "both" ? [] : T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
     case "room-save": { const r = room(); r.name = document.getElementById("room-name").value.trim() || r.name; r.welcome = document.getElementById("room-welcome").value.trim(); log("waiting_room.customized"); say("ok", "Waiting room saved. Sign in as a patient to see it."); return true; }
     case "dev-test": if (view.devTest) { view.devTest = false; stopStream("cam"); return "render"; }
       view.devTest = true; navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then((st) => { media.cam = st; render(); }, () => render()); return "render";
-    case "join-call": view.callJoint = nextVisit(view.who)?.attendees === "both"; T_().waiting = T_().waiting.filter((w) => w.who !== view.who); view.callWith = "c"; view = { ...view, page: "call", flash: null }; return true;
+    case "join-call": view.callFormat = nextVisit(view.who)?.format; view.callJoint = nextVisit(view.who)?.attendees === "both"; T_().waiting = T_().waiting.filter((w) => w.who !== view.who); view.callWith = "c"; view = { ...view, page: "call", flash: null }; return true;
     case "cam": if (media.cam) { stopStream("cam"); render(); return false; }
       navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then((st) => { media.cam = st; view.muted = false; render(); }, () => { say("warn", "The camera wasn't allowed or isn't available. You can still try the rest of the room."); render(); }); return false;
+    case "audio": if (media.cam) { stopStream("cam"); render(); return false; }
+      navigator.mediaDevices?.getUserMedia({ audio: true }).then((st) => { media.cam = st; view.muted = false; render(); }, () => { say("warn", "The microphone wasn't allowed or isn't available."); render(); }); return false;
     case "mute": view.muted = !view.muted; media.cam?.getAudioTracks().forEach((tr) => { tr.enabled = !view.muted; }); return "render";
     case "share": if (media.screen) { stopStream("screen"); render(); return false; }
       if (!navigator.mediaDevices?.getDisplayMedia) { say("warn", "Screen sharing isn't supported in this browser."); return "render"; }
@@ -2883,6 +2955,7 @@ function toolsAct(a, el) {
       const box = document.getElementById("cc-in"), text = box.value.trim(); if (!text) return false;
       T_().callChat.push({ who: view.who, text, at: iso(Date.now()) });
       if (view.who === "c") setTimeout(() => { T_().callChat.push({ who: view.callWith || "A", text: "Got it, thanks.", at: iso(Date.now()), sim: true }); save(); if (view.page === "call") render(); }, 1200);
+      else if ((view.callFormat || "").startsWith("Live chat")) setTimeout(() => { T_().callChat.push({ who: "c", text: "Thanks for sharing that. Can you tell me a bit more?", at: iso(Date.now()), sim: true }); save(); if (view.page === "call") render(); }, 1500);
       return true;
     }
     case "call-tool": view.callTool = view.callTool === el.dataset.v ? null : el.dataset.v; return "render";
@@ -2974,19 +3047,28 @@ function callPage() {
   const staff = view.who === "c", ct = view.callTool;
   const others = staff ? (view.callWith === "both" ? [nameOf("A"), nameOf("B")] : [nameOf(view.callWith || "A")]) : view.callJoint ? [S.people.c.name, nameOf(view.who === "A" ? "B" : "A")] : [S.people.c.name];
   const other = others.join(" and ");
-  return toolHead("Video visit", `With ${other}. Demo: your own camera works if you allow it; ${other}'s video is a placeholder.`) +
-    `<section class="card" style="padding:10px"><div class="call-grid">
+  const fmt = view.callFormat || "Video", phone = fmt.startsWith("Phone"), live = fmt.startsWith("Live chat");
+  const vid = `<section class="card" style="padding:10px"><div class="call-grid">
       ${media.screen ? '<div class="call-tile"><video id="v-screen" autoplay playsinline muted></video><span class="call-name">Your screen</span></div>' : `<div class="call-others" style="display:grid;gap:8px;grid-template-columns:repeat(${others.length},1fr)">${others.map((n) => `<div class="call-tile"><div class="call-avatar">${esc(n[0])}</div><span class="call-name">${esc(n)} (simulated)</span></div>`).join("")}</div>`}
       <div class="call-tile self">${media.cam ? '<video id="v-self" autoplay playsinline muted></video>' : '<div class="call-avatar">You</div>'}<span class="call-name">You${view.muted ? " · muted" : ""}</span></div></div>
-      <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${btn(media.cam ? "Camera off" : "Turn on camera", "cam", "", "btn secondary")}${btn(view.muted ? "Unmute" : "Mute", "mute", media.cam ? "" : "disabled", "btn secondary")}${btn(media.screen ? "Stop sharing" : "Share screen", "share", "", "btn secondary")}${btn("End visit", "end-call", "", "btn danger")}</div></section>
+      <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${btn(media.cam ? "Camera off" : "Turn on camera", "cam", "", "btn secondary")}${btn(view.muted ? "Unmute" : "Mute", "mute", media.cam ? "" : "disabled", "btn secondary")}${btn(media.screen ? "Stop sharing" : "Share screen", "share", "", "btn secondary")}${btn("End visit", "end-call", "", "btn danger")}</div></section>`;
+  const audio = `<section class="card" style="padding:10px"><div class="call-grid"><div class="call-others" style="display:grid;gap:8px;grid-template-columns:repeat(${others.length},1fr)">${others.map((n) => `<div class="call-tile"><div class="call-avatar">${esc(n[0])}</div><span class="call-name">${esc(n)} (simulated)</span></div>`).join("")}</div>
+      <div class="call-tile self"><div class="call-avatar">You</div><span class="call-name">You${media.cam ? (view.muted ? " · muted" : " · audio on") : ""}</span></div></div>
+      <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${btn(media.cam ? "Disconnect audio" : "Connect audio", "audio", "", "btn secondary")}${btn(view.muted ? "Unmute" : "Mute", "mute", media.cam ? "" : "disabled", "btn secondary")}${btn("End call", "end-call", "", "btn danger")}</div>
+      <p class="hint" style="text-align:center">Audio only. No camera is used. Patients can also join by dialing in from any phone.</p></section>`;
+  const chatCard = `<section class="card"><h2 style="margin-top:0">Chat</h2><div class="chat" style="max-height:${live ? 420 : 220}px;overflow:auto">${T_().callChat.map((m) => `<div class="bubble ${m.who === view.who ? "user" : "assistant"}"><small>${esc(m.who === "c" ? S.people.c.name : nameOf(m.who))}${m.sim ? " (simulated)" : ""}</small><br>${esc(m.text)}</div>`).join("") || '<p class="muted">${live ? "The typed conversation is saved with the session." : "Messages here last only for this visit."}</p>'}</div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="cc-in" placeholder="Type a message" aria-label="Chat message">${btn("Send", "call-chat")}</div></section>`;
+  if (live) return toolHead("Live chat session", `A typed session with ${other}. Demo: ${other}'s replies are simulated.`) +
+    `<p class="notice info">This typed session is part of the patient's record, like any session. Insurers generally don't pay for typed sessions.</p>` + chatCard + `<div class="btn-row">${btn("End session", "end-call", "", "btn danger")}</div>`;
+  return toolHead(phone ? "Phone visit" : "Video visit", phone ? `With ${other}. Audio only. Demo: ${other}'s side is simulated.` : `With ${other}. Demo: your own camera works if you allow it; ${other}'s video is a placeholder.`) +
+    (phone ? audio : vid) + `
     <section class="card"><h2 style="margin-top:0">In-call tools</h2><div class="row" style="gap:6px">${CALL_TOOLS.map(([k, l]) => `<button type="button" class="btn ${ct === k ? "" : "secondary"}" data-act="call-tool" data-v="${k}" aria-pressed="${ct === k}">${l}</button>`).join("")}</div>
       ${ct === "notes" ? `<label for="notepad">Notes</label><textarea id="notepad" placeholder="Saves as you type.">${esc(T_().notes[view.who] || "")}</textarea><p class="hint" id="np-saved"></p>` : ""}
       ${ct === "timer" ? `<p id="timer-left" style="font-family:var(--serif);font-size:2rem;margin:10px 0 4px">${clock(view.timerEnd ? Math.max(0, Math.round((view.timerEnd - Date.now()) / 1000)) : (view.timerSet || 300))}</p><div class="row" style="gap:6px">${[[60, "1 min"], [300, "5 min"], [600, "10 min"]].map(([sec, l]) => btn(l, "timer-set", `data-v="${sec}"`, "btn quiet")).join("")}${view.timerEnd ? btn("Stop", "timer-stop", "", "btn danger") : btn("Start", "timer-start")}</div><p class="hint" id="timer-done"></p>` : ""}
       ${ct === "calm" ? `<div class="breath-wrap"><div class="breath on"></div><p class="breath-label" id="breath-label" aria-live="polite">Breathe in</p></div>` : ""}
       ${ct === "cards" ? `<p style="font-family:var(--serif);font-size:1.2rem">${T_().cards.drawn.length ? esc(CARDS[T_().cards.drawn.at(-1)]) : "Draw a card to begin."}</p>${btn("Draw a card", "card-draw", "", "btn secondary")}` : ""}
       ${ct === "board" ? `<canvas id="wb" width="1000" height="600" style="width:100%;aspect-ratio:5/3;background:#fff;border:1px solid var(--border);border-radius:12px;touch-action:none;margin-top:10px" aria-label="Whiteboard drawing area"></canvas>` : ""}</section>
-    <section class="card"><h2 style="margin-top:0">Chat</h2><div class="chat" style="max-height:220px;overflow:auto">${T_().callChat.map((m) => `<div class="bubble ${m.who === view.who ? "user" : "assistant"}"><small>${esc(m.who === "c" ? S.people.c.name : nameOf(m.who))}${m.sim ? " (simulated)" : ""}</small><br>${esc(m.text)}</div>`).join("") || '<p class="muted">Messages here last only for this visit.</p>'}</div>
-      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="cc-in" placeholder="Type a message" aria-label="Chat message">${btn("Send", "call-chat")}</div></section>`;
+    ` + chatCard;
 }
 
 /* live tools: wired after each render because their elements are recreated */
