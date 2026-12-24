@@ -488,7 +488,7 @@ const badge = (t, c = "") => `<span class="badge ${c}">${esc(t)}</span>`;
 const item = (i) => `<p class="item ${i.basis === "interpretation" ? "interp" : ""}"><span class="tag ${i.basis === "interpretation" ? "interp" : "stated"}">${i.basis === "interpretation" ? "Interpretation" : "Stated"}</span>${esc(i.text)}${i.note ? `<span class="hint">${esc(i.note)}</span>` : ""}</p>`;
 const busy = (key, label) => view.busy === key ? `<p class="thinking">${esc(label)}</p>` : "";
 const flash = () => view.flash ? `<p class="notice ${view.flash[0]}" role="status">${esc(view.flash[1])}</p>` : "";
-const PAGE_TAB = { book: "sessions", booking: "sessions", messages: "contact", request: "contact", requests: "contact", checkins: "activities", plan: "activities", journal: "activities", outcomes: "activities", exercises: "activities" };
+const PAGE_TAB = { book: "sessions", booking: "sessions", messages: "contact", request: "contact", requests: "contact", checkins: "activities", plan: "activities", journal: "activities", outcomes: "activities", exercises: "activities", couple: "activities", programs: "activities", worksheets: "activities" };
 const go = (tab, page = null, id = null) => { if (page && PAGE_TAB[page]) tab = PAGE_TAB[page]; if (page === "messages") page = null; view = { ...view, tab, page, id, flash: null, menu: false, startHow: null }; render(); window.scrollTo(0, 0); };
 const say = (kind, text) => { view.flash = [kind, text]; };
 
@@ -692,13 +692,13 @@ function cActivities() {
     <div class="card">${props.length ? `<ul class="list">${props.map((p) => `<li class="row between"><span><strong>${esc(p.title)}</strong></span>${btn("Review", "open-session", `data-id="${p.sessionId}"`, "btn secondary")}</li>`).join("")}</ul>` : '<p class="muted">Nothing awaiting review.</p>'}</div>
     <h2>Assigned activities: completion</h2>
     <div class="card table-wrap"><table><thead><tr><th>Activity</th><th>Due</th><th>Completion</th></tr></thead><tbody>
-      ${S.assignments.filter((a) => a.status === "active").map((a) => `<tr><td>${esc(a.title)}<br><small class="muted">${a.source === "session" ? "From session follow-up" : "From template"}</small></td><td>${a.due ? fmtDate(a.due) : "—"}</td>
-        <td>${(a.assignee === "both" ? ["A", "B"] : [a.assignee]).map((w) => { const st = S.subs[a.id]?.[w]?.status; return `<div>${esc(nameOf(w))}: ${badge(st === "completed" ? "Completed" : st ? "In progress" : "Not started", st === "completed" ? "ok" : st ? "info" : "")}</div>`; }).join("")}</td></tr>`).join("")}
+      ${S.assignments.filter((a) => a.status === "active").map((a) => `<tr><td>${esc(a.title)}<br><small class="muted">${a.program ? "Program: " + esc(a.program) : a.source === "session" ? "From session follow-up" : a.kind ? esc(a.kind) + " from the library" : "From template"}${a.startsOn && new Date(a.startsOn) > new Date() ? " · opens " + fmtDate(a.startsOn) : ""}</small></td><td>${a.due ? fmtDate(a.due) : "—"}</td>
+        <td>${(a.assignee === "both" ? ["A", "B"] : [a.assignee]).map((w) => { const st = S.subs[a.id]?.[w]?.status; return `<div>${esc(nameOf(w))}: ${badge(st === "completed" ? "Completed" : st ? "In progress" : "Not started", st === "completed" ? "ok" : st ? "info" : "")}${a.kind === "Exercise" && typeof practiceDays === "function" ? ` <small class="muted">practiced ${practiceDays(a.id, w)} of last 7 days</small>` : ""}</div>`; }).join("")}</td></tr>`).join("")}
     </tbody></table></div>
     <h2>Assign from an approved template</h2>
     <div class="card"><div class="grid"><div><label for="tp">Template</label><select id="tp">${S.templates.filter((t) => t.status === "approved").map((t) => `<option value="${t.id}">${esc(t.title)}</option>`).join("")}</select></div>
       <div><label for="tw">Assign to</label><select id="tw"><option value="both">Both partners</option><option value="A">${esc(S.people.A.name)}</option><option value="B">${esc(S.people.B.name)}</option></select></div></div>
-      <div class="btn-row">${btn("Assign", "assign-template")}${btn("Generate templates from session summaries", "nav", 'data-tab="more" data-page="exercises"', "btn quiet")}</div></div>`;
+      <div class="btn-row">${btn("Assign", "assign-template")}${btn("Generate templates from session summaries", "nav", 'data-tab="more" data-page="exercises"', "btn quiet")}</div></div>${typeof coupleSpaceCounselor === "function" ? coupleSpaceCounselor() : ""}`;
 }
 
 function cContact() {
@@ -735,6 +735,7 @@ function pHome() {
   const shares = S.shares.filter((x) => x.recipient === me && !x.revoked);
   return `<div class="intro"><p>You're viewing the app as <strong>${esc(nameOf(me))}</strong>, a fictional patient. Everything here follows the platform's privacy rules: sign in as Sam too, to see what each partner can and can't see.</p></div>
     <div class="page-head"><h1>Hello, ${esc(nameOf(me))}</h1><p>${esc(S.couple)} · Counselor: ${esc(S.people.c.name)}</p></div>${flash()}
+    <div class="btn-row" style="margin-top:0">${btn("Help me right now", "nav", 'data-tab="more" data-page="helpnow"', "btn big danger")}${btn("▶ Guided audio", "nav", 'data-tab="more" data-page="audio"', "btn big secondary")}</div>
     ${clientTodo(me)}
     ${(syncBilling(), `<button type="button" class="tile as-button" style="margin-bottom:12px" data-act="nav" data-tab="more" data-page="billing"><strong>Billing & payments: ${money(balanceOf(me))} due</strong><span>${bc(me).ins ? "Insurance on file: " + esc(bc(me).ins.payer) : "Self-pay · tap to add insurance"}</span></button>`)}
     <div class="btn-row" style="margin-top:0">${btn("🎙 Start summary recording", "nav", 'data-tab="more" data-page="voice"', "btn big")}</div>
@@ -744,6 +745,7 @@ function pHome() {
       <button type="button" class="tile as-button" data-act="nav" data-tab="summaries"><strong>Session summaries</strong><span>${shares.length ? shares.length + " shared with you" : "None shared yet"}</span></button>
       <button type="button" class="tile as-button" data-act="tool" data-id="waiting"><strong>Video visit</strong><span>Check in to the waiting room for your next session</span></button>
       <button type="button" class="tile as-button" data-act="tool" data-id="apps"><strong>Tools</strong><span>Breathing, thought records, conversation cards and more</span></button>
+      <button type="button" class="tile as-button" data-act="nav" data-tab="activities" data-page="couple"><strong>Couple space</strong><span>Today's question for the two of you</span></button>
       <button type="button" class="tile as-button" data-act="nav" data-tab="more" data-page="assistant"><strong>AI relationship assistant</strong><span>Ask a question or practice an exercise</span></button>
     </div>
     ${open.length ? `<h2>Up next</h2><div class="card"><ul class="list">${open.map((a) => `<li class="row between"><button type="button" class="linkish" data-act="open-assignment" data-id="${a.id}"><strong>${esc(a.title)}</strong></button>${badge(stateOf(a, me) === "in_progress" ? "In progress" : "To do", stateOf(a, me) === "in_progress" ? "info" : "")}</li>`).join("")}</ul></div>` : ""}
@@ -779,7 +781,7 @@ function pActivities() {
   const me = view.who, mine = S.assignments.filter((a) => assignedTo(a, me));
   const groups = [["in_progress", "In progress", "info"], ["todo", "To do", ""], ["upcoming", "Upcoming", ""], ["completed", "Completed", "ok"]];
   return `<div class="page-head"><h1>Activities &amp; Exercises</h1><p>Homework from ${esc(S.people.c.name)}</p></div>${flash()}
-    ${groups.map(([k, t, c]) => { const list = mine.filter((a) => stateOf(a, me) === k); return `<h2>${t} ${badge(list.length, c)}</h2>${list.map((a) => `<button type="button" class="tile as-button" style="margin-bottom:10px" data-act="open-assignment" data-id="${a.id}"><strong>${esc(a.title)}</strong><span>${a.minutes} min · ${esc(nameOf(a.assignee))}${a.due ? " · due " + fmtDate(a.due) : ""}</span><br>${badge("Assigned by your counselor", "ok")}</button>`).join("") || '<p class="muted">None.</p>'}`; }).join("")}`;
+    ${groups.map(([k, t, c]) => { const list = mine.filter((a) => stateOf(a, me) === k); return `<h2>${t} ${badge(list.length, c)}</h2>${list.map((a) => `<button type="button" class="tile as-button" style="margin-bottom:10px" data-act="open-assignment" data-id="${a.id}"><strong>${esc(a.title)}</strong><span>${a.kind === "Exercise" ? `Exercise · ${esc(a.often || "")} · done ${typeof practiceDays === "function" ? practiceDays(a.id, me) : 0} of last 7 days` : (a.minutes ? a.minutes + " min · " : "") + esc(nameOf(a.assignee))}${a.due ? " · due " + fmtDate(a.due) : ""}${k === "upcoming" ? " · opens " + fmtDate(a.startsOn) : ""}</span><br>${badge(a.program ? "Program: " + a.program : "Assigned by your counselor", "ok")}</button>`).join("") || '<p class="muted">None.</p>'}`; }).join("")}`;
 }
 /* ---------- worksheet library: original worksheets (worksheets.js) the counselor can assign, and anyone can print or download */
 const WS = () => window.WORKSHEETS || [];
@@ -840,7 +842,8 @@ function pAssignment() {
   const vis = mine?.visibility ?? "counselor";
   return `<div class="page-head"><p><button type="button" class="linkish" data-act="nav" data-tab="activities">← Activities</button></p><h1>${esc(a.title)}</h1>
       <div class="row">${badge("Assigned by your counselor", "ok")}${a.often ? badge(a.often, "warn") : ""}${a.minutes ? badge(a.minutes + " min") : ""}${badge(nameOf(a.assignee))}${a.due ? badge("Due " + fmtDate(a.due), "warn") : ""}${badge(mine?.status === "completed" ? "Completed" : mine ? "In progress" : "Not started", mine?.status === "completed" ? "ok" : mine ? "info" : "")}</div></div>${flash()}
-    <section class="card"><h2 style="margin-top:0">Why this activity</h2><p>${esc(a.purpose)}</p><h2>Instructions</h2><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></section>
+    <section class="card"><h2 style="margin-top:0">Why this activity</h2><p>${esc(a.purpose)}</p><h2>${a.kind === "Exercise" ? "What to do" : "Instructions"}</h2><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${a.source && a.source !== "Therapy Companion" ? `<p class="hint">Source: ${esc(a.source)}</p>` : ""}</section>
+    ${a.kind === "Exercise" && typeof exerciseCard === "function" ? exerciseCard(a, me) : ""}
     <section class="card"><h2 style="margin-top:0">Your reflection</h2>
       ${a.reflection.map((q, i) => `<label for="ans-${i}">${esc(q)}</label><textarea id="ans-${i}" rows="3">${esc(mine?.answers?.[i] ?? "")}</textarea>`).join("")}
       <label for="ans-x">Anything else you noticed? <span class="hint">Optional.</span></label><textarea id="ans-x" rows="2">${esc(mine?.reflection ?? "")}</textarea>
@@ -1647,7 +1650,7 @@ function progressChart(m) {
     ${lines.map((l) => `<polyline fill="none" stroke="${l.color}" stroke-width="2.5" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""} points="${l.list.map((r) => `${x(r.at)},${y(r.score)}`).join(" ")}"/>
       ${l.list.map((r) => `<circle cx="${x(r.at)}" cy="${y(r.score)}" r="4" fill="${l.color}"><title>${esc(nameOf(l.w))}, ${esc(fmtDate(r.at))}: ${r.score}</title></circle>`).join("")}`).join("")}
     </svg>
-    <p class="hint" style="margin:4px 0 0">${lines.map((l) => `<span style="color:${l.color};font-weight:700">${l.dash ? "- - -" : "——"}</span> ${esc(nameOf(l.w))}: ${l.list[0].score} → ${last(l).score} (${band(m, last(l).score).toLowerCase()})`).join(" &nbsp; ")}</p></figure>`;
+    <p class="hint" style="margin:4px 0 0">${lines.map((l) => `<span style="color:${l.color};font-weight:700">${l.dash ? "- - -" : "——"}</span> ${esc(nameOf(l.w))}: ${l.list[0].score} → ${last(l).score}${band(m, last(l).score) ? ` (${band(m, last(l).score).toLowerCase()})` : ""}`).join(" &nbsp; ")}</p></figure>`;
 }
 function trendText(m, list) {
   if (list.length < 2) return "";
@@ -1758,7 +1761,7 @@ function checkinsPage() {
     ${m ? measureForm(m) : `<div class="card">${due.length ? `<p style="margin-top:0"><strong>${due.length} due before your next session.</strong> Each takes about two minutes.</p><div class="btn-row">${due.map((id) => btn(MEASURES[id].name, "mq-open", `data-id="${id}"`, "btn secondary")).join("")}</div>` : "<p style='margin:0'>You're all caught up.</p>"}</div>`}
     <h2>Your results</h2>
     <div class="cols">${C_().mbc.measures.map((id) => { const mm = MEASURES[id], list = C_().results.filter((r) => r.who === me && r.m === id).sort((a, b) => a.at.localeCompare(b.at)), last = list[list.length - 1];
-      return `<div class="card"><h3 style="margin-top:0">${esc(mm.name)}</h3>${last ? `<p style="margin:0"><strong>${last.score}</strong>${mm.scale ? " out of 10" : ` · ${band(mm, last.score)}`} <small class="muted">${fmtDate(last.at)}</small></p>${spark(list, mm.max)}<small class="muted">${trendText(mm, list)}</small>` : '<p class="muted">No results yet.</p>'}</div>`; }).join("")}</div>
+      return `<div class="card"><h3 style="margin-top:0">${esc(mm.name)}</h3>${last ? `<p style="margin:0"><strong>${last.score}</strong>${mm.scale ? " out of 10" : band(mm, last.score) ? ` · ${band(mm, last.score)}` : ""} <small class="muted">${fmtDate(last.at)}</small></p>${spark(list, mm.max)}<small class="muted">${trendText(mm, list)}</small>` : '<p class="muted">No results yet.</p>'}</div>`; }).join("")}</div>
     <p class="hint">Only you and your counselor see your results. ${esc(nameOf(others(me)))} sees their own.</p>`;
 }
 
@@ -1781,11 +1784,11 @@ function cOutcomes() {
   return `<div class="page-head"><h1>Outcomes & treatment plan</h1><p>Both partners side by side. Each partner only ever sees their own results.</p></div>${flash()}
     ${flagged.length ? `<div class="notice danger"><strong>Needs your attention:</strong> ${flagged.map((r) => `${esc(nameOf(r.who))} answered above zero on the PHQ-9 question about thoughts of being better off dead or self-harm (${fmtDate(r.at)}).`).join(" ")} Follow up directly.</div>` : ""}
     <div class="table-wrap"><table><thead><tr><th>Check-in</th>${["A", "B"].map((w) => `<th>${esc(nameOf(w))}</th>`).join("")}</tr></thead><tbody>
-      ${["phq9", "gad7"].map((id) => { const m = MEASURES[id]; return `<tr><td><strong>${esc(m.name)}</strong></td>${["A", "B"].map((w) => { const list = C_().results.filter((r) => r.who === w && r.m === id).sort((a, b) => a.at.localeCompare(b.at)), last = list[list.length - 1];
-        return `<td>${last ? `<strong>${last.score}</strong> · ${band(m, last.score)} <small class="muted">${fmtDate(last.at)}</small>${spark(list, m.max)}<small class="muted">${trendText(m, list)}</small>` : '<span class="muted">none</span>'}</td>`; }).join("")}</tr>`; }).join("")}
+      ${C_().mbc.measures.filter((id) => !MEASURES[id].scale).map((id) => { const m = MEASURES[id]; return `<tr><td><strong>${esc(m.name)}</strong></td>${["A", "B"].map((w) => { const list = C_().results.filter((r) => r.who === w && r.m === id).sort((a, b) => a.at.localeCompare(b.at)), last = list[list.length - 1];
+        return `<td>${last ? `<strong>${last.score}</strong>${band(m, last.score) ? " · " + band(m, last.score) : ""} <small class="muted">${fmtDate(last.at)}</small>${spark(list, m.max)}<small class="muted">${trendText(m, list)}</small>` : '<span class="muted">none</span>'}</td>`; }).join("")}</tr>`; }).join("")}
     </tbody></table></div>
     <h2>Progress over time</h2>
-    <div class="card">${progressChart(PHQ9) + progressChart(GAD7) || '<p class="muted">Charts appear after two or more check-ins.</p>'}
+    <div class="card">${C_().mbc.measures.filter((id) => !MEASURES[id].scale).map((id) => progressChart(MEASURES[id])).join("") || '<p class="muted">Charts appear after two or more check-ins.</p>'}
       <p class="hint">Shaded bands are the published severity ranges. They describe a score, not a diagnosis; what the change means is your call.${T_().practice.screening ? ` Insured patients' scored PHQ-9 and GAD-7 check-ins can be billed as 96127 from <button type="button" class="linkish" data-act="nav" data-tab="more" data-page="billing">Billing</button>.` : ""}</p></div>
     <h2>Relationship check-in: where the partners see it differently</h2>
     <div class="card">${ra && rb ? `<div class="table-wrap"><table><thead><tr><th>Question</th><th>${esc(nameOf("A"))}</th><th>${esc(nameOf("B"))}</th><th></th></tr></thead><tbody>
@@ -1804,7 +1807,7 @@ function cOutcomes() {
     <div class="card"><fieldset><legend>Ask both partners to fill these out before sessions</legend>${Object.values(MEASURES).map((m) => `<label class="choice"><input type="checkbox" class="mb-m" value="${m.id}" ${C_().mbc.measures.includes(m.id) ? "checked" : ""}><span>${esc(m.name)}</span></label>`).join("")}</fieldset>
       <label for="mb-days">How often</label><select id="mb-days">${[[7, "Every week"], [14, "Every two weeks"], [28, "Every four weeks"]].map(([d, l]) => `<option value="${d}" ${C_().mbc.everyDays === d ? "selected" : ""}>${l}</option>`).join("")}</select>
       <div class="btn-row">${btn("Save", "mb-save")}${btn("Send check-ins now", "mb-send", "", "btn secondary")}</div>
-      <p class="hint">The PHQ-9 and GAD-7 are free to use. The relationship check-in is a short practice tool, not a validated scale.</p></div>`;
+      <p class="hint">The PHQ-9 and GAD-7 are free to use. The PCL-5 is public domain (VA National Center for PTSD). The AUDIT-C is the first three questions of the World Health Organization's AUDIT; confirm its terms before commercial launch. The relationship check-in is a short practice tool, not a validated scale.</p></div>`;
 }
 
 /* ---------- home cards */
@@ -1896,7 +1899,7 @@ function careAct(a, el) {
       if (m.id === "phq9" && ans[8] > 0) { notify("c", "safety", `${nameOf(me)}'s check-in has an answer that needs your attention.`);
         say("warn", "Thank you for answering honestly. Your counselor will follow up with you. If you're thinking about hurting yourself, you can call or text 988 any time to reach the Suicide & Crisis Lifeline. If you are in immediate danger, call 911."); return true; }
       notify("c", "completions", `${nameOf(me)} completed a check-in.`);
-      say("ok", `Thanks. Your score: ${r.score}${m.scale ? " out of 10" : ` (${band(m, r.score)})`}.`); return true;
+      say("ok", `Thanks. Your score: ${r.score}${m.scale ? " out of 10" : band(m, r.score) ? ` (${band(m, r.score)})` : ""}.`); return true;
     }
     case "plan-rate": { c.plan.goals.filter((g) => g.status === "active").forEach((g) => { const v = +document.getElementById("gr-" + g.id).value; (g.ratings[me] ??= []).push({ v, at: iso(Date.now()) }); }); log("plan.rated"); notify("c", "completions", `${nameOf(me)} rated their progress on the treatment plan.`); say("ok", "Saved. Your counselor will see how it's going for you."); return true; }
     case "goal-add": { const t = document.getElementById("gn-text").value.trim(), h = document.getElementById("gn-how").value.trim(); if (!t) { say("danger", "Write the goal."); return true; }
@@ -1957,8 +1960,8 @@ function pricingPage() {
 
 /* ============================================================== render */
 const SUBNAV = {
-  p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], activities: [[null, "Activities"], ["checkins", "Check-ins"], ["plan", "Treatment plan"], ["journal", "Journal"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
-  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Activity library"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
+  p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], activities: [[null, "Activities"], ["couple", "Couple space"], ["checkins", "Check-ins"], ["plan", "Treatment plan"], ["journal", "Journal"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
+  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Activity library"], ["programs", "Programs"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
 };
 function render() {
   if (S?.queue) processQueue();
@@ -1969,9 +1972,9 @@ function render() {
   const c = view.who === "c";
   const pages = c
     ? { home: cHome, sessions: view.page === "new" ? cNewSession : view.page === "booking" ? cBooking : cSessions, summaries: view.page === "session" ? cSession : cSummaries,
-        activities: view.page === "outcomes" ? cOutcomes : view.page === "exercises" ? cExercises : view.page === "worksheets" ? cWorksheets : cActivities, contact: view.page === "requests" ? cContact : messagesPage, more: view.page === "messages" ? messagesPage : view.page === "outcomes" ? cOutcomes : view.page === "forms" ? cForms : view.page === "booking" ? cBooking : view.page === "billing" ? cBilling : view.page === "superbill" ? superbillPage : view.page === "audit" ? cAudit : view.page === "sharing" ? cSharing : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : cExercises }
+        activities: view.page === "outcomes" ? cOutcomes : view.page === "exercises" ? cExercises : view.page === "worksheets" ? cWorksheets : view.page === "programs" ? programsPage : cActivities, contact: view.page === "requests" ? cContact : messagesPage, more: view.page === "messages" ? messagesPage : view.page === "outcomes" ? cOutcomes : view.page === "forms" ? cForms : view.page === "booking" ? cBooking : view.page === "billing" ? cBilling : view.page === "superbill" ? superbillPage : view.page === "audit" ? cAudit : view.page === "sharing" ? cSharing : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : cExercises }
     : { home: pHome, sessions: view.page === "book" ? pBook : pSessions, summaries: view.page === "share" ? pShare : pSummaries,
-        activities: view.page === "assignment" ? pAssignment : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "journal" ? pJournal : pActivities, contact: view.page === "request" ? pContact : messagesPage,
+        activities: view.page === "assignment" ? pAssignment : view.page === "couple" ? coupleSpacePage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "journal" ? pJournal : pActivities, contact: view.page === "request" ? pContact : messagesPage,
         more: view.page === "book" ? pBook : view.page === "messages" ? messagesPage : view.page === "forms" ? formsPage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "billing" ? pBilling : view.page === "superbill" ? superbillPage : view.page === "journal" ? pJournal : view.page === "voice" ? pVoice : view.page === "help" ? pHelp : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : pAssistant };
   if (c && view.page === "session") view.tab = view.tab === "summaries" ? "summaries" : view.tab;
   const sub = (SUBNAV[c ? "c" : "p"][view.tab] || []), subBar = sub.length ? `<nav class="row" aria-label="Section" style="flex-wrap:wrap;gap:6px;margin:14px 0 0">${sub.map(([p, l]) => { const on = (view.page || null) === p || (p === null && !sub.some(([q]) => q && q === view.page));
@@ -2153,6 +2156,7 @@ async function runPipeline(s) {
 
 async function act(el) {
   const a = el.dataset.act, s = view.page === "session" ? sessionById(view.id) : null;
+  const comp = typeof companionAct === "function" ? companionAct(a, el) : null; if (comp !== null) { if (comp === "keep") { save(); render(); } else if (comp) { save(); render(); window.scrollTo(0, 0); } return; }
   const cared = careAct(a, el); if (cared !== null) { if (cared) { save(); render(); window.scrollTo(0, 0); } return; }
   const billed = billingAct(a, el); if (billed !== null) { if (billed === "keep") { save(); render(); return; } if (billed) { save(); render(); window.scrollTo(0, 0); } return; }
   const tooled = toolsAct(a, el); if (tooled !== null) { if (tooled === "render") render(); else if (tooled) { save(); render(); if (!["note-fmt", "note-shape", "call-chat", "card-draw", "save-note", "reset-note"].includes(a)) window.scrollTo(0, 0); } return; }
@@ -2321,7 +2325,7 @@ async function act(el) {
       const kind = v("nw-kind"), title = v("nw-title"), steps = lines("nw-steps");
       if (!title || !steps.length) { say("danger", "Add a title and at least one step."); render(); return; }
       (C_().myWorksheets ??= []).push({ id: "my" + uid(), kind, title, category: v("nw-cat") || "My practice", approach: "Practice-made", audience: "", purpose: v("nw-purpose"), often: kind === "Exercise" ? v("nw-often") || "During the week" : "", minutes: 0, steps,
-        questions: kind === "Exercise" ? ["Which days did you do it?", "What did you notice?", "What got in the way, if anything?"] : (lines("nw-qs").length ? lines("nw-qs") : ["What did you notice?"]), source: S.practice.name });
+        questions: kind === "Exercise" ? ["What did you notice when you did it?", "What got in the way, if anything?"] : (lines("nw-qs").length ? lines("nw-qs") : ["What did you notice?"]), source: S.practice.name });
       view.wsNew = false; log("worksheet.created"); save(); say("ok", `“${title}” saved to your library.`); render(); return; }
     case "ws-open": view.wsOpen = view.wsOpen === el.dataset.id ? null : el.dataset.id; render(); return;
     case "ws-print": { const w = wsFind(el.dataset.id); printDoc(worksheetDoc(w)); log("worksheet.printed"); return; }
@@ -2904,7 +2908,7 @@ function faxPage() {
       ${btn("Send fax", "fax-send")}</section>
     ${T_().faxes.length ? `<h2>Sent</h2><ul class="list">${T_().faxes.map((f) => `<li class="row between"><span>${esc(f.doc)} to ${esc(f.to)} · ${esc(f.num)}<br><small class="muted">${esc(fmtDT(f.at))}</small></span>${badge("Sent (simulated)", "ok")}</li>`).join("")}</ul>` : ""}`;
 }
-const TOOL_PAGES = { prep: prepPage, privacy: privacyPage, reports: reportsPage, apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
+const TOOL_PAGES = { helpnow: () => helpNowPage(), audio: () => audioPage(), prep: prepPage, privacy: privacyPage, reports: reportsPage, apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
 const TOOL_LINKS = { assess: (c) => c ? ["activities", "outcomes"] : ["activities", "checkins"], worksheets: (c) => c ? ["activities", "exercises"] : ["activities", null], consent: () => ["more", "forms"], payment: () => ["more", "billing"] };
 
 function toolsAct(a, el) {
@@ -3171,5 +3175,6 @@ updatePill();
   updatePill();
 })();
 </script>
+<script src="companion.js"></script>
 
 </body></html>
