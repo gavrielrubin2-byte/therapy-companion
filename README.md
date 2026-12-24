@@ -6,11 +6,11 @@
 
 | Plan | Price | Limit |
 |---|---|---|
-| Standard | $119/month | Up to 30 patients a week |
-| Busy | $179/month | Up to 50 patients a week |
-| Full caseload | $249/month | Up to 75 patients a week |
+| Light | $49/month | Up to 15 patients a week |
+| Standard | $79/month | Up to 25 patients a week |
+| Full | $109/month | Up to 40 patients a week |
 
-Each plan is for one therapist. Group practices, or anyone seeing more than 75 a week, contact us directly for a price.
+Each plan is for one therapist. Group practices, or anyone seeing more than 40 a week, contact us directly for a price.
 
 Every plan includes everything: AI notes and transcription, video, insurance claims, payments, reminders and the patient portal. No add-ons or per-claim fees. Going over a limit never blocks a session or adds a charge. 30-day free trial, yearly billing gets 2 months free, and the first 25 therapists keep their price for life. Prices may change before launch.
 
