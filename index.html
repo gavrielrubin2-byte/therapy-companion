@@ -74,6 +74,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div id="app"></div>
 
 <script src="worksheets.js"></script>
+<script src="worksheets/marriage.js"></script>
+<script src="worksheets/marriage-exercises.js"></script>
+<script src="worksheets/depression.js"></script>
+<script src="worksheets/anxiety.js"></script>
+<script src="worksheets/ptsd.js"></script>
+<script src="worksheets/adhd.js"></script>
+<script src="worksheets/substance.js"></script>
+<script src="worksheets/other-exercises.js"></script>
+<script src="worksheets/samhsa.js"></script>
 <script>
 "use strict";
 /* ============================================================== data */
@@ -775,20 +784,32 @@ function pActivities() {
 /* ---------- worksheet library: original worksheets (worksheets.js) the counselor can assign, and anyone can print or download */
 const WS = () => window.WORKSHEETS || [];
 function cWorksheets() {
-  const cats = [...new Set(WS().map((w) => w.category))], cat = view.wsCat || "", q = (view.wsQ || "").toLowerCase();
-  const list = WS().filter((w) => (!cat || w.category === cat) && (!q || (w.title + " " + w.purpose + " " + w.category).toLowerCase().includes(q)));
-  return `<div class="page-head"><h1>Worksheet library</h1><p>${WS().length} worksheets across ${cats.length} topics. Assign one, or print or download it to use on paper.</p></div>${flash()}
-    <section class="card"><div class="grid"><div><label for="ws-q">Search</label><input id="ws-q" type="text" value="${esc(view.wsQ || "")}" placeholder="e.g. cravings, sleep, conflict"></div>
-      <div><label for="ws-cat">Topic</label><select id="ws-cat"><option value="">All topics</option>${cats.map((c) => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+  const all = WS().concat(C_().myWorksheets || []), pick = (k) => [...new Set(all.map((w) => w[k]).filter(Boolean))].sort();
+  const f = view.wsF || {}, q = (f.q || "").toLowerCase();
+  const list = all.filter((w) => (!f.kind || w.kind === f.kind) && (!f.cat || w.category === f.cat) && (!f.ap || w.approach === f.ap) && (!f.aud || w.audience === f.aud) && (!q || (w.title + " " + w.purpose + " " + w.category + " " + (w.approach || "")).toLowerCase().includes(q)));
+  const nEx = all.filter((w) => w.kind === "Exercise").length, shown = list.slice(0, view.wsMore || 40);
+  const sel = (id, label, key, opts) => `<div><label for="${id}">${label}</label><select id="${id}"><option value="">All</option>${opts.map((o) => `<option ${f[key] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+  return `<div class="page-head"><h1>Activity library</h1><p>${all.length} activities: ${nEx} exercises to practice during the week and ${all.length - nEx} worksheets to fill in. Assign one, or print or download it.</p></div>${flash()}
+    <section class="card"><div class="grid"><div><label for="ws-q">Search</label><input id="ws-q" type="text" value="${esc(f.q || "")}" placeholder="e.g. cravings, listening, panic"></div>
+      ${sel("ws-kind", "Type", "kind", ["Exercise", "Worksheet"])}${sel("ws-cat", "Condition or topic", "cat", pick("category"))}${sel("ws-ap", "Treatment approach", "ap", pick("approach"))}${sel("ws-aud", "For", "aud", pick("audience"))}
       <div><label for="ws-to">Assign to</label><select id="ws-to"><option value="both">Both partners</option><option value="A">${esc(S.people.A.name)}</option><option value="B">${esc(S.people.B.name)}</option></select></div></div>
-      <div class="btn-row">${btn("Search", "ws-search", "", "btn secondary")}${cat || q ? btn("Clear", "ws-clear", "", "btn quiet") : ""}</div>
-      <p class="hint">Written for Therapy Companion from widely used techniques. They support your care; they aren't a diagnosis or treatment on their own.</p></section>
-    <p class="muted">${list.length} shown</p>
-    ${list.map((w) => `<section class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.title)}</h2><div class="row" style="margin-top:4px">${badge(w.category)}${badge(w.minutes + " min")}</div></div></div>
-      <p>${esc(w.purpose)}</p>
-      ${view.wsOpen === w.id ? `<h3>Instructions</h3><ol class="steps">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>Questions</h3><ul>${w.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      <div class="btn-row">${btn("Assign", "ws-assign", `data-id="${w.id}"`)}${btn(view.wsOpen === w.id ? "Hide preview" : "Preview", "ws-open", `data-id="${w.id}"`, "btn secondary")}${btn("Print", "ws-print", `data-id="${w.id}"`, "btn quiet")}${btn("Download", "ws-download", `data-id="${w.id}"`, "btn quiet")}</div></section>`).join("") || '<p class="muted">No worksheets match.</p>'}`;
+      <div class="btn-row">${btn("Search", "ws-search", "", "btn secondary")}${Object.values(f).some(Boolean) ? btn("Clear", "ws-clear", "", "btn quiet") : ""}${btn(view.wsNew ? "Cancel new activity" : "Create your own", "ws-new", "", "btn quiet")}</div>
+      <p class="hint">Written for Therapy Companion from widely used techniques, plus some adapted from free public-domain U.S. government (SAMHSA) handouts, credited on each one. They support your care; they aren't a diagnosis or treatment on their own. Not yet reviewed by a licensed clinician.</p></section>
+    ${view.wsNew ? `<section class="card"><h2 style="margin-top:0">Create your own activity</h2><p class="muted">Only your practice sees it. Write it in your own words.</p>
+      <div class="grid"><div><label for="nw-title">Title</label><input id="nw-title" type="text" maxlength="80"></div><div><label for="nw-kind">Type</label><select id="nw-kind"><option>Exercise</option><option>Worksheet</option></select></div>
+      <div><label for="nw-cat">Condition or topic</label><input id="nw-cat" type="text" maxlength="40" placeholder="e.g. Marriage & couples"></div><div><label for="nw-often">How often (exercises)</label><input id="nw-often" type="text" maxlength="40" placeholder="e.g. Daily"></div></div>
+      <label for="nw-purpose">Why this activity</label><input id="nw-purpose" type="text" maxlength="200">
+      <label for="nw-steps">Steps (one per line)</label><textarea id="nw-steps" rows="4"></textarea>
+      <label for="nw-qs">Questions for the patient (one per line, worksheets only)</label><textarea id="nw-qs" rows="3"></textarea>
+      <div class="btn-row">${btn("Save activity", "ws-create")}</div></section>` : ""}
+    <p class="muted">${list.length} shown${list.length > shown.length ? ` (first ${shown.length})` : ""}</p>
+    ${shown.map((w) => `<section class="card"><h2 style="margin:0">${esc(w.title)}</h2><div class="row" style="margin-top:4px;flex-wrap:wrap">${badge(w.kind, w.kind === "Exercise" ? "ok" : "")}${badge(w.category)}${w.approach ? badge(w.approach) : ""}${w.audience ? badge(w.audience) : ""}${w.often ? badge(w.often, "warn") : ""}${w.minutes ? badge(w.minutes + " min") : ""}</div>
+      <p>${esc(w.purpose)}</p>${w.note ? `<p class="hint">For you: ${esc(w.note)}</p>` : ""}
+      ${view.wsOpen === w.id ? `<h3>${w.kind === "Exercise" ? "What to do" : "Instructions"}</h3><ol class="steps">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>${w.kind === "Exercise" ? "Weekly check-in" : "Questions"}</h3><ul>${w.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${w.source !== "Therapy Companion" ? `<p class="hint">Source: ${esc(w.source)}</p>` : ""}` : ""}
+      <div class="btn-row">${btn("Assign", "ws-assign", `data-id="${w.id}"`)}${btn(view.wsOpen === w.id ? "Hide preview" : "Preview", "ws-open", `data-id="${w.id}"`, "btn secondary")}${btn("Print", "ws-print", `data-id="${w.id}"`, "btn quiet")}${btn("Download", "ws-download", `data-id="${w.id}"`, "btn quiet")}</div></section>`).join("") || '<p class="muted">Nothing matches.</p>'}
+    ${list.length > shown.length ? `<div class="btn-row">${btn("Show more", "ws-more", "", "btn secondary")}</div>` : ""}`;
 }
+const wsFind = (id) => WS().concat(C_().myWorksheets || []).find((x) => x.id === id);
 // A clean, printable page for a worksheet, with the person's answers if they have any.
 function worksheetDoc(w, answers, who) {
   const e = (x) => esc(x || "");
@@ -797,10 +818,10 @@ function worksheetDoc(w, answers, who) {
     .q{margin:18px 0 6px;font-weight:bold}.a{min-height:80px;border:1px solid #bbb;border-radius:6px;padding:8px;white-space:pre-wrap}footer{margin-top:28px;color:#777;font-size:12px}
     @media print{body{margin:0}}</style></head><body>
     <h1>${e(w.title)}</h1><p class="meta">${e(w.category || "")}${w.minutes ? " · about " + w.minutes + " minutes" : ""}${who ? " · " + e(who) : ""}</p>
-    <p>${e(w.purpose)}</p><h2>Instructions</h2><ol>${w.steps.map((x) => `<li>${e(x)}</li>`).join("")}</ol>
+    ${w.often ? `<p><strong>How often:</strong> ${e(w.often)}</p>` : ""}<p>${e(w.purpose)}</p><h2>${w.kind === "Exercise" ? "What to do" : "Instructions"}</h2><ol>${w.steps.map((x) => `<li>${e(x)}</li>`).join("")}</ol>
     <h2>Your answers</h2>${(w.questions || w.reflection).map((q, i) => `<p class="q">${e(q)}</p><div class="a">${e(answers?.[i])}</div>`).join("")}
     <p class="q">Anything else you noticed?</p><div class="a">${e(answers?.extra)}</div>
-    <footer>Therapy Companion worksheet. Keep it private: it may contain personal information.</footer></body></html>`;
+    ${w.source && w.source !== "Therapy Companion" ? `<p class="meta">Source: ${e(w.source)}</p>` : ""}<footer>Therapy Companion activity. Keep it private: it may contain personal information.</footer></body></html>`;
 }
 function printDoc(html) {
   const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0"; document.body.appendChild(f);
@@ -818,7 +839,7 @@ function pAssignment() {
   const theirs = a.assignee === "both" && canReadSub(a, other, me) ? S.subs[a.id][other] : null;
   const vis = mine?.visibility ?? "counselor";
   return `<div class="page-head"><p><button type="button" class="linkish" data-act="nav" data-tab="activities">← Activities</button></p><h1>${esc(a.title)}</h1>
-      <div class="row">${badge("Assigned by your counselor", "ok")}${badge(a.minutes + " min")}${badge(nameOf(a.assignee))}${a.due ? badge("Due " + fmtDate(a.due), "warn") : ""}${badge(mine?.status === "completed" ? "Completed" : mine ? "In progress" : "Not started", mine?.status === "completed" ? "ok" : mine ? "info" : "")}</div></div>${flash()}
+      <div class="row">${badge("Assigned by your counselor", "ok")}${a.often ? badge(a.often, "warn") : ""}${a.minutes ? badge(a.minutes + " min") : ""}${badge(nameOf(a.assignee))}${a.due ? badge("Due " + fmtDate(a.due), "warn") : ""}${badge(mine?.status === "completed" ? "Completed" : mine ? "In progress" : "Not started", mine?.status === "completed" ? "ok" : mine ? "info" : "")}</div></div>${flash()}
     <section class="card"><h2 style="margin-top:0">Why this activity</h2><p>${esc(a.purpose)}</p><h2>Instructions</h2><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></section>
     <section class="card"><h2 style="margin-top:0">Your reflection</h2>
       ${a.reflection.map((q, i) => `<label for="ans-${i}">${esc(q)}</label><textarea id="ans-${i}" rows="3">${esc(mine?.answers?.[i] ?? "")}</textarea>`).join("")}
@@ -1937,7 +1958,7 @@ function pricingPage() {
 /* ============================================================== render */
 const SUBNAV = {
   p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], activities: [[null, "Activities"], ["checkins", "Check-ins"], ["plan", "Treatment plan"], ["journal", "Journal"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
-  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Worksheet library"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
+  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Activity library"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
 };
 function render() {
   if (S?.queue) processQueue();
@@ -2292,13 +2313,21 @@ async function act(el) {
       S.queue.forEach((q) => { if (q.ref === p.id && (q.status === "scheduled" || q.status === "held")) q.status = "cancelled"; });
       save(); say("ok", who === "counselor" ? "Approved as a counselor-led activity." : `Assigned to ${nameOf(who)}. Sign in as ${who === "B" ? "Sam" : "Jordan"} to complete it.`); render(); return;
     }
-    case "ws-search": view.wsQ = document.getElementById("ws-q").value.trim(); view.wsCat = document.getElementById("ws-cat").value; render(); return;
-    case "ws-clear": view.wsQ = ""; view.wsCat = ""; render(); return;
+    case "ws-search": { const v = (id) => document.getElementById(id).value; view.wsF = { q: v("ws-q").trim(), kind: v("ws-kind"), cat: v("ws-cat"), ap: v("ws-ap"), aud: v("ws-aud") }; view.wsMore = 40; render(); return; }
+    case "ws-clear": view.wsF = {}; view.wsMore = 40; render(); return;
+    case "ws-more": view.wsMore = (view.wsMore || 40) + 40; render(); return;
+    case "ws-new": view.wsNew = !view.wsNew; render(); return;
+    case "ws-create": { const v = (id) => document.getElementById(id).value.trim(), lines = (id) => v(id).split("\n").map((x) => x.trim()).filter(Boolean);
+      const kind = v("nw-kind"), title = v("nw-title"), steps = lines("nw-steps");
+      if (!title || !steps.length) { say("danger", "Add a title and at least one step."); render(); return; }
+      (C_().myWorksheets ??= []).push({ id: "my" + uid(), kind, title, category: v("nw-cat") || "My practice", approach: "Practice-made", audience: "", purpose: v("nw-purpose"), often: kind === "Exercise" ? v("nw-often") || "During the week" : "", minutes: 0, steps,
+        questions: kind === "Exercise" ? ["Which days did you do it?", "What did you notice?", "What got in the way, if anything?"] : (lines("nw-qs").length ? lines("nw-qs") : ["What did you notice?"]), source: S.practice.name });
+      view.wsNew = false; log("worksheet.created"); save(); say("ok", `“${title}” saved to your library.`); render(); return; }
     case "ws-open": view.wsOpen = view.wsOpen === el.dataset.id ? null : el.dataset.id; render(); return;
-    case "ws-print": { const w = WS().find((x) => x.id === el.dataset.id); printDoc(worksheetDoc(w)); log("worksheet.printed"); return; }
-    case "ws-download": { const w = WS().find((x) => x.id === el.dataset.id); downloadDoc(worksheetDoc(w), w.title); log("worksheet.downloaded"); return; }
-    case "ws-assign": { const w = WS().find((x) => x.id === el.dataset.id), to = document.getElementById("ws-to").value;
-      S.assignments.push({ id: uid(), title: w.title, purpose: w.purpose, steps: w.steps, reflection: w.questions, minutes: w.minutes, category: w.category, assignee: to, due: null, startsOn: day(0), source: "library", status: "active" });
+    case "ws-print": { const w = wsFind(el.dataset.id); printDoc(worksheetDoc(w)); log("worksheet.printed"); return; }
+    case "ws-download": { const w = wsFind(el.dataset.id); downloadDoc(worksheetDoc(w), w.title); log("worksheet.downloaded"); return; }
+    case "ws-assign": { const w = wsFind(el.dataset.id), to = document.getElementById("ws-to").value;
+      S.assignments.push({ id: uid(), title: w.title, purpose: w.purpose, steps: w.steps, reflection: w.questions, minutes: w.minutes, category: w.category, kind: w.kind, often: w.often, source: w.source, assignee: to, due: null, startsOn: day(0), source: "library", status: "active" });
       (to === "both" ? ["A", "B"] : [to]).forEach((x) => notify(x, "care", "Your counselor assigned you a new activity."));
       log("assignment.created"); save(); say("ok", `Assigned “${w.title}” to ${to === "both" ? "both partners" : nameOf(to)}.`); render(); return; }
     case "as-print": case "as-download": { const asg = S.assignments.find((x) => x.id === view.id), mine = S.subs[asg.id]?.[view.who];
