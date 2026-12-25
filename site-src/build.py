@@ -280,7 +280,7 @@ MENU = [
      ("Run your practice", [("notes.html", "note", "Notes and AI drafts", "SOAP, DAP, BIRP or your own"), ("scheduling.html", "cal", "Scheduling and reminders", "Booking, forms, secure messages"),
                             ("video.html", "video", "Video, phone and chat", "No app for patients to install"), ("insurance.html", "shield", "Insurance billing", "Coverage checks, claims, payments"),
                             ("payments.html", "card", "Payments", "Cards, AutoPay and superbills"), ("outcomes.html", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted"), ("automations.html", "arrow", "Automations", "Rules that do routine steps for you")]),
-     ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "438 exercises and worksheets"),
+     ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "447 exercises and worksheets"),
                                     ("for-couples.html", "heart", "Couples tools", "Two partners, one case"), ("group-therapy.html", "users", "Group therapy", "2 to 15 patients, one bill each"),
                                     ("privacy.html", "lock", "Privacy and security", "Our honest HIPAA status")]),
   ], ("compare.html", "See how our price compares")),
@@ -433,7 +433,7 @@ page("patients.html", "For patients and couples", "What patients see: this week'
      chero("For patients and couples", "A calm place to do the work between appointments.", "Patients open the portal and see what their therapist suggested for this week. Here's what that looks like.", buttons=False)
      + '<div class="inner">'
      + block("week", "This week's practice", "One clear thing to do, with a way to mark the days they did it.",
-        ["Exercises and worksheets from a 438-activity library", "Programs that open one week at a time", "'Done 4 of the last 7 days' with no streaks to break", "Reminders that just say 'Time for your practice'", "A phone app (soon)"], "exercise", True)
+        ["Exercises and worksheets from a 447-activity library", "Programs that open one week at a time", "'Done 4 of the last 7 days' with no streaks to break", "Reminders that just say 'Time for your practice'", "A phone app (soon)"], "exercise", True)
      + block("support", "When it's hard", "Short, practical steps, and crisis numbers that never disappear.",
         ["Help me right now: steps for cravings, panic, triggers, anger and sleep", "988 and 911 always on screen", "Eight guided audio practices with captions", "Breathing, grounding, body scan and urge surfing", "Not monitored in real time; the patient decides if their therapist is told"], "help-now", True)
      + block("privacy", "Their privacy", "Patients decide who sees what, one answer at a time.",
@@ -479,7 +479,7 @@ COMPARE_SEC = section("How we compare", "Published prices from eight platforms t
 page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal side by side.",
      chero("Pricing", "Everything included, for less than the others charge.", "For the same features, AI notes, insurance claims, video and reminders, we cost less than every platform we compared that publishes its full price. Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
-     + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 438-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
+     + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 447-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
      + section("Keep your current EHR?", "The Notes plan: $29 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice.", calculator())
      + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal, worked out from their published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
@@ -543,7 +543,7 @@ PT = [
           ("card", "Payments that collect themselves", "Saved cards and AutoPay with the patient's consent, plus superbills for out-of-network patients.", "payments.html"),
           ("shield", "Insurance without a biller", "Check coverage, send claims from signed notes and see payments posted for you.", "insurance.html"),
           ("video", "Video built in", "Patients click a link. No app, no separate video subscription.", "video.html"),
-          ("book", "Homework ready to assign", "438 exercises and worksheets for couples, anxiety, depression, eating disorders and more, so you don't build them from scratch.", "activity-library.html")],
+          ("book", "Homework ready to assign", "447 exercises and worksheets for couples, anxiety, depression, eating disorders and more, so you don't build them from scratch.", "activity-library.html")],
    story=("A day in your practice", "Tuesday at a solo practice", "Made-up schedule, 6 sessions.", [
           ("Morning check", "8:30 a.m.", "One screen shows today's sessions, unsigned notes, unpaid balances and new messages."),
           ("Patients arrive by link", "9:00 a.m.", "The video waiting room lets you know when each patient joins."),
@@ -748,10 +748,10 @@ FEATURES = [
    control=["Which check-ins each patient gets", "How often they're sent", "Whether patients see their own chart"],
    faqs=[("Does it bill for check-ins?", "You can add the screening code 96127 by hand where insurers pay for it, and turn it off if you don't use it."), ("Do patients see their scores?", "Only if you choose to show them."), ("Can I add my own questionnaire?", "Not yet. The four standard check-ins and the relationship check-in are built in.")],
    related=["notes.html", "activity-library.html", "for-couples.html"]),
- dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="438 exercises and worksheets", img="programs",
-   h1="Homework that's ready when you are.", lede="438 exercises and worksheets for couples, anxiety, depression, eating disorders, trauma, addiction and more, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
-   items=[("book", "242 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "196 worksheets", "Fill-in worksheets the patient completes and can share with you."),
-          ("list", "Sorted by condition", "Marriage and couples, family and parenting, anxiety, depression, eating disorders, PTSD and trauma, grief and loss, anger, ADHD, sleep, self-esteem, alcohol, drug use and recovery, emotion skills, CBT skills, mindfulness and relaxation, and goals and values."),
+ dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="447 exercises and worksheets", img="programs",
+   h1="Homework that's ready when you are.", lede="447 exercises and worksheets for couples, anxiety, depression, eating disorders, trauma, addiction and more, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
+   items=[("book", "247 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "200 worksheets", "Fill-in worksheets the patient completes and can share with you."),
+          ("list", "Sorted by condition", "Marriage and couples, family and parenting, anxiety, depression, eating disorders, picky eating, PTSD and trauma, grief and loss, anger, ADHD, sleep, self-esteem, alcohol, drug use and recovery, emotion skills, CBT skills, mindfulness and relaxation, and goals and values."),
           ("arrow", "Programs", "Multi-week programs that open one week at a time."),
           ("user", "A 7-day tracker", "Patients tick off the days they practiced. No streaks to break."),
           ("bell", "Private reminders", "Reminders just say \u201cTime for your practice\u201d."),
@@ -762,7 +762,7 @@ FEATURES = [
           ("Assign", "Two clicks", "Pick an exercise and how often."),
           ("Reminder", "Next morning", "\u201cTime for your practice.\u201d Nothing else."),
           ("Practiced", "During the week", "The patient ticks off 5 of 7 days."),
-          ("Ready for session", "Next week", "You see what they did and anything they chose to share.")], [("Days practiced", "5 of 7"), ("Activities to choose from", "438")]),
+          ("Ready for session", "Next week", "You see what they did and anything they chose to share.")], [("Days practiced", "5 of 7"), ("Activities to choose from", "447")]),
    control=["Which activities each patient gets", "Reminder style and timing", "Whether answers are shared with you, decided by the patient"],
    faqs=[("Can anyone browse the library?", "No. The full library is private and opens after a therapist signs in. The demo shows a small sample."), ("Are these a treatment on their own?", "No. They support a therapist's care. Therapists choose what fits each patient."), ("Can I change an activity?", "Yes. Copy it and edit the wording for your patient.")],
    related=["patients.html", "outcomes.html", "for-couples.html"]),
@@ -1008,14 +1008,14 @@ document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("cha
 
 # ---------- home
 page("index.html", "Practice software that keeps going after the session",
-     "Scheduling, notes, billing and video, plus 438 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
+     "Scheduling, notes, billing and video, plus 447 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
      chero("Counseling software for therapists and the people they help",
            "Your patients spend one hour with you and 167 without you.",
            f"{BRAND} handles the running of your practice, and gives patients something real to work on between appointments, with couples built in from the start.", img="counselor-home")
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
        '<div><strong>All the features, for less.</strong><p>AI notes, video, claims and reminders come with every plan. For the same features, every platform we compared that publishes its full price costs more.</p></div>'
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
-       '<div><strong><span data-count="438">438</span> ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
+       '<div><strong><span data-count="447">447</span> ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
      + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft is waiting after the session. You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered.</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
      + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
@@ -1025,7 +1025,7 @@ page("index.html", "Practice software that keeps going after the session",
         ("notes.html", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("scheduling.html", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),
         ("video.html", "video", "Video sessions", "Patients click a link. Phone and live chat work too."), ("insurance.html", "shield", "Insurance", "Coverage checks, claims from notes, payments posted for you."),
         ("payments.html", "card", "Payments", "Cards, AutoPay with consent, and superbills."), ("outcomes.html", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C, scored and charted."),
-        ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("activity-library.html", "book", "Activity library", "438 exercises and worksheets, from couples to eating disorders."),
+        ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("activity-library.html", "book", "Activity library", "447 exercises and worksheets, from couples to eating disorders."),
         ("for-couples.html", "heart", "Couples tools", "A daily question both partners answer before either sees the other's.")]) + '</div>')
      + section("Getting started", "Four steps, and we do most of the work.", "", '<ol class="steps4">' + "".join(f'<li><span>{i}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate([
         ("Request early access", "Two minutes. Tell us your practice type and what you use now."), ("Have a 20-minute call", "We walk you through it and answer every question."),
