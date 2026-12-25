@@ -11,9 +11,9 @@ PORTAL = "app.html"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
 
-NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("library.html", "Library"), ("pricing.html", "Pricing"), ("about.html", "About")]
+NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("pricing.html", "Pricing"), ("about.html", "About")]
 # Old page names now forward to where that content lives.
-MOVED = {"features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
+MOVED = {"library.html": "therapists.html", "features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
          "telehealth.html": "therapists.html#video", "insurance.html": "therapists.html#billing", "between-sessions.html": "patients.html",
          "couples.html": "patients.html#couples", "practices.html": "early-access.html", "founding.html": "early-access.html",
          "migration.html": "switching.html", "compare.html": "pricing.html#compare", "policy-tracker.html": "policy-watch.html",
@@ -108,6 +108,25 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;justify-content:center}
 .face.back{transform:rotateY(180deg);background:var(--sage-soft)}.face p{margin:0 0 8px;font-size:.92rem}.face small{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.flip-in,.day,.rise{transition:none}}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.pv-tile{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:24px;transition:transform .25s,box-shadow .25s}
+.pv-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a}
+.pv-tile h3{font-family:var(--font);font-weight:700;margin:14px 0 6px}.pv-tile p{margin:0;color:var(--muted)}
+.pv-ico{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--sage-soft);color:var(--sage-strong)}
+.pv-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pv-ico.no{background:#f7e3dc;color:#9a3d22}.pv-tile.no{border-color:#ecd2c8}
+.pv-flow{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:8px auto 40px;max-width:980px}
+.pv-node{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pv-node small{color:var(--muted)}.pv-key{border-color:var(--sage);box-shadow:0 0 0 4px var(--sage-soft)}
+.pv-arrow{align-self:center;font-size:1.6rem;color:var(--sage)}
+@media(max-width:760px){.pv-flow{flex-direction:column}.pv-arrow{transform:rotate(90deg)}}
+.pv-steps{list-style:none;padding:0;margin:0;max-width:760px;position:relative}
+.pv-steps:before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--border)}
+.pv-steps li{position:relative;display:flex;align-items:center;gap:14px;padding:12px 0}
+.pv-steps .dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--bg);z-index:1}
+.pv-steps .st-done .dot{background:var(--sage);border-color:var(--sage)}
+.pv-steps .txt{flex:1}.pv-steps .pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-soft);color:var(--amber)}
+.pv-steps .st-done .pill{background:var(--sage-soft);color:var(--sage-strong)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -126,7 +145,7 @@ def header(active):
 
 def footer():
     # Only links the top menu doesn't already have.
-    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("switching.html", "Switching from another system"),
+    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("switching.html", "Switching from another EHR"),
              ("policy-watch.html", "Policy Watch (free)"), ("privacy.html", "Privacy and safety"), ("about.html#contact", "Contact us")]
     return f"""<footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a>
@@ -239,24 +258,6 @@ page("patients.html", "For patients and couples", "What patients see: this week'
         ["Joint and individual sessions in one case", "A daily question for the two of them", "Each partner sees the other's answer only after answering", "The therapist reads answers only if both partners share", "Relationship check-ins charted side by side", "106 couples activities and two couples programs"], "couple-space", True)
      + '</div>' + cta("See the patient side in the demo."))
 
-LIB_SCRIPTS = "".join(f'<script src="{x}"></script>' for x in ["worksheets.js"] + [f"worksheets/{n}.js" for n in ["marriage", "marriage-exercises", "depression", "anxiety", "ptsd", "adhd", "substance", "other-exercises", "samhsa"]])
-page("library.html", "Activity library preview", "Browse all 403 therapy exercises and worksheets by condition: marriage and couples, depression, anxiety, PTSD, ADHD, drug use, alcohol and more.",
-     chero("Free preview", "Browse the activity library.", "All 403 activities, by condition and type. Therapists assign them, print them or turn them into a program in the portal, where the full steps and check-in questions live.", buttons=False)
-     + """<section class="site-section" style="padding-top:10px"><div class="inner">
-  <div class="card" style="padding:20px"><div class="grid">
-    <div><label for="l-q">Search</label><input id="l-q" type="text" placeholder="e.g. listening, cravings, sleep"></div>
-    <div><label for="l-cat">Condition or topic</label><select id="l-cat"><option value="">All</option></select></div>
-    <div><label for="l-kind">Type</label><select id="l-kind"><option value="">Exercises and worksheets</option><option>Exercise</option><option>Worksheet</option></select></div></div></div>
-  <p id="l-count" class="muted" style="margin:16px 0 8px"></p><div class="card-grid" id="l-list"></div>
-  <div class="btn-row"><button type="button" class="btn secondary" id="l-more" hidden>Show more</button><a class="btn" href="app.html">See the full library in the demo</a></div>
-  <p class="hint">Written for us from widely used techniques, plus some adapted from free public-domain SAMHSA handouts, credited on each one. They support a therapist's care and aren't treatment on their own. Not yet reviewed by a licensed clinician.</p>
-</div></section>""" + LIB_SCRIPTS + """<script>(()=>{const W=window.WORKSHEETS||[],$=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let n=36;
-[...new Set(W.map(w=>w.category))].sort().forEach(c=>$("#l-cat").insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
-function draw(){const q=$("#l-q").value.trim().toLowerCase(),c=$("#l-cat").value,k=$("#l-kind").value;const L=W.filter(w=>(!c||w.category===c)&&(!k||w.kind===k)&&(!q||(w.title+" "+w.purpose).toLowerCase().includes(q)));
-$("#l-count").textContent=`${L.length} of ${W.length} activities`;$("#l-list").innerHTML=L.slice(0,n).map(w=>`<div class="card"><div class="row" style="gap:6px;margin-bottom:8px"><span class="badge ${w.kind==="Exercise"?"ok":"info"}">${esc(w.kind)}</span><span class="badge">${esc(w.category)}</span>${w.often?`<span class="badge warn">${esc(w.often)}</span>`:""}</div><h3>${esc(w.title)}</h3><p>${esc(w.purpose)}</p></div>`).join("");$("#l-more").hidden=L.length<=n;}
-["#l-q","#l-cat","#l-kind"].forEach(s=>$(s).addEventListener(s==="#l-q"?"input":"change",()=>{n=36;draw();}));$("#l-more").addEventListener("click",()=>{n+=36;draw();});draw();})();</script>""")
-
-
 # ---------- pricing (with comparison and switching)
 COSTS = [
     ("SimplePractice", "$49, $79 or $99", "AI notes +$35/mo; insurance billing service $1.79 per claim", "https://www.simplepractice.com/pricing/"),
@@ -274,7 +275,7 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>$59, $89 or $119</td><td>None. Card processor fee only.</td></tr>'
         + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
         + '</tbody></table></div><p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
-     + section("Switching", "Coming from another system?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
+     + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
         ("What if I go over my weekly number?", "Nothing is blocked and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
@@ -303,7 +304,7 @@ page("switching.html", "Switching to Counseling Companion", "How moving from Sim
      + block("steps", "How it works", "Our import tool isn't built yet, so during early access we do this with you by hand.",
         ["1. We sign a Business Associate Agreement before any record moves", "2. You request the export from your old system (guides below)", "3. You upload it to us securely, never by email", "4. We match it into your account", "5. You check every patient before going live", "6. You choose when patients are invited", "Self-serve import tool (soon)"])
      + '</div>'
-     + section("Where to start", "Exporting from your current system.", "From each company's own help pages, checked December 2026. Menus change, so follow their current steps.",
+     + section("Where to start", "Exporting from your current EHR.", "From each company's own help pages, checked December 2026. Menus change, so follow their current steps.",
         '<div class="card-grid">' + "".join(f'<div class="card"><h3>{e(n)}</h3><p>{e(d)}</p><p style="margin-top:10px"><a href="{u}" target="_blank" rel="noopener">{"Their notes help page" if n == "Headway" else "Their export guide"}</a></p></div>' for n, d, u in SOURCES) + '</div>'
         + '<p class="hint" style="margin-top:18px">Anything else, including a spreadsheet or paper charts, works too. Keep your old account open until you have checked your export, and keep records for as long as your state requires. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
      + cta("Thinking about switching? Tell us what you use now.", "We'll tell you honestly what will come over from your system."))
@@ -313,13 +314,46 @@ page("policy-watch.html", "Policy Watch", "A free list of federal rules and bill
      chero("Free tool", "Policy Watch", "Federal rules and bills that could change how you practice or get paid, updated every day from official government sources.", buttons=False) + PT_BODY)
 
 # ---------- privacy
+ICON = {  # simple line icons, drawn for this site
+ "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ "lock": '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ "book": '<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/>',
+ "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/>',
+ "list": '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ "key": '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+ "box": '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+ "tag": '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ "mic": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ "steth": '<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="12" r="2"/>',
+ "share": '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+}
+def ico(k, cls=""): return f'<span class="pv-ico {cls}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg></span>'
+def tiles(items, cls=""): return '<div class="pv-grid">' + "".join(f'<div class="pv-tile {cls}">{ico(k, cls)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for k, t, d in items) + '</div>'
+STATUS = [("Fictional data only in the demo", "done"), ("Secrets kept on the server, never in the browser", "done"),
+          ("Signed BAAs with hosting and service providers", "planned"), ("Security risk assessment", "planned"),
+          ("Written privacy and security policies", "planned"), ("Two-step sign-in", "planned"), ("First real patients", "after the above")]
 page("privacy.html", "Privacy and safety", "How patient information is protected, what we will never do, and our honest HIPAA status.",
-     chero("Privacy and safety", "Privacy choices are built into every screen.", "What we do today, what we'll never do, and what still has to happen before real patient data.", buttons=False)
-     + '<div class="inner">'
-     + block("built", "Built in", "How information is protected.", ["Patients choose who sees each answer", "Journals are never shared automatically", "Nothing private in reminders or notifications", "Each person sees only what their role allows", "A log of who opened or changed what", "Payment and insurance keys stay on the server", "Export everything any time"])
-     + block("never", "What we'll never do", "Clear lines.", ["Sell patient data", "Record a session unless the therapist turns it on and the patient agrees", "Present AI text as a diagnosis or clinical finding", "Share a journal without the patient's choice"])
-     + block("status", "Honest HIPAA status", "We don't claim HIPAA compliance yet.", ["Signed BAAs with hosting and service providers, before real data", "A completed security risk assessment", "Written privacy and security policies", "Two-step sign-in", "Until then, the demo uses made-up patients only"])
-     + '</div>' + cta())
+     chero("Privacy and safety", "Privacy choices are built into every screen.", "What protects information today, the lines we won't cross, and exactly where we are before real patients.", buttons=False)
+     + '<div class="inner"><div class="pv-flow" aria-label="How a patient answer is shared">'
+       '<div class="pv-node">' + ico("book") + '<strong>Patient writes</strong><small>A journal entry or answer</small></div><div class="pv-arrow">→</div>'
+       '<div class="pv-node pv-key">' + ico("eye") + '<strong>Patient chooses</strong><small>Only me · me and my therapist · both partners</small></div><div class="pv-arrow">→</div>'
+       '<div class="pv-node">' + ico("users") + '<strong>Only those people see it</strong><small>Nothing is shared by default</small></div></div></div>'
+     + section("Built in", "How information is protected.", "", tiles([
+        ("eye", "Patients choose who sees what", "Every answer, journal and check-in has its own sharing setting."),
+        ("bell", "Nothing private in reminders", "Texts, emails and notifications never name an exercise, condition or session detail."),
+        ("users", "Each role sees only its part", "Patients, partners and therapists see what their role allows, nothing more."),
+        ("list", "A record of access", "A log of who opened or changed what."),
+        ("key", "Keys stay on the server", "Payment and insurance keys never reach anyone's browser."),
+        ("box", "Your data, exportable", "Export everything at any time. No lock-in.")]), "alt")
+     + section("Lines we won't cross", "Four promises.", "", tiles([
+        ("tag", "We never sell patient data", "Not to advertisers, not to anyone."),
+        ("mic", "No recording without a choice", "AI transcription is off unless the therapist turns it on for a patient who agrees."),
+        ("steth", "AI never diagnoses", "AI text is labeled as a draft and is never a clinical finding."),
+        ("share", "Journals are never shared automatically", "The patient decides, every time.")], "no"))
+     + section("Honest status", "Where we are on HIPAA.", "We don't claim HIPAA compliance yet. This is the list we finish before any real patient data.",
+        '<ol class="pv-steps">' + "".join(f'<li class="st-{k.split()[0]}"><span class="dot"></span><span class="txt">{e(t)}</span><span class="pill">{e(k)}</span></li>' for t, k in STATUS) + '</ol>', "alt")
+     + cta())
 
 # ---------- about + contact
 page("about.html", "About and contact", f"Why {BRAND} exists, who is building it, and how to reach us.",

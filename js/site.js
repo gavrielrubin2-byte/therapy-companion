@@ -8,7 +8,7 @@
     io.observe(el);
   };
   // 1. sections and blocks rise in
-  document.querySelectorAll(".block, .trio > div, .card-grid > .card, .demo-tile").forEach(el => {
+  document.querySelectorAll(".block, .trio > div, .card-grid > .card, .demo-tile, .pv-tile, .pv-node, .pv-steps li").forEach(el => {
     if (still) return; el.classList.add("rise"); seen(el, () => el.classList.add("in"), 0.15);
   });
   // 2. note types itself
