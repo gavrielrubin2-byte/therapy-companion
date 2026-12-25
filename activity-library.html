@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Activity library | Counseling Companion</title><meta name="description" content="403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.">
+<meta property="og:title" content="Activity library | Counseling Companion"><meta property="og:description" content="403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists."><meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="app.css"><style>
+.site-header nav{align-items:center}
+main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.menu summary{white-space:nowrap}
+.logo{white-space:nowrap}
+@media(max-width:600px){.hdr-actions .btn:not(.secondary){display:none}.site-hero{padding:28px 0 40px}}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;font-weight:500;font-size:.95rem;min-height:auto;display:inline}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:" \25BE";font-size:.75em}
+.menu[open] .drop{display:grid}
+.drop{display:none;position:absolute;top:30px;left:-12px;z-index:40;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px;min-width:290px;box-shadow:0 18px 40px #1e282026;gap:2px}
+.drop a{display:block;padding:9px 12px;border-radius:10px;white-space:normal!important}
+.drop a:hover{background:var(--sage-soft)}
+.drop small{display:block;color:var(--muted);font-weight:400}
+.hdr-actions{display:flex;gap:10px;align-items:center}
+.hdr-actions .btn{min-height:42px;padding:8px 16px}
+.cta-band{text-align:center}
+.cta-band .btn-row{justify-content:center}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
+.card-grid .card{margin:0;padding:22px}
+.card-grid .card h3{font-family:var(--font);font-weight:700}
+.card-grid .card p{color:var(--muted);margin:0}
+.card-grid a.card{color:inherit;text-decoration:none}
+.card-grid a.card:hover{border-color:var(--sage)}
+.pt-item h3 a{color:var(--charcoal);text-decoration:none}.pt-item h3 a:hover{text-decoration:underline}
+.pill{display:inline-block;background:var(--sage-soft);color:var(--sage-strong);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;margin-bottom:12px}
+.soon{display:inline-block;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:1px 9px;font-size:.72rem;font-weight:700;vertical-align:middle;margin-left:6px}
+.shot{border:1px solid var(--border);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 20px 50px #1e282024}
+.shot img{display:block;width:100%}
+.shot.phone{max-width:330px;margin:0 auto;border:8px solid #1d211e;border-radius:30px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat-row div{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px}
+.stat-row strong{display:block;font-family:var(--serif);font-size:2rem}
+.stat-row span{color:var(--muted);font-size:.95rem}
+@media(max-width:760px){.stat-row{grid-template-columns:1fr 1fr}.drop{position:fixed;left:12px;right:12px;top:110px}}
+.compare-table td,.compare-table th{padding:12px}
+.compare-table td:nth-child(2){font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.flow>div{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px}
+.flow h3{font-family:var(--font);font-weight:700}
+.flow p{color:var(--muted);margin:0}
+@media(max-width:760px){.flow{grid-template-columns:1fr}}
+.notice-band{background:var(--amber-soft);color:#4a3200;text-align:center;font-size:.9rem;padding:8px 16px}
+.site-footer .cols>div{min-width:150px}
+.site-footer h4{margin:0 0 10px;color:#fff;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer li{margin:6px 0}
+.site-footer a{text-decoration:none}
+.legal{margin-top:28px;border-top:1px solid #33403a;padding-top:18px;font-size:.85rem}
+
+.hero-c{text-align:center;padding:64px 0 28px;max-width:860px;margin:0 auto}
+.hero-c h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;margin:.2em 0}
+.hero-c .lede{margin:0 auto;max-width:680px}
+.hero-c .btn-row{justify-content:center}
+.wide-shot{max-width:1040px;margin:10px auto 0;padding:0 20px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.trio>div{padding:26px 24px;border-left:1px solid var(--border)}.trio>div:first-child{border-left:0}
+.trio strong{display:block;font-family:var(--serif);font-size:1.35rem;margin-bottom:6px}.trio p{margin:0;color:var(--muted)}
+@media(max-width:760px){.trio{grid-template-columns:1fr}.trio>div{border-left:0;border-top:1px solid var(--border)}}
+.jump{position:sticky;top:var(--hdr-h,65px);z-index:20;background:var(--cream);border-bottom:1px solid var(--border)}
+.jump .inner{max-width:1120px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 20px}
+.jump a{white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--charcoal);font-size:.9rem;background:var(--surface)}
+.jump a:hover{border-color:var(--sage)}
+.block{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start;padding:44px 0;border-bottom:1px solid var(--border)}
+.block:last-child{border-bottom:0}
+.block h2{margin-top:0}.block .lst{columns:2;column-gap:28px;margin:0;padding-left:18px}.block .lst li{margin:0 0 8px;break-inside:avoid}
+@media(max-width:760px){.block{grid-template-columns:1fr;gap:16px}.block .lst{columns:1}}
+.cta-band .section-head{margin-left:auto;margin-right:auto;text-align:center;max-width:760px}
+.dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
+.site-header nav{flex-wrap:nowrap;gap:15px}.site-header nav a{font-size:.9rem}
+.site-header .inner{max-width:1240px}
+@media(max-width:980px){.site-header .logo{flex:1}.site-header nav{order:3;flex:0 0 100%;justify-content:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}}
+@media(max-width:600px){.site-header nav{justify-content:flex-start;flex-wrap:wrap;column-gap:16px;row-gap:0;overflow:visible}}
+.rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
+.demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.demo-row{grid-template-columns:1fr}}
+.demo-tile{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;min-height:290px;display:flex;flex-direction:column}
+.demo-tile h3{font-family:var(--font);font-weight:700;margin:0 0 4px}.demo-tile>p.muted{margin:0 0 14px;font-size:.95rem}
+.note-box{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:.92rem;position:relative}
+.note-box{padding-top:34px!important}.note-box .typed p{margin:0 0 8px}.note-box .typed p:not(:last-child) span::after{content:""!important}.note-box .tag{position:absolute;top:10px;right:12px;font-size:.72rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:2px 8px}
+.note-box .typed span::after{content:"▍";color:var(--sage);animation:blink 1s steps(1) infinite}.note-box.done .typed span::after{content:""}
+@keyframes blink{50%{opacity:0}}
+.week{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:.78rem;color:var(--muted)}
+.day{aspect-ratio:1;border-radius:50%;border:2px solid var(--border);margin-bottom:4px;transition:background .3s,border-color .3s,transform .3s}
+.day.on{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.week-count{font-weight:700;text-align:center}
+.flip{flex:1;perspective:900px;cursor:pointer;min-height:180px}.flip:focus-visible{outline:3px solid var(--sage);border-radius:14px}
+.flip-in{position:relative;height:100%;min-height:180px;transition:transform .8s;transform-style:preserve-3d}.flip.flipped .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;justify-content:center}
+.face.back{transform:rotateY(180deg);background:var(--sage-soft)}.face p{margin:0 0 8px;font-size:.92rem}.face small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.flip-in,.day,.rise{transition:none}}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.pv-tile{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:24px;transition:transform .25s,box-shadow .25s}
+.pv-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a}
+.pv-tile h3{font-family:var(--font);font-weight:700;margin:14px 0 6px}.pv-tile p{margin:0;color:var(--muted)}
+.pv-ico{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--sage-soft);color:var(--sage-strong)}
+.pv-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pv-ico.no{background:#f7e3dc;color:#9a3d22}.pv-tile.no{border-color:#ecd2c8}
+.pv-flow{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:8px auto 40px;max-width:980px}
+.pv-node{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pv-node small{color:var(--muted)}.pv-key{border-color:var(--sage);box-shadow:0 0 0 4px var(--sage-soft)}
+.pv-arrow{align-self:center;font-size:1.6rem;color:var(--sage)}
+@media(max-width:760px){.pv-flow{flex-direction:column}.pv-arrow{transform:rotate(90deg)}}
+.pv-steps{list-style:none;padding:0;margin:0;max-width:760px;position:relative}
+.pv-steps:before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--border)}
+.pv-steps li{position:relative;display:flex;align-items:center;gap:14px;padding:12px 0}
+.pv-steps .dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--cream);z-index:1}
+.pv-steps .st-done .dot{background:var(--sage);border-color:var(--sage)}
+.pv-steps .txt{flex:1}.pv-steps .pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-soft);color:var(--amber)}
+.pv-steps .st-done .pill{background:var(--sage-soft);color:var(--sage-strong)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
+.ins-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.ins-step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.ins-step.on{opacity:1}.ins-step h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.2em 0 .4em}.ins-step p:not(.eyebrow){font-size:1.08rem;color:var(--muted);max-width:520px}
+.ins-card{position:sticky;top:120px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 18px 40px #1e28201a}
+.ins-card h3{font-family:var(--font);font-weight:700;margin:6px 0 2px}
+.ins-list{list-style:none;margin:0;padding:0}.ins-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted);transition:color .3s}
+.ins-list li:last-child{border-bottom:0}.ins-list li{border-bottom:0!important;margin:2px 0}
+.ins-list .tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
+.ins-list li.done{color:var(--charcoal);font-weight:600}.ins-list li.done .tick{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.ins-list li.done .tick::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ins-list li.now{color:var(--sage-strong)}
+.ins-paid{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:16px;padding:14px;border-radius:14px;background:var(--sage-soft);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.ins-paid.show{opacity:1;transform:none}
+@media(max-width:860px){.ins-wrap{grid-template-columns:1fr}.ins-card{order:-1;top:100px;z-index:2;padding:16px}.ins-card h3,.ins-card .muted{display:none}.ins-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:.85rem}.ins-list li{padding:5px 0}.ins-step{min-height:50vh}.ins-paid{display:none}}
+@media(prefers-reduced-motion:reduce){.ins-step,.ins-list li,.ins-list .tick,.ins-paid{transition:none}}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.stat-row{grid-template-columns:1fr 1fr}}
+.stat{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;color:var(--charcoal);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a}.stat strong{font-family:var(--serif);font-size:2.6rem;line-height:1;color:var(--sage-strong)}.stat small{color:var(--muted);margin-top:auto}
+.ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:900px){.ex-row{grid-template-columns:1fr}}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}.ex-card h3{font-family:var(--font);font-weight:700;margin:6px 0 12px}
+.ex-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.ex-card dt{color:var(--muted)}.ex-card dd{margin:0;font-weight:600;text-align:right}
+.ex-note{margin:14px 0 0;font-size:.9rem;color:var(--muted)}.ex-warn{background:var(--amber-soft);color:var(--charcoal);border-radius:12px;padding:10px 12px}
+.ex-bad{border-color:#ecd2c8}.ex-bad .eyebrow{color:#9a3d22}
+.nav-dd{position:relative}
+.nav-top{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:8px 2px;font:inherit;font-size:.92rem;font-weight:500;color:var(--charcoal);text-decoration:none;cursor:pointer;white-space:nowrap}
+.nav-top:hover,.nav-top[aria-expanded=true]{color:var(--sage-strong)}.nav-top svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .2s}
+.nav-top[aria-expanded=true] svg{transform:rotate(180deg)}
+.mega{position:absolute;top:calc(100% + 10px);left:-24px;z-index:40;display:none;gap:8px 28px;grid-template-columns:repeat(var(--cols,1),max-content);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px 14px;box-shadow:0 24px 50px #1e282026;min-width:max-content}
+.nav-dd.open .mega{display:grid}
+@media(hover:hover) and (min-width:981px){.nav-dd:not(.shut):hover .mega{display:grid}.nav-dd:hover .nav-top svg{transform:rotate(180deg)}}
+.nav-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
+.mm-col{display:flex;flex-direction:column;gap:2px;min-width:250px}.mm-h{margin:0 0 6px 10px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mm-link{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;color:var(--charcoal);text-decoration:none}.mm-link:hover{background:var(--sage-soft)}
+.mm-link .pv-ico{width:36px;height:36px;border-radius:10px;flex:none}.mm-link .pv-ico svg{width:19px;height:19px}
+.mm-link strong{display:block;font-size:.93rem}.mm-link small{display:block;color:var(--muted);font-size:.8rem}
+.mm-more{grid-column:1/-1;margin-top:6px;padding:10px 10px 4px;border-top:1px solid var(--border);color:var(--sage-strong);font-weight:600;text-decoration:none;font-size:.9rem}
+@media(max-width:980px){.mega{position:fixed;left:12px;right:12px;top:auto;min-width:0;grid-template-columns:1fr;max-height:70vh;overflow:auto}.mm-col{min-width:0}.mm-more{grid-row:auto}}
+.foot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid #ffffff22}.foot-top .foot-contact{margin:0}
+.foot-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 20px}@media(max-width:1000px){.foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid>div{display:flex;flex-direction:column;gap:8px}.foot-grid a{color:#dfe6dc;text-decoration:none}.foot-grid a:hover{color:#fff;text-decoration:underline}
+.foot-h{margin:0 0 4px;color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.foot-contact{color:#c9d1c6;margin:10px 0 0;line-height:1.7}.foot-legal{border-top:1px solid #ffffff22;margin-top:28px;padding-top:18px;color:#b9c2b6;font-size:.82rem}
+.aud-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}@media(max-width:1000px){.aud-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.aud-row{grid-template-columns:1fr}}
+.aud,.feat{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;color:var(--charcoal);text-decoration:none;transition:transform .25s,box-shadow .25s,border-color .25s}
+.aud:hover,.feat:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a;border-color:var(--sage)}
+.aud strong{margin-top:8px;font-size:1.05rem}.aud span,.feat p{color:var(--muted);margin:0}.aud em,.feat em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:600;color:var(--sage-strong);font-size:.9rem}
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.feat-grid{grid-template-columns:1fr}}
+.feat h3{font-family:var(--font);font-weight:700;margin:10px 0 0}
+.steps4{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:none}@media(max-width:900px){.steps4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.steps4{grid-template-columns:1fr}}
+.steps4 li{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;position:relative}
+.steps4 span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sage);color:#fff;font-weight:700}
+.steps4 h3{font-family:var(--font);font-weight:700;margin:12px 0 4px}.steps4 p{margin:0;color:var(--muted)}
+.pt-block .pv-ico{margin-bottom:10px}.pt-plan{margin-top:10px;font-size:.95rem}
+.wide-shot,.block .shot{transform-origin:50% 0;will-change:transform}
+.ins-step h2{transform:scale(.86);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.ins-step.on h2{transform:scale(1.08)}
+.ins-step .eyebrow{transition:letter-spacing .5s}.ins-step.on .eyebrow{letter-spacing:.14em}
+.ins-list li{transition:color .3s,background .3s,transform .35s,padding .35s;border-radius:12px}
+.ins-list li.now{background:var(--sage-soft);transform:scale(1.06);padding-left:10px;padding-right:10px;font-weight:700;color:var(--sage-strong)}
+.ins-list li.now .tick{border-color:var(--sage);box-shadow:0 0 0 5px #56715c33;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #56715c11}}
+.zoom-in{transform:scale(.82);opacity:.4;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}.zoom-in.in{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.ins-step h2,.ins-list li,.zoom-in{transition:none;transform:none;animation:none;opacity:1}}
+.site-header{z-index:60}
+.aud-4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.aud-4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.aud-4{grid-template-columns:1fr}}
+.aud-3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.aud-3{grid-template-columns:1fr 1fr}}@media(max-width:560px){.aud-3{grid-template-columns:1fr}}
+.feat.static:hover{transform:none;box-shadow:none;border-color:var(--border)}
+.cols2{columns:2;column-gap:40px}@media(max-width:700px){.cols2{columns:1}}
+.faq-page h2{margin:40px 0 10px;font-size:1.5rem}.faq-page h2:first-child{margin-top:0}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
+.chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
+.chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
+.chooser input{margin-right:8px}.chooser label:has(input:checked){border-color:var(--sage);background:var(--sage-soft)}
+.chooser small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+</style></head><body>
+<div class="notice-band">Counseling Companion is in development. The demo portal uses fictional data only.</div>
+<header class="site-header"><div class="inner">
+  <a class="logo" href="index.html"><img src="icon.png" alt="">Counseling Companion</a>
+  <nav aria-label="Main"><div class="nav-dd"><button type="button" class="nav-top" aria-expanded="false">Who it&#x27;s for<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" style="--cols:2"><div class="mm-col"><p class="mm-h">By practice size</p><a class="mm-link" href="for-new-practices.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><span><strong>New practices</strong><small>Just opening, or pre-licensed</small></span></a><a class="mm-link" href="for-solo.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><strong>Solo practices</strong><small>Just you, everything in one place</small></span></a><a class="mm-link" href="for-group.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></svg></span><span><strong>Group practices</strong><small>Several clinicians, one account</small></span></a></div><div class="mm-col"><p class="mm-h">By the work you do</p><a class="mm-link" href="for-couples.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/></svg></span><span><strong>Couples and family</strong><small>Built around two-partner cases</small></span></a><a class="mm-link" href="for-telehealth.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></span><span><strong>Telehealth only</strong><small>Every session remote</small></span></a><a class="mm-link" href="practices.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span><strong>All practice types</strong><small>Compare them side by side</small></span></a></div><a class="mm-more" href="early-access.html">Get early access →</a></div></div><div class="nav-dd"><button type="button" class="nav-top" aria-expanded="false">Features<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" style="--cols:3"><div class="mm-col"><p class="mm-h">Start here</p><a class="mm-link" href="therapists.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span><strong>Features overview</strong><small>Everything in one place</small></span></a><a class="mm-link" href="app.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span><strong>Try the demo</strong><small>Click around with made-up patients</small></span></a><a class="mm-link" href="switching.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span><span><strong>Switching to us</strong><small>Bring your records with you</small></span></a></div><div class="mm-col"><p class="mm-h">Run your practice</p><a class="mm-link" href="notes.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></span><span><strong>Notes and AI drafts</strong><small>SOAP, DAP, BIRP or your own</small></span></a><a class="mm-link" href="scheduling.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span><strong>Scheduling and reminders</strong><small>Booking, forms, secure messages</small></span></a><a class="mm-link" href="video.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></span><span><strong>Video, phone and chat</strong><small>No app for patients to install</small></span></a><a class="mm-link" href="insurance.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><strong>Insurance billing</strong><small>Coverage checks, claims, payments</small></span></a><a class="mm-link" href="payments.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span><strong>Payments</strong><small>Cards, AutoPay and superbills</small></span></a><a class="mm-link" href="outcomes.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><strong>Check-ins and outcomes</strong><small>PHQ-9, GAD-7 and more, charted</small></span></a></div><div class="mm-col"><p class="mm-h">Between sessions and more</p><a class="mm-link" href="patients.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><strong>Patient portal</strong><small>This week&#x27;s exercise and a tracker</small></span></a><a class="mm-link" href="activity-library.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg></span><span><strong>Activity library</strong><small>403 exercises and worksheets</small></span></a><a class="mm-link" href="for-couples.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/></svg></span><span><strong>Couples tools</strong><small>Two partners, one case</small></span></a><a class="mm-link" href="for-group.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></svg></span><span><strong>Team management</strong><small>Roles and practice-wide defaults</small></span></a><a class="mm-link" href="privacy.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><strong>Privacy and security</strong><small>Our honest HIPAA status</small></span></a></div><a class="mm-more" href="compare.html">See how our price compares →</a></div></div><a class="nav-top" href="pricing.html">Pricing</a><div class="nav-dd"><button type="button" class="nav-top" aria-expanded="false">Resources<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mega" style="--cols:1"><div class="mm-col"><p class="mm-h">Learn</p><a class="mm-link" href="policy-watch.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span><strong>Policy Watch</strong><small>Free: federal rules that affect therapists</small></span></a><a class="mm-link" href="compare.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><span><strong>Price comparison</strong><small>What a month really costs elsewhere</small></span></a><a class="mm-link" href="switching.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span><span><strong>Switching guide</strong><small>Exporting from your current EHR</small></span></a><a class="mm-link" href="faq.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><strong>FAQs</strong><small>Every common question, answered</small></span></a><a class="mm-link" href="contact.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span><strong>Contact us</strong><small>Email, call or send a message</small></span></a></div><a class="mm-more" href="early-access.html">Get early access →</a></div></div><a class="nav-top" href="about.html">About</a></nav>
+  <div class="hdr-actions"><a class="btn secondary" href="app.html">Sign in</a><a class="btn" href="early-access.html">Get early access</a></div>
+</div></header><main><div class="inner"><div class="hero-c"><p class="eyebrow">Activity library</p><h1>Homework that&#x27;s ready when you are.</h1><p class=lede>403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.</p></div></div><div class="wide-shot"><div class="shot"><img src="img/programs.png" alt="Screenshot from the demo portal with fictional data"></div></div><div class="btn-row" style="justify-content:center;margin:30px 0 30px"><a class="btn" href="app.html">Try it in the demo</a><a class="btn secondary" href="early-access.html">Get early access</a></div><section class="site-section alt"><div class="inner"><div class="section-head"><p class="eyebrow">What&#x27;s included</p><h2>Everything in this part.</h2><p>Anything marked coming soon is planned but not built yet.</p></div><div class="feat-grid"><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg></span><h3>222 exercises</h3><p>Short practices for during the week, each with a simple check-in.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></span><h3>181 worksheets</h3><p>Fill-in worksheets the patient completes and can share with you.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><h3>Sorted by condition</h3><p>Marriage and couples (106), drug use and recovery (54), anxiety, depression and ADHD (39 each), PTSD (31), alcohol (25) and more.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>Programs</h3><p>Multi-week programs that open one week at a time.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h3>A 7-day tracker</h3><p>Patients tick off the days they practiced. No streaks to break.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><h3>Private reminders</h3><p>Reminders just say “Time for your practice”.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></span><h3>Your own activities</h3><p>Write your own and assign them the same way.</p></div><div class="feat static"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Written for us</h3><p>Original wording based on widely used techniques, plus public-domain SAMHSA handouts, credited.</p></div></div></div></section><section class="site-section "><div class="inner"><div class="section-head"><p class="eyebrow">Assigning homework</p><h2>Scroll through it.</h2><p>Watch it check off as you go.</p></div><div class="ins-wrap" data-claim><div class="ins-steps"><div class="ins-step" data-i="0"><p class="eyebrow">After the session</p><h2>Search</h2><p>Search “panic”, filter by exercise.</p></div><div class="ins-step" data-i="1"><p class="eyebrow">Two clicks</p><h2>Assign</h2><p>Pick an exercise and how often.</p></div><div class="ins-step" data-i="2"><p class="eyebrow">Next morning</p><h2>Reminder</h2><p>“Time for your practice.” Nothing else.</p></div><div class="ins-step" data-i="3"><p class="eyebrow">During the week</p><h2>Practiced</h2><p>The patient ticks off 5 of 7 days.</p></div><div class="ins-step" data-i="4"><p class="eyebrow">Next week</p><h2>Ready for session</h2><p>You see what they did and anything they chose to share.</p></div></div><aside class="ins-card" aria-label="Sample progress"><p class="eyebrow" style="margin:0">Patient 1042, after session 3</p><h3>Patient 1042, after session 3</h3><p class="muted" style="margin:0 0 14px">Made-up patient.</p><ol class="ins-list"><li data-i="0"><span class="tick"></span><span>Search</span></li><li data-i="1"><span class="tick"></span><span>Assign</span></li><li data-i="2"><span class="tick"></span><span>Reminder</span></li><li data-i="3"><span class="tick"></span><span>Practiced</span></li><li data-i="4"><span class="tick"></span><span>Ready for session</span></li></ol><div class="ins-paid" data-show="3"><span>Days practiced</span><strong>5 of 7</strong><span>Activities to choose from</span><strong>403</strong></div></aside></div></div></section><section class="site-section alt"><div class="inner"><div class="section-head"><p class="eyebrow">You decide</p><h2>Settings you control.</h2><p>Change any of these for one patient or your whole practice.</p></div><ul class="checks cols2"><li>Which activities each patient gets</li><li>Reminder style and timing</li><li>Whether answers are shared with you, decided by the patient</li></ul></div></section><section class="site-section "><div class="inner"><div class="section-head"><p class="eyebrow">Questions</p><h2>Asked often.</h2></div><div class="faq"><details><summary>Can anyone browse the library?</summary><p>No. The full library is private and opens after a therapist signs in. The demo shows a small sample.</p></details><details><summary>Are these a treatment on their own?</summary><p>No. They support a therapist&#x27;s care. Therapists choose what fits each patient.</p></details><details><summary>Can I change an activity?</summary><p>Yes. Copy it and edit the wording for your patient.</p></details></div></div></section><section class="site-section alt"><div class="inner"><div class="section-head"><p class="eyebrow">Related</p><h2>Works with.</h2></div><div class="aud-row aud-3"><a class="aud" href="patients.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><strong>Patient app</strong><span>This week&#x27;s exercise and a tracker</span><em>Learn more →</em></a><a class="aud" href="outcomes.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><strong>Check-ins and outcomes</strong><span>PHQ-9, GAD-7 and more, charted</span><em>Learn more →</em></a><a class="aud" href="for-couples.html"><span class="pv-ico "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/></svg></span><strong>Couples and family</strong><span>Built around two-partner cases</span><em>Learn more →</em></a></div></div></section><section class="site-section dark cta-band"><div class="inner"><div class="section-head"><p class="eyebrow">Try it</p><h2>Click around the demo. It takes five minutes.</h2><p>Every patient in it is made up, so you can try anything.</p></div><div class="btn-row"><a class="btn big" href="app.html">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="contact.html">Talk to us</a></div></div></section></main><footer class="site-footer"><div class="inner">
+  <div class="foot-top"><a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">Counseling Companion</a><p class="foot-contact"><a href="mailto:TherapyCompanion1@gmail.com">TherapyCompanion1@gmail.com</a> · (551) 286-4066</p></div>
+  <div class="foot-grid"><div><p class="foot-h">Explore</p><a href="pricing.html">Pricing</a><a href="compare.html">Price comparison</a><a href="policy-watch.html">Policy Watch</a><a href="faq.html">FAQs</a><a href="app.html">Try the demo</a></div><div><p class="foot-h">Run your practice</p><a href="scheduling.html">Scheduling</a><a href="insurance.html">Insurance billing</a><a href="payments.html">Payments</a><a href="video.html">Video, phone and chat</a></div><div><p class="foot-h">Clinical work</p><a href="notes.html">Notes and AI drafts</a><a href="outcomes.html">Check-ins and outcomes</a><a href="activity-library.html">Activity library</a></div><div><p class="foot-h">Patients</p><a href="patients.html">Patient portal</a><a href="for-couples.html">Couples tools</a><a href="privacy.html">Privacy and security</a></div><div><p class="foot-h">Who it&#x27;s for</p><a href="for-new-practices.html">New practices</a><a href="for-solo.html">Solo practices</a><a href="for-group.html">Group practices</a><a href="for-couples.html">Couples and family</a><a href="for-telehealth.html">Telehealth only</a></div><div><p class="foot-h">Company</p><a href="about.html">About</a><a href="contact.html">Contact</a><a href="early-access.html">Early access</a><a href="switching.html">Switching guide</a></div></div>
+  <p class="foot-legal">© 2026 Counseling Companion. In development: features marked "coming soon" aren't available yet, and the demo uses fictional data. Counseling Companion is not a crisis service. In an emergency call 911, or call or text 988.</p>
+</div></footer>
+<script src="js/site.js" defer></script>
+</body></html>

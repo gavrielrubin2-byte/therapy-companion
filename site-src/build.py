@@ -13,11 +13,11 @@ e = html.escape
 
 NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("insurance.html", "Insurance"), ("pricing.html", "Pricing"), ("about.html", "About")]
 # Old page names now forward to where that content lives.
-MOVED = {"library.html": "therapists.html", "features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
-         "telehealth.html": "therapists.html#video", "between-sessions.html": "patients.html",
-         "couples.html": "patients.html#couples", "founding.html": "early-access.html",
-         "migration.html": "switching.html", "compare.html": "pricing.html#compare", "policy-tracker.html": "policy-watch.html",
-         "security.html": "privacy.html", "contact.html": "about.html#contact"}
+MOVED = {"library.html": "therapists.html", "features.html": "therapists.html", "clinical.html": "notes.html", "operations.html": "scheduling.html",
+         "telehealth.html": "video.html", "between-sessions.html": "patients.html",
+         "couples.html": "for-couples.html", "founding.html": "early-access.html",
+         "migration.html": "switching.html", "policy-tracker.html": "policy-watch.html",
+         "security.html": "privacy.html"}
 
 CSS = """
 .site-header nav{align-items:center}
@@ -158,7 +158,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .nav-top{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:8px 2px;font:inherit;font-size:.92rem;font-weight:500;color:var(--charcoal);text-decoration:none;cursor:pointer;white-space:nowrap}
 .nav-top:hover,.nav-top[aria-expanded=true]{color:var(--sage-strong)}.nav-top svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .2s}
 .nav-top[aria-expanded=true] svg{transform:rotate(180deg)}
-.mega{position:absolute;top:calc(100% + 10px);left:-24px;z-index:40;display:none;gap:8px 28px;grid-auto-flow:column;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px 14px;box-shadow:0 24px 50px #1e282026;min-width:max-content}
+.mega{position:absolute;top:calc(100% + 10px);left:-24px;z-index:40;display:none;gap:8px 28px;grid-template-columns:repeat(var(--cols,1),max-content);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px 14px;box-shadow:0 24px 50px #1e282026;min-width:max-content}
 .nav-dd.open .mega{display:grid}
 @media(hover:hover) and (min-width:981px){.nav-dd:not(.shut):hover .mega{display:grid}.nav-dd:hover .nav-top svg{transform:rotate(180deg)}}
 .nav-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
@@ -166,9 +166,10 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .mm-link{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;color:var(--charcoal);text-decoration:none}.mm-link:hover{background:var(--sage-soft)}
 .mm-link .pv-ico{width:36px;height:36px;border-radius:10px;flex:none}.mm-link .pv-ico svg{width:19px;height:19px}
 .mm-link strong{display:block;font-size:.93rem}.mm-link small{display:block;color:var(--muted);font-size:.8rem}
-.mm-more{grid-column:1/-1;grid-row:2;margin-top:6px;padding:10px 10px 4px;border-top:1px solid var(--border);color:var(--sage-strong);font-weight:600;text-decoration:none;font-size:.9rem}
-@media(max-width:980px){.mega{position:fixed;left:12px;right:12px;top:auto;min-width:0;grid-auto-flow:row;max-height:70vh;overflow:auto}.mm-col{min-width:0}.mm-more{grid-row:auto}}
-.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}@media(max-width:700px){.foot-grid{grid-template-columns:1fr}}
+.mm-more{grid-column:1/-1;margin-top:6px;padding:10px 10px 4px;border-top:1px solid var(--border);color:var(--sage-strong);font-weight:600;text-decoration:none;font-size:.9rem}
+@media(max-width:980px){.mega{position:fixed;left:12px;right:12px;top:auto;min-width:0;grid-template-columns:1fr;max-height:70vh;overflow:auto}.mm-col{min-width:0}.mm-more{grid-row:auto}}
+.foot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid #ffffff22}.foot-top .foot-contact{margin:0}
+.foot-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 20px}@media(max-width:1000px){.foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.foot-grid{grid-template-columns:1fr 1fr}}
 .foot-grid>div{display:flex;flex-direction:column;gap:8px}.foot-grid a{color:#dfe6dc;text-decoration:none}.foot-grid a:hover{color:#fff;text-decoration:underline}
 .foot-h{margin:0 0 4px;color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
 .foot-contact{color:#c9d1c6;margin:10px 0 0;line-height:1.7}.foot-legal{border-top:1px solid #ffffff22;margin-top:28px;padding-top:18px;color:#b9c2b6;font-size:.82rem}
@@ -193,6 +194,11 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .zoom-in{transform:scale(.82);opacity:.4;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}.zoom-in.in{transform:none;opacity:1}
 @media(prefers-reduced-motion:reduce){.ins-step h2,.ins-list li,.zoom-in{transition:none;transform:none;animation:none;opacity:1}}
 .site-header{z-index:60}
+.aud-4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.aud-4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.aud-4{grid-template-columns:1fr}}
+.aud-3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.aud-3{grid-template-columns:1fr 1fr}}@media(max-width:560px){.aud-3{grid-template-columns:1fr}}
+.feat.static:hover{transform:none;box-shadow:none;border-color:var(--border)}
+.cols2{columns:2;column-gap:40px}@media(max-width:700px){.cols2{columns:1}}
+.faq-page h2{margin:40px 0 10px;font-size:1.5rem}.faq-page h2:first-child{margin-top:0}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -201,22 +207,28 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 """
 
 MENU = [
-  ("Features", [
-     ("Run your practice", [("therapists.html#notes", "note", "Notes and AI drafts", "SOAP, DAP, BIRP or your own"), ("therapists.html#schedule", "cal", "Scheduling and reminders", "Online booking, private reminders"),
-                            ("therapists.html#video", "video", "Video sessions", "No app for patients to install"), ("insurance.html", "shield", "Insurance billing", "Coverage checks, claims, payments"),
-                            ("therapists.html#billing", "card", "Payments", "Cards, AutoPay and superbills"), ("therapists.html#measures", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted")]),
-     ("Between sessions", [("patients.html", "user", "Patient app", "This week's exercise and a tracker"), ("patients.html#week", "book", "Activity library", "403 exercises and worksheets"), ("patients.html#couples", "heart", "Couples tools", "Two partners, one case")]),
-  ], ("therapists.html", "See every feature")),
   ("Who it's for", [
-     ("Practice type", [("practices.html#solo", "user", "Solo practice", "Just you, everything in one place"), ("practices.html#group", "users", "Group practice", "Several clinicians, one account"),
-                        ("practices.html#couples", "heart", "Couples and family", "Built around two-partner cases"), ("practices.html#new", "grad", "Pre-licensed clinicians", "A plan for a smaller caseload"),
-                        ("practices.html#tele", "video", "Telehealth only", "Every session remote")]),
-  ], ("practices.html", "Compare practice types")),
+     ("By practice size", [("for-new-practices.html", "grad", "New practices", "Just opening, or pre-licensed"), ("for-solo.html", "user", "Solo practices", "Just you, everything in one place"),
+                           ("for-group.html", "users", "Group practices", "Several clinicians, one account")]),
+     ("By the work you do", [("for-couples.html", "heart", "Couples and family", "Built around two-partner cases"), ("for-telehealth.html", "video", "Telehealth only", "Every session remote"),
+                             ("practices.html", "list", "All practice types", "Compare them side by side")]),
+  ], ("early-access.html", "Get early access")),
+  ("Features", [
+     ("Start here", [("therapists.html", "list", "Features overview", "Everything in one place"), (PORTAL, "arrow", "Try the demo", "Click around with made-up patients"),
+                     ("switching.html", "box", "Switching to us", "Bring your records with you")]),
+     ("Run your practice", [("notes.html", "note", "Notes and AI drafts", "SOAP, DAP, BIRP or your own"), ("scheduling.html", "cal", "Scheduling and reminders", "Booking, forms, secure messages"),
+                            ("video.html", "video", "Video, phone and chat", "No app for patients to install"), ("insurance.html", "shield", "Insurance billing", "Coverage checks, claims, payments"),
+                            ("payments.html", "card", "Payments", "Cards, AutoPay and superbills"), ("outcomes.html", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted")]),
+     ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "403 exercises and worksheets"),
+                                    ("for-couples.html", "heart", "Couples tools", "Two partners, one case"), ("for-group.html", "users", "Team management", "Roles and practice-wide defaults"),
+                                    ("privacy.html", "lock", "Privacy and security", "Our honest HIPAA status")]),
+  ], ("compare.html", "See how our price compares")),
   ("Pricing", "pricing.html"),
   ("Resources", [
-     ("Learn", [("switching.html", "arrow", "Switching from another EHR", "What comes over, step by step"), ("policy-watch.html", "list", "Policy Watch (free)", "Federal rules that affect therapists"),
-                ("pricing.html#compare", "tag", "How our price compares", "Real monthly totals"), ("privacy.html", "lock", "Privacy and safety", "Our honest HIPAA status")]),
-  ], ("about.html#contact", "Talk to us")),
+     ("Learn", [("policy-watch.html", "list", "Policy Watch", "Free: federal rules that affect therapists"), ("compare.html", "tag", "Price comparison", "What a month really costs elsewhere"),
+                ("switching.html", "box", "Switching guide", "Exporting from your current EHR"), ("faq.html", "chat", "FAQs", "Every common question, answered"),
+                ("contact.html", "bell", "Contact us", "Email, call or send a message")]),
+  ], ("early-access.html", "Get early access")),
   ("About", "about.html"),
 ]
 
@@ -227,7 +239,7 @@ def header(active):
         groups, (more_h, more_t) = target
         cols = "".join(f'<div class="mm-col"><p class="mm-h">{e(g)}</p>' + "".join(f'<a class="mm-link" href="{h}">{ico(k)}<span><strong>{e(t)}</strong><small>{e(d)}</small></span></a>' for h, k, t, d in links) + '</div>' for g, links in groups)
         return (f'<div class="nav-dd"><button type="button" class="nav-top" aria-expanded="false">{e(lbl)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-                f'<div class="mega">{cols}<a class="mm-more" href="{more_h}">{e(more_t)} →</a></div></div>')
+                f'<div class="mega" style="--cols:{len(groups)}">{cols}<a class="mm-more" href="{more_h}">{e(more_t)} →</a></div></div>')
     links = "".join(item(l, t if isinstance(t, str) else (t, more)) for l, *rest in MENU for t, more in [(rest[0], rest[1] if len(rest) > 1 else None)])
     return f"""<div class="notice-band">{e(BRAND)} is in development. The demo portal uses fictional data only.</div>
 <header class="site-header"><div class="inner">
@@ -237,12 +249,16 @@ def header(active):
 </div></header>"""
 
 def footer():
-    cols = [("Learn more", [("patients.html#couples", "Couples therapy"), ("switching.html", "Switching from another EHR"), ("policy-watch.html", "Policy Watch (free)"), ("pricing.html#compare", "How our price compares"), ("privacy.html", "Privacy and safety")]),
-            ("Get started", [("early-access.html", "Early access"), (PORTAL, "Try the demo"), ("about.html#contact", "Contact us")])]
-    return f"""<footer class="site-footer"><div class="inner"><div class="foot-grid">
-  <div><a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a><p class="foot-contact"><a href="mailto:{EMAIL}">{EMAIL}</a><br>{PHONE}</p></div>
-  {"".join(f'<div><p class="foot-h">{e(h)}</p>' + "".join(f'<a href="{u}">{e(t)}</a>' for u, t in ls) + '</div>' for h, ls in cols)}
-  </div><p class="foot-legal">© 2026 {e(BRAND)}. In development: features marked "coming soon" aren't available yet, and the demo uses fictional data. {e(BRAND)} is not a crisis service. In an emergency call 911, or call or text 988.</p>
+    cols = [("Explore", [("pricing.html", "Pricing"), ("compare.html", "Price comparison"), ("policy-watch.html", "Policy Watch"), ("faq.html", "FAQs"), (PORTAL, "Try the demo")]),
+            ("Run your practice", [("scheduling.html", "Scheduling"), ("insurance.html", "Insurance billing"), ("payments.html", "Payments"), ("video.html", "Video, phone and chat")]),
+            ("Clinical work", [("notes.html", "Notes and AI drafts"), ("outcomes.html", "Check-ins and outcomes"), ("activity-library.html", "Activity library")]),
+            ("Patients", [("patients.html", "Patient portal"), ("for-couples.html", "Couples tools"), ("privacy.html", "Privacy and security")]),
+            ("Who it's for", [("for-new-practices.html", "New practices"), ("for-solo.html", "Solo practices"), ("for-group.html", "Group practices"), ("for-couples.html", "Couples and family"), ("for-telehealth.html", "Telehealth only")]),
+            ("Company", [("about.html", "About"), ("contact.html", "Contact"), ("early-access.html", "Early access"), ("switching.html", "Switching guide")])]
+    return f"""<footer class="site-footer"><div class="inner">
+  <div class="foot-top"><a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a><p class="foot-contact"><a href="mailto:{EMAIL}">{EMAIL}</a> · {PHONE}</p></div>
+  <div class="foot-grid">{"".join(f'<div><p class="foot-h">{e(h)}</p>' + "".join(f'<a href="{u}">{e(t)}</a>' for u, t in ls) + '</div>' for h, ls in cols)}</div>
+  <p class="foot-legal">© 2026 {e(BRAND)}. In development: features marked "coming soon" aren't available yet, and the demo uses fictional data. {e(BRAND)} is not a crisis service. In an emergency call 911, or call or text 988.</p>
 </div></footer>"""
 
 def page(fname, title, desc, body):
@@ -311,7 +327,7 @@ def jump(items):
     return '<div class="jump"><div class="inner">' + "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in items) + '</div></div>'
 
 def cta(h="Click around the demo. It takes five minutes.", p="Every patient in it is made up, so you can try anything."):
-    return section("Try it", h, p, f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="about.html#contact">Talk to us</a></div>', "dark cta-band")
+    return section("Try it", h, p, f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="contact.html">Talk to us</a></div>', "dark cta-band")
 
 def faq(qs):
     return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in qs) + "</div>"
@@ -330,15 +346,15 @@ page("index.html", "Practice software that keeps going after the session",
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
        '<div><strong><span data-count="403">403</span> ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
      + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft is waiting after the session. You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered.</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
-     + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="practices.html#{k}">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
+     + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
         ("couples", "heart", "Couples and family", "Two partners in one case, each with their own privacy."), ("new", "grad", "Pre-licensed", "Start small with a plan sized for a growing caseload."), ("tele", "video", "Telehealth only", "Video, booking and payments, all online.")]) + '</div>', "alt")
      + section("Everything in one place", "One login instead of five.", "Each part shares the same patient record, so nothing is typed twice.", '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p><em>Explore →</em></a>' for h, i, t, d in [
-        ("therapists.html#notes", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("therapists.html#schedule", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),
-        ("therapists.html#video", "video", "Video sessions", "Patients click a link. Phone and live chat work too."), ("insurance.html", "shield", "Insurance", "Coverage checks, claims from notes, payments posted for you."),
-        ("therapists.html#billing", "card", "Payments", "Cards, AutoPay with consent, and superbills."), ("therapists.html#measures", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C, scored and charted."),
-        ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("patients.html#week", "book", "Activity library", "403 exercises and worksheets, sorted by condition."),
-        ("patients.html#couples", "heart", "Couples tools", "A daily question both partners answer before either sees the other's.")]) + '</div>')
+        ("notes.html", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("scheduling.html", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),
+        ("video.html", "video", "Video sessions", "Patients click a link. Phone and live chat work too."), ("insurance.html", "shield", "Insurance", "Coverage checks, claims from notes, payments posted for you."),
+        ("payments.html", "card", "Payments", "Cards, AutoPay with consent, and superbills."), ("outcomes.html", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C, scored and charted."),
+        ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("activity-library.html", "book", "Activity library", "403 exercises and worksheets, sorted by condition."),
+        ("for-couples.html", "heart", "Couples tools", "A daily question both partners answer before either sees the other's.")]) + '</div>')
      + section("Getting started", "Four steps, and we do most of the work.", "", '<ol class="steps4">' + "".join(f'<li><span>{i}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate([
         ("Request early access", "Two minutes. Tell us your practice type and what you use now."), ("Have a 20-minute call", "We walk you through it and answer every question."),
         ("Bring your records", "We move your patient list and past notes with you, after a signed BAA."), ("Invite your patients", "You choose when. They get a link, no app to install.")], 1)) + '</ol>'
@@ -355,30 +371,9 @@ page("index.html", "Practice software that keeps going after the session",
         ("Can I leave?", "Yes, month to month, and you can export all your data whenever you want.")]))
      + cta())
 
-# ---------- therapists
-page("therapists.html", "For therapists", "Everything a therapist uses: notes, check-ins, scheduling, video, insurance and payments, in one record.",
-     chero("For therapists", "Everything you use in a week, in one place.", "Here's what's included. Anything marked coming soon is planned but not built yet.", buttons=False)
-     + jump([("notes", "Sessions and notes"), ("measures", "Check-ins"), ("schedule", "Scheduling and messages"), ("video", "Video, phone and chat"), ("billing", "Insurance and payments"), ("settings", "Your settings")])
-     + '<div class="inner">'
-     + block("notes", "Sessions and notes", "Write it yourself or start from a draft. Nothing is final until you sign it.",
-        ["Prep view: last week's exercises, check-in scores and anything shared with you", "SOAP, DAP, BIRP, narrative or your own template", "AI transcription only for patients you choose who agree", "AI drafts labeled as drafts, never as clinical findings", "Ask for a shorter or longer note", "Signed notes lock; changes become addenda", "Treatment plans tied to notes and scores", "Whiteboard, EMDR tool, timer and interpreter in session"], "outcomes")
-     + block("measures", "Check-ins and progress", "Pick which questionnaires each patient fills out and how often. Scores chart over time; couples show side by side.",
-        ["PHQ-9 (depression)", "GAD-7 (anxiety)", "PCL-5 (PTSD)", "AUDIT-C (alcohol use)", "A short relationship check-in for couples", "A score is information for you, never a diagnosis"])
-     + block("schedule", "Scheduling and messages", "The admin side runs on the same record as the care.",
-        ["Online booking from times you open", "Calendar sync", "Text and email reminders with no private details", "Intake forms and e-signatures", "Secure messages inside the portal", "One list of everything waiting on you (soon)", "Supervision hours and co-signing (soon)", "Custom reports (soon)"])
-     + block("video", "Video, phone and chat", "Patients click a link. No app to install.",
-        ["Browser video with a waiting room", "Phone-only sessions, with the audio-only code where insurers allow it", "Scheduled live chat sessions (not billed to insurance)", "In-person visits use the same notes and record"])
-     + block("billing", "Insurance and payments", "Insurance tools connect through the Stedi clearinghouse. In the demo they're simulated.",
-        ["Eligibility and benefits checks", "Claims checked before they're sent", "Claim status and denial follow-up", "Cards, Apple Pay and Google Pay through Stripe or Square", "HSA and FSA cards", "AutoPay and superbills", "QuickBooks and Square sync", "Help writing appeals (soon)"])
-     + block("settings", "Your settings, always", "Every default can be changed by you, per patient or for your whole practice.",
-        ["Homework and reminder style", "AI on or off per patient", "Note format and length", "Session lengths and booking rules", "Which check-ins each patient gets", "Export all your data any time"])
-     + '<p class="hint" style="padding-bottom:30px">Insurance tools help with the work; they don\'t guarantee coverage or payment. Card processors charge their usual fee (about 2.9% + 30¢); we add nothing.</p></div>'
-     + cta())
-
 # ---------- patients
 page("patients.html", "For patients and couples", "What patients see: this week's exercise, private reminders, guided audio, a Help me right now button, and a shared space for couples.",
      chero("For patients and couples", "A calm place to do the work between appointments.", "Patients open the portal and see what their therapist suggested for this week. Here's what that looks like.", buttons=False)
-     + jump([("week", "This week"), ("support", "When it's hard"), ("privacy", "Their privacy"), ("couples", "For couples")])
      + '<div class="inner">'
      + block("week", "This week's practice", "One clear thing to do, with a way to mark the days they did it.",
         ["Exercises and worksheets from a 403-activity library", "Programs that open one week at a time", "'Done 4 of the last 7 days' with no streaks to break", "Reminders that just say 'Time for your practice'", "A phone app (soon)"], "exercise", True)
@@ -405,11 +400,7 @@ TYPICAL = [  # one therapist, 25 sessions a week (about 100 a month), AI notes o
     ("Jane", "$79, plus AI scribe and insurance billing add-ons", "$79 plus add-ons"),
     ("IntakeQ / PracticeQ", "$84.90, plus any extra-clinician or usage fees", "$84.90 or more"),
 ]
-page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ side by side.",
-     chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
-     + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
-     + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 403-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
-     + section("How we compare", "Published prices from the five platforms therapists mention most.", "Taken from each company's pricing page or recent independent pricing guides in December 2026, for one clinician, without promotions. Prices change, so check the links.",
+COMPARE_SEC = section("How we compare", "Published prices from the five platforms therapists mention most.", "Taken from each company's pricing page or recent independent pricing guides in December 2026, for one clinician, without promotions. Prices change, so check the links.",
         '<div class="table-wrap" id="compare"><table class="compare-table"><thead><tr><th>Platform</th><th>Monthly price</th><th>Extra charges</th></tr></thead><tbody>'
         + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>$59, $89 or $119</td><td>None. Card processor fee only.</td></tr>'
         + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
@@ -421,6 +412,12 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         + '</tbody></table></div>'
         + '<div class="trio" style="margin-top:22px"><div><h3>No per-claim fees</h3><p>Send 10 claims or 200. The price stays the same.</p></div><div><h3>No AI add-on</h3><p>AI note drafts come with every plan, for the patients you choose.</p></div><div><h3>No per-text fees</h3><p>Reminders and eligibility checks are included.</p></div></div>'
         + '<p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
+
+page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ side by side.",
+     chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
+     + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
+     + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 403-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
+     + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, worked out from their own published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
@@ -431,19 +428,292 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         ("Can I cancel?", "Yes, any time, and you can export everything.")]), "alt")
      + cta())
 
-# ---------- who it's for
-PTYPES = [
- ("solo", "user", "Solo practice", "You're the therapist, the scheduler and the biller.", ["Booking, notes, claims and payments in one place", "AI note drafts for the patients you choose", "Reminders and payments that run themselves", "Most solo therapists fit the Light or Standard plan"], "Light $59 or Standard $89"),
- ("group", "users", "Group practice", "Several clinicians sharing patients, rooms and billing.", ["One account with each clinician's own caseload", "A shared calendar and shared billing", "Owners set practice-wide defaults; each clinician can adjust their own", "Roles so each person sees only what they need"], "Priced together with you"),
- ("couples", "heart", "Couples and family", "Most software treats every case as one person. Yours aren't.", ["Two partners in one case, with joint and individual sessions", "Each partner has their own private journal and settings", "A daily question both answer before either sees the other's", "Relationship check-ins charted over time"], "Any plan"),
- ("new", "grad", "Pre-licensed and new practices", "Building a caseload and keeping costs down.", ["Start on the Light plan and move up when you grow", "The same features as every other plan", "Ready-made activities so you don't build homework from scratch", "Month to month, so you're never locked in"], "Light $59"),
- ("tele", "video", "Telehealth only", "Every session happens on a screen.", ["Video, phone and live chat with no app for patients", "Online booking patients can do any time", "Card payments and AutoPay with consent", "Intake forms and consents signed online"], "Any plan"),
+# ---------- who it's for: one overview page plus a full page for each practice type
+def story(steps, eyebrow, title, sub, done=None):
+    """Scroll story: steps on the left, a sample card on the right that checks off as you scroll."""
+    return ('<div class="ins-wrap" data-claim><div class="ins-steps">'
+            + "".join(f'<div class="ins-step" data-i="{i}"><p class="eyebrow">{e(w)}</p><h2>{e(t)}</h2><p>{e(d)}</p></div>' for i, (t, w, d) in enumerate(steps)) + '</div>'
+            + f'<aside class="ins-card" aria-label="Sample progress"><p class="eyebrow" style="margin:0">{e(eyebrow)}</p><h3>{e(title)}</h3><p class="muted" style="margin:0 0 14px">{e(sub)}</p><ol class="ins-list">'
+            + "".join(f'<li data-i="{i}"><span class="tick"></span><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
+            + (f'<div class="ins-paid" data-show="{len(steps) - 2}">' + "".join(f'<span>{e(k)}</span><strong>{e(v)}</strong>' for k, v in done) + '</div>' if done else '') + '</aside></div>')
+
+def helps(items):
+    return '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t[:-7] if t.endswith(" (soon)") else t)}{" <span class=soon>coming soon</span>" if t.endswith(" (soon)") else ""}</h3><p>{e(d)}</p><em>Learn more →</em></a>' for i, t, d, h in items) + '</div>'
+
+PT = [
+ dict(slug="for-solo.html", key="solo", icon="user", name="Solo practice", short="Just you, everything in one place",
+   h1="You're the therapist, the front desk and the billing office.", lede="Counseling Companion takes the admin off your evenings, so a solo practice doesn't feel like three jobs.",
+   pains=[("Too many logins", "One tool for notes, another for video, another for reminders, and a spreadsheet for the rest."), ("Evenings spent on notes", "The session ends at 6. The paperwork ends at 9."), ("Chasing payments", "Copays, no-show fees and insurance balances you have to remember to collect.")],
+   helps=[("note", "Notes that start themselves", "Write in SOAP, DAP, BIRP or your own format, or start from an AI draft for patients who agree.", "notes.html"),
+          ("cal", "Booking without the back-and-forth", "Patients pick from times you open. Reminders go out on their own and never say what they're for.", "scheduling.html"),
+          ("card", "Payments that collect themselves", "Saved cards and AutoPay with the patient's consent, plus superbills for out-of-network patients.", "payments.html"),
+          ("shield", "Insurance without a biller", "Check coverage, send claims from signed notes and see payments posted for you.", "insurance.html"),
+          ("video", "Video built in", "Patients click a link. No app, no separate video subscription.", "video.html"),
+          ("book", "Homework ready to assign", "403 exercises and worksheets, sorted by condition, so you don't build them from scratch.", "activity-library.html")],
+   story=("A day in your practice", "Tuesday at a solo practice", "Made-up schedule, 6 sessions.", [
+          ("Morning check", "8:30 a.m.", "One screen shows today's sessions, unsigned notes, unpaid balances and new messages."),
+          ("Patients arrive by link", "9:00 a.m.", "The video waiting room lets you know when each patient joins."),
+          ("Note drafted", "9:55 a.m.", "For patients who agreed to AI, a draft note is waiting. You edit it and sign."),
+          ("Claim sent", "When you sign", "Signing fills in the claim. Send it on the spot or with the rest of the day's."),
+          ("Copay collected", "Automatically", "The patient's saved card is charged for their share, if they agreed to AutoPay."),
+          ("Homework assigned", "Before the next session", "Pick this week's exercise. The patient gets a private reminder."),
+          ("Done by 5", "End of day", "Nothing left to type up tonight.")], [("Notes signed", "6 of 6"), ("Claims sent", "4")]),
+   plan="Light $59 or Standard $89", plan_why="Light covers up to 20 patients a week and Standard up to 35. Every feature comes with both.",
+   faqs=[("Do I need to know anything technical?", "No. If you can use email, you can use this. We set it up with you on a call."), ("Can I try it before deciding?", "Yes. The demo is open to anyone, and early access includes a 30-day free trial."), ("What if I grow?", "Move up a plan any time. Your records and settings stay exactly as they are.")]),
+ dict(slug="for-group.html", key="group", icon="users", name="Group practice", short="Several clinicians, one account",
+   h1="Run a group practice without running five systems.", lede="One account for your whole team, with each clinician's caseload kept separate and the owner able to see the business.",
+   pains=[("Everyone does it differently", "Each clinician has their own templates, reminders and way of tracking homework."), ("Billing is a bottleneck", "One person chasing claims, copays and denials for everybody."), ("No clear picture", "Hard to see who's full, who has open slots and what's waiting to be billed.")],
+   helps=[("users", "Roles that fit your team", "Owners, clinicians and admin staff each see only what their role needs.", "privacy.html"),
+          ("list", "Practice-wide defaults", "Set templates, reminders and fees once for everyone. Each clinician can still adjust their own.", "therapists.html"),
+          ("shield", "Billing in one place", "Claims, payments and patient balances for every clinician, in one list.", "insurance.html"),
+          ("cal", "One shared calendar (soon)", "See every clinician's schedule and open slots in one view.", "scheduling.html"),
+          ("chart", "Practice reports (soon)", "Sessions, collections and caseloads by clinician.", "outcomes.html"),
+          ("grad", "Supervision and co-signing (soon)", "Supervisors review and co-sign notes for pre-licensed clinicians.", "notes.html")],
+   story=("Onboarding a group", "Setting up a 6-clinician practice", "Made-up practice.", [
+          ("Owner account created", "Day 1", "You set up the practice: name, address, NPI and tax ID."),
+          ("Defaults set once", "Day 1", "Note templates, reminder wording, fees and cancellation rules, for everyone."),
+          ("Clinicians invited", "Day 2", "Each clinician gets their own login and two-step sign-in."),
+          ("Records moved", "Week 1", "We bring over each clinician's patients from your old system, after a signed BAA."),
+          ("Patients invited", "When you're ready", "Each clinician chooses when their patients get the new portal link."),
+          ("First claims sent", "Week 2", "Billing staff send everyone's claims from one list.")], [("Clinicians set up", "6 of 6"), ("Patients moved", "212")]),
+   plan="Priced together with you", plan_why="Group pricing depends on how many clinicians you have. Tell us your team size and we'll quote a price, with early-access pricing locked in.",
+   faqs=[("Can clinicians see each other's patients?", "Only if you allow it. By default each clinician sees their own caseload, and the owner decides who else has access."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own note style?", "Yes. Set a practice default, and let each clinician change it for their own patients.")]),
+ dict(slug="for-couples.html", key="couples", icon="heart", name="Couples and family", short="Built around two-partner cases",
+   h1="Built for two people in one case.", lede="Most practice software treats a couple as one patient with a plus-one. Here both partners have their own record, their own privacy and their own homework.",
+   pains=[("One chart for two people", "Notes, forms and payments all land under one partner's name."), ("Homework only one partner does", "Assigned exercises end up with whoever happens to check email."), ("Privacy is all or nothing", "Hard to give each partner a private space and a shared one at the same time.")],
+   helps=[("heart", "Two partners, one case", "Joint and individual sessions in one case, with each partner's own record.", "for-couples.html"),
+          ("lock", "Separate privacy", "Each partner has a private journal and chooses, answer by answer, what's shared.", "privacy.html"),
+          ("chat", "A daily question", "Both partners answer before either sees the other's, so neither just agrees.", "for-couples.html"),
+          ("chart", "Relationship check-ins", "A short relationship check-in charted over time, side by side for both partners.", "outcomes.html"),
+          ("book", "Couples exercises", "Exercises and worksheets for communication, conflict and connection, ready to assign.", "activity-library.html"),
+          ("card", "Billing that fits", "Sessions are billed with the right code, including the family therapy codes where insurers allow.", "insurance.html")],
+   story=("A week for a couple", "Sam and Jordan, week 3", "Made-up couple in couples therapy.", [
+          ("Joint session", "Monday", "You meet together. The note is filed under the couple's case."),
+          ("Exercise assigned to both", "Monday", "Each partner gets the same listening exercise and their own tracker."),
+          ("Daily question", "Every evening", "Both answer the same question. Answers open only once both are in."),
+          ("Private journal", "Any time", "Sam writes something just for Sam. It stays private unless Sam shares it."),
+          ("Check-in completed", "Friday", "Both fill in the short relationship check-in. You see both scores side by side."),
+          ("Ready for next session", "Next Monday", "You open the case and see what each partner practiced and chose to share.")], [("Days practiced", "Sam 5 · Jordan 4"), ("Questions answered", "6 of 7")]),
+   plan="Any plan", plan_why="A couple counts as one case. Couples tools come with every plan.",
+   faqs=[("Does it work for individual patients too?", "Yes. Couples tools are built in, but everything else works the same for one patient."), ("Can I see one partner's private journal?", "No. Only what that partner chooses to share."), ("What about families?", "Family cases with more than two people are coming. For now, a case holds two partners.")]),
+ dict(slug="for-new-practices.html", key="new", icon="grad", name="Pre-licensed and new practices", short="A plan for a smaller caseload",
+   h1="Starting out? Start with less overhead.", lede="A full practice platform at a price that makes sense for a smaller caseload, with everything ready the day you open.",
+   pains=[("Costs before income", "Software, video, forms and billing add up before your caseload does."), ("Building everything from scratch", "Intake forms, consents, homework and note templates."), ("Locked-in contracts", "Signing up for a year before you know what you need.")],
+   helps=[("tag", "Start on the Light plan", "Up to 20 patients a week for $59, with every feature included.", "pricing.html"),
+          ("note", "Templates ready to use", "Note formats, intake forms and consents you can use as they are or change.", "notes.html"),
+          ("book", "403 ready-made activities", "Exercises and worksheets for common conditions, so you're not writing homework at midnight.", "activity-library.html"),
+          ("chart", "Measure progress from day one", "PHQ-9, GAD-7 and other check-ins scored and charted automatically.", "outcomes.html"),
+          ("arrow", "Month to month", "No yearly contract. Leave any time and take your data with you.", "pricing.html"),
+          ("grad", "Supervision and co-signing (soon)", "Share notes with your supervisor for review and co-signature.", "notes.html")],
+   story=("Opening week", "A new private practice", "Made-up clinician, first week open.", [
+          ("Account set up", "Day 1", "Add your license, NPI and fees. We help on a call."),
+          ("Booking page live", "Day 1", "Share your booking link. Patients pick from times you open."),
+          ("First intake signed", "Day 2", "New patients fill in intake forms and consents online before the first visit."),
+          ("First session", "Day 3", "Video or in person. Your note template is ready."),
+          ("First check-in", "Day 3", "The patient fills in a PHQ-9. You'll see their progress from here on."),
+          ("First payment", "Day 3", "The patient pays by card. It goes straight to your account.")], [("Patients this week", "3"), ("Monthly cost", "$59")]),
+   plan="Light $59", plan_why="Most new practices start on Light and move up as their caseload grows. Early-access therapists keep their price.",
+   faqs=[("Can pre-licensed clinicians use it?", "Yes. Supervision and co-signing tools are coming; until then, notes can be exported for your supervisor."), ("Is the Light plan missing features?", "No. Every plan has every feature. Plans differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Yes. Insurance tools are included; some insurers need a one-time enrollment first.")]),
+ dict(slug="for-telehealth.html", key="tele", icon="video", name="Telehealth only", short="Every session remote",
+   h1="A practice that runs entirely online.", lede="Video, booking, forms, payments and homework, all done remotely, with nothing for patients to install.",
+   pains=[("Patients struggle with apps", "Downloads, accounts and passwords before the first session even starts."), ("Paperwork by email", "Forms attached to emails, printed, signed and scanned back."), ("Disconnected video", "A separate video subscription that doesn't know about your calendar or notes.")],
+   helps=[("video", "Video in the browser", "Patients click a link and join. A waiting room tells you when they're there.", "video.html"),
+          ("chat", "Phone and live chat too", "Phone-only sessions and scheduled live chat sessions, for patients who need them.", "video.html"),
+          ("cal", "Online booking", "Patients book from times you open, any time of day.", "scheduling.html"),
+          ("note", "Forms signed online", "Intake forms, consents and releases filled in and signed before the first session.", "scheduling.html"),
+          ("card", "Payments online", "Cards and AutoPay with consent. No invoices to mail.", "payments.html"),
+          ("user", "A patient app between sessions", "This week's exercise, a tracker and a Help me right now button.", "patients.html")],
+   story=("A remote session", "Patient 1188, first visit", "Made-up patient, telehealth only.", [
+          ("Booked online", "Sunday night", "The patient picks a Wednesday slot from your booking page."),
+          ("Forms signed", "Monday", "Intake and telehealth consent are filled in and signed online."),
+          ("Reminder sent", "Tuesday", "A reminder with the session link. It doesn't say what the appointment is for."),
+          ("Joined by link", "Wednesday", "No app to install. You see them arrive in the waiting room."),
+          ("Paid by card", "After the session", "Their saved card is charged, if they agreed to AutoPay."),
+          ("Homework in their app", "That evening", "This week's exercise appears in their portal, with a private reminder.")], [("Apps installed", "0"), ("Forms on paper", "0")]),
+   plan="Any plan", plan_why="Video, phone and chat come with every plan. No separate video subscription needed.",
+   faqs=[("Which states can I see patients in?", "That depends on your license, not on us. The platform works anywhere in the US."), ("Is the video secure?", "Video runs through a provider that will sign a Business Associate Agreement before real sessions. We're not HIPAA compliant yet; see our Privacy page."), ("What if a patient's connection drops?", "They rejoin from the same link, and you can call them instead and record it as a phone session.")]),
 ]
-page("practices.html", "Who it's for", "Counseling Companion for solo practices, group practices, couples and family therapists, pre-licensed clinicians and telehealth-only practices.",
-     chero("Who it's for", "Whatever your practice looks like.", "The same platform, set up around how you work. Every plan includes every feature.", buttons=False)
-     + jump([(k, t) for k, i, t, *_ in PTYPES])
-     + '<div class="inner">' + "".join(f'<div class="block pt-block" id="{k}"><div>{ico(i)}<h2>{e(t)}</h2><p>{e(d)}</p><p class="pt-plan">Usually: <strong>{e(plan)}</strong></p></div><ul class="checks">' + "".join(f'<li>{e(x)}</li>' for x in pts) + '</ul></div>' for k, i, t, d, pts, plan in PTYPES) + '</div>'
+
+page("practices.html", "Who it's for", "Counseling Companion for solo practices, group practices, couples and family therapists, new practices and telehealth-only practices.",
+     chero("Who it's for", "Whatever your practice looks like.", "The same platform, set up around how you work. Pick yours to see what it looks like.", buttons=False)
+     + '<section class="site-section" style="padding-top:10px"><div class="inner"><div class="aud-row">' + "".join(f'<a class="aud" href="{t["slug"]}">{ico(t["icon"])}<strong>{e(t["name"])}</strong><span>{e(t["short"])}</span><em>See how it works →</em></a>' for t in PT) + '</div></div></section>'
      + cta("Not sure which fits? Tell us about your practice.", "We'll suggest a plan, and you can change it any time."))
+
+for t in PT:
+    others = [o for o in PT if o is not t]
+    page(t["slug"], f'For {t["name"].lower()}', t["lede"],
+         chero(t["name"], t["h1"], t["lede"], buttons=False)
+         + '<div class="btn-row" style="justify-content:center;margin:-10px 0 30px"><a class="btn" href="early-access.html?type=' + t["key"] + '">Get early access</a><a class="btn secondary" href="' + PORTAL + '">Try the demo</a></div>'
+         + section("Sound familiar?", "What gets in the way.", "", '<div class="trio pain">' + "".join(f'<div><strong>{e(a)}</strong><p>{e(b)}</p></div>' for a, b in t["pains"]) + '</div>', "alt")
+         + section("How we help", "What changes.", "", helps(t["helps"]))
+         + section(t["story"][0], "Scroll through it.", "Watch it check off as you go.", story(t["story"][3], t["story"][1], t["story"][1], t["story"][2], t["story"][4]), "alt")
+         + section("Pricing", t["plan"], t["plan_why"], '<div class="btn-row"><a class="btn secondary" href="pricing.html">See all plans</a><a class="btn secondary" href="compare.html">How our price compares</a></div>')
+         + section("Questions", "Asked often.", "", faq(t["faqs"]), "alt")
+         + section("Other practice types", "Not quite you?", "", '<div class="aud-row aud-4">' + "".join(f'<a class="aud" href="{o["slug"]}">{ico(o["icon"])}<strong>{e(o["name"])}</strong><span>{e(o["short"])}</span></a>' for o in others) + '</div>')
+         + cta())
+
+# ---------- feature pages: one full page per feature
+def detail(items):
+    out = []
+    for i, t, d in items:
+        soon = t.endswith(" (soon)"); t = t[:-7] if soon else t
+        out.append(f'<div class="feat static">{ico(i)}<h3>{e(t)}{" <span class=soon>coming soon</span>" if soon else ""}</h3><p>{e(d)}</p></div>')
+    return '<div class="feat-grid">' + "".join(out) + '</div>'
+
+FEATURES = [
+ dict(slug="notes.html", icon="note", name="Notes and AI drafts", short="SOAP, DAP, BIRP or your own", img="counselor-home",
+   h1="Finish your notes before the next session starts.", lede="Write notes in the format you already use, or start from an AI draft for patients who agree. Nothing is final until you sign it.",
+   items=[("note", "Your format", "SOAP, DAP, BIRP, narrative, or a template you build yourself. Set a default and change it per patient."),
+          ("mic", "AI drafts, only if you choose", "Turn on AI transcription for a patient who agrees, and a draft note is waiting after the session."),
+          ("shield", "Always labeled as a draft", "AI text is marked as a draft for you to review. It's never presented as a clinical finding."),
+          ("list", "Shorter or longer", "Ask for a briefer or more detailed version of a draft before you edit it."),
+          ("lock", "Signed notes lock", "Once signed, a note can't be changed. Corrections are added as dated addenda."),
+          ("chart", "Prep before each session", "See last week's homework, check-in scores and anything the patient chose to share, in one view."),
+          ("book", "Treatment plans", "Goals and objectives tied to notes and check-in scores."),
+          ("grad", "Supervisor co-signing (soon)", "Send notes to a supervisor to review and co-sign.")],
+   story=("From session to signed note", "Patient 1042, Tuesday 4 p.m.", "Made-up patient who agreed to AI drafts.", [
+          ("Session prep", "3:55 p.m.", "Last week's exercise, this week's PHQ-9 and a shared journal entry, on one screen."),
+          ("Session recorded", "4:00 p.m.", "Transcription runs only because this patient agreed and you turned it on."),
+          ("Draft ready", "4:55 p.m.", "A SOAP draft appears, clearly marked as a draft."),
+          ("You edit", "5:00 p.m.", "Change anything. Ask for a shorter version if you like."),
+          ("Signed and locked", "5:04 p.m.", "The note locks, and the claim fills itself in from it."),
+          ("Transcript deleted", "On schedule", "The recording's transcript is deleted after the time you set.")], [("Time on the note", "9 minutes"), ("Claim ready", "Yes")]),
+   control=["AI on or off for each patient", "Your note format, per patient or for everyone", "How long transcripts are kept before deletion", "Draft length: brief, standard or detailed"],
+   faqs=[("Do I have to use AI?", "No. AI is off unless you turn it on for a specific patient who agrees. You can turn it off again any time."), ("Who can read the transcript?", "Only you. Transcripts are never shared with the patient automatically, and they're deleted on the schedule you set."), ("Can I bring my own template?", "Yes. Build your own sections and prompts, and use it for any patient.")],
+   related=["outcomes.html", "insurance.html", "scheduling.html"]),
+ dict(slug="scheduling.html", icon="cal", name="Scheduling and reminders", short="Online booking, private reminders", img=None,
+   h1="Fewer emails about when, more sessions that happen.", lede="Patients book from times you open, fill in forms online and get reminders that never say what the appointment is for.",
+   items=[("cal", "Online booking", "Share a link. Patients choose from the times you open, under your booking rules."),
+          ("bell", "Private reminders", "Text and email reminders say only that they have an appointment. Never the reason."),
+          ("note", "Intake forms and e-signatures", "Intake, consent and release forms filled in and signed before the first visit."),
+          ("arrow", "Calendar sync", "A private calendar link for Google, Apple or Outlook that shows times only, never names."),
+          ("chat", "Secure messages", "Message patients inside the portal instead of by personal email or text."),
+          ("list", "Cancellation rules", "Set how late patients can cancel and whether a late fee applies."),
+          ("users", "One list of what's waiting (soon)", "Unsigned notes, unpaid balances and unread messages in one list."),
+          ("chart", "Custom reports (soon)", "Build your own reports on sessions, no-shows and revenue.")],
+   story=("A new patient books", "Patient 1203, first visit", "Made-up patient.", [
+          ("Books online", "Sunday night", "Picks Thursday at 10 from the times you opened."),
+          ("Forms sent", "Right away", "Intake and consent forms arrive with the booking confirmation."),
+          ("Forms signed", "Monday", "Filled in and signed online. You can read them before the session."),
+          ("Reminder sent", "Wednesday", "A reminder with the time and link, and nothing about why."),
+          ("Replies to confirm", "Wednesday", "Texts back C to confirm. Your calendar updates."),
+          ("Session happens", "Thursday", "In person or by video, all on the same record.")], [("Emails back and forth", "0"), ("Forms on paper", "0")]),
+   control=["Which times patients can book", "How far ahead and how late they can book or cancel", "Reminder timing and wording", "Text reminders only with the patient's consent"],
+   faqs=[("Do reminders mention therapy?", "No. They say there's an appointment at a time, nothing more, so they're safe on a shared phone."), ("Can patients cancel by text?", "Yes, within your cancellation rules. They reply to the reminder."), ("Does it sync with my calendar?", "Yes, through a private link your calendar app subscribes to. It shows times only, never patient names.")],
+   related=["video.html", "payments.html", "notes.html"]),
+ dict(slug="video.html", icon="video", name="Video, phone and chat", short="No app for patients to install", img=None,
+   h1="Patients click a link. That's it.", lede="Video sessions in the browser with a waiting room, plus phone and live chat sessions for patients who need them.",
+   items=[("video", "Browser video", "No downloads or accounts for patients. They click the link from their reminder."),
+          ("users", "Waiting room", "You see when a patient arrives and let them in when you're ready."),
+          ("chat", "Phone sessions", "Phone-only sessions, recorded with the audio-only code where insurers allow it."),
+          ("chat", "Live chat sessions", "Scheduled text-chat sessions for patients who prefer to type. Not billed to insurance."),
+          ("note", "Same record as in person", "Video, phone, chat and in-person sessions all use the same notes and chart."),
+          ("tag", "No extra subscription", "Video comes with every plan.")],
+   story=("A video session", "Patient 1188, Wednesday", "Made-up patient.", [
+          ("Link in the reminder", "Tuesday", "The reminder carries the session link."),
+          ("Joins from the browser", "Wednesday, 9:58", "No app, no account. Just the link."),
+          ("Waiting room", "9:58", "You see they've arrived."),
+          ("Session", "10:00", "Video in the browser, with the whiteboard and timer if you need them."),
+          ("Note started", "10:50", "The note opens with the session details already filled in.")], [("Apps installed", "0"), ("Extra cost", "$0")]),
+   control=["Video, phone, chat or in person, per appointment", "Whether patients can choose the session type when booking", "Waiting room on or off"],
+   faqs=[("Is the video secure?", "Video will run through a provider that signs a Business Associate Agreement before any real session. We're not HIPAA compliant yet; see our Privacy page."), ("What if the connection drops?", "The patient rejoins from the same link, or you call them and record it as a phone session."), ("Does it work on phones?", "Yes, in the phone's web browser.")],
+   related=["scheduling.html", "notes.html", "for-telehealth.html"]),
+ dict(slug="payments.html", icon="card", name="Payments", short="Cards, AutoPay and superbills", img=None,
+   h1="Get paid without asking twice.", lede="Patients pay by card, Apple Pay or Google Pay, straight into your own account. AutoPay and superbills are built in.",
+   items=[("card", "Cards, Apple Pay and Google Pay", "Through your own Stripe or Square account, so the money goes straight to you."),
+          ("shield", "HSA and FSA cards", "Accepted like any other card."),
+          ("arrow", "AutoPay with consent", "Charge a saved card after each session, only if the patient agreed."),
+          ("note", "Superbills", "For out-of-network patients to send to their insurer themselves."),
+          ("list", "Clear patient bills", "One bill showing what insurance paid and what the patient owes."),
+          ("chart", "QuickBooks and Square sync", "Payments sync to your books as \u201cPatient 1001\u201d and \u201cProfessional services\u201d, never a name or diagnosis.")],
+   story=("After a session", "Patient 1042", "Made-up patient with AutoPay.", [
+          ("Session signed", "5:04 p.m.", "The charge is created from the session length and your fee."),
+          ("Insurance share sent", "Same day", "If they use insurance, the claim goes out."),
+          ("Patient share charged", "When it's known", "Their saved card is charged for the copay, because they agreed to AutoPay."),
+          ("Receipt sent", "Right away", "A receipt that doesn't mention therapy."),
+          ("Books updated", "Overnight", "QuickBooks gets the payment, with no names.")], [("Paid", "$30.00"), ("Chased", "Never")]),
+   control=["Your fees for each session type", "Whether AutoPay is offered", "Late-cancellation and no-show fees", "Stripe or Square: your choice"],
+   faqs=[("Who holds the money?", "You do. Payments go into your own Stripe or Square account. We never hold patient money."), ("What does it cost?", "Only the processor's usual fee, about 2.9% + 30¢ a card payment. We add nothing."), ("Can patients pay without an account?", "Yes, from a secure payment page link.")],
+   related=["insurance.html", "scheduling.html", "compare.html"]),
+ dict(slug="outcomes.html", icon="chart", name="Check-ins and outcomes", short="PHQ-9, GAD-7 and more, charted", img="outcomes",
+   h1="See progress, not just sessions.", lede="Send standard check-ins on the schedule you choose. Scores are calculated and charted over time, side by side for couples.",
+   items=[("chart", "PHQ-9", "Depression check-in, scored automatically."), ("chart", "GAD-7", "Anxiety check-in, scored automatically."),
+          ("chart", "PCL-5", "PTSD check-in, scored automatically."), ("chart", "AUDIT-C", "Alcohol use check-in, scored automatically."),
+          ("heart", "Relationship check-in", "A short check-in for couples, charted for both partners."),
+          ("book", "Tied to treatment plans", "Scores sit next to goals, so you can see what's moving."),
+          ("shield", "Information, not a diagnosis", "Scores are shown to you as information. They never make a diagnosis.")],
+   story=("A patient's first month", "Patient 1042", "Made-up scores.", [
+          ("Baseline", "Week 1", "PHQ-9 sent with intake forms. Score: 16."),
+          ("Weekly check-in", "Week 2", "Sent the morning before the session. Score: 14."),
+          ("Chart updates", "Week 3", "Score: 11. The line on the chart is trending down."),
+          ("Reviewed in session", "Week 4", "Score: 9. You look at the chart together."),
+          ("Plan updated", "Week 4", "You adjust the treatment goal next to the scores.")], [("PHQ-9", "16 → 9"), ("Check-ins missed", "0")]),
+   control=["Which check-ins each patient gets", "How often they're sent", "Whether patients see their own chart"],
+   faqs=[("Does it bill for check-ins?", "You can add the screening code 96127 by hand where insurers pay for it, and turn it off if you don't use it."), ("Do patients see their scores?", "Only if you choose to show them."), ("Can I add my own questionnaire?", "Not yet. The four standard check-ins and the relationship check-in are built in.")],
+   related=["notes.html", "activity-library.html", "for-couples.html"]),
+ dict(slug="activity-library.html", icon="book", name="Activity library", short="403 exercises and worksheets", img="programs",
+   h1="Homework that's ready when you are.", lede="403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
+   items=[("book", "222 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "181 worksheets", "Fill-in worksheets the patient completes and can share with you."),
+          ("list", "Sorted by condition", "Marriage and couples (106), drug use and recovery (54), anxiety, depression and ADHD (39 each), PTSD (31), alcohol (25) and more."),
+          ("arrow", "Programs", "Multi-week programs that open one week at a time."),
+          ("user", "A 7-day tracker", "Patients tick off the days they practiced. No streaks to break."),
+          ("bell", "Private reminders", "Reminders just say \u201cTime for your practice\u201d."),
+          ("note", "Your own activities", "Write your own and assign them the same way."),
+          ("shield", "Written for us", "Original wording based on widely used techniques, plus public-domain SAMHSA handouts, credited.")],
+   story=("Assigning homework", "Patient 1042, after session 3", "Made-up patient.", [
+          ("Search", "After the session", "Search \u201cpanic\u201d, filter by exercise."),
+          ("Assign", "Two clicks", "Pick an exercise and how often."),
+          ("Reminder", "Next morning", "\u201cTime for your practice.\u201d Nothing else."),
+          ("Practiced", "During the week", "The patient ticks off 5 of 7 days."),
+          ("Ready for session", "Next week", "You see what they did and anything they chose to share.")], [("Days practiced", "5 of 7"), ("Activities to choose from", "403")]),
+   control=["Which activities each patient gets", "Reminder style and timing", "Whether answers are shared with you, decided by the patient"],
+   faqs=[("Can anyone browse the library?", "No. The full library is private and opens after a therapist signs in. The demo shows a small sample."), ("Are these a treatment on their own?", "No. They support a therapist's care. Therapists choose what fits each patient."), ("Can I change an activity?", "Yes. Copy it and edit the wording for your patient.")],
+   related=["patients.html", "outcomes.html", "for-couples.html"]),
+]
+FMAP = {f["slug"]: f for f in FEATURES}
+EXTRA = {"insurance.html": ("shield", "Insurance billing", "Coverage checks, claims, payments"), "compare.html": ("tag", "How our price compares", "Real monthly totals"),
+         "for-couples.html": ("heart", "Couples and family", "Built around two-partner cases"), "for-telehealth.html": ("video", "Telehealth only", "Every session remote"),
+         "patients.html": ("user", "Patient app", "This week's exercise and a tracker")}
+def rel_card(slug):
+    i, t, d = (FMAP[slug]["icon"], FMAP[slug]["name"], FMAP[slug]["short"]) if slug in FMAP else EXTRA[slug]
+    return f'<a class="aud" href="{slug}">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>'
+
+for f in FEATURES:
+    page(f["slug"], f["name"], f["lede"],
+         chero(f["name"], f["h1"], f["lede"], buttons=False, img=f["img"])
+         + '<div class="btn-row" style="justify-content:center;margin:' + ('30px' if f["img"] else '-10px') + ' 0 30px"><a class="btn" href="' + PORTAL + '">Try it in the demo</a><a class="btn secondary" href="early-access.html">Get early access</a></div>'
+         + section("What's included", "Everything in this part.", "Anything marked coming soon is planned but not built yet.", detail(f["items"]), "alt")
+         + section(f["story"][0], "Scroll through it.", "Watch it check off as you go.", story(f["story"][3], f["story"][1], f["story"][1], f["story"][2], f["story"][4]))
+         + section("You decide", "Settings you control.", "Change any of these for one patient or your whole practice.", '<ul class="checks cols2">' + "".join(f'<li>{e(x)}</li>' for x in f["control"]) + '</ul>', "alt")
+         + section("Questions", "Asked often.", "", faq(f["faqs"]))
+         + section("Related", "Works with.", "", '<div class="aud-row aud-3">' + "".join(rel_card(r) for r in f["related"]) + '</div>', "alt")
+         + cta())
+
+# ---------- therapists
+page("therapists.html", "For therapists", "Everything a therapist uses: notes, check-ins, scheduling, video, insurance and payments, in one record.",
+     chero("For therapists", "Everything you use in a week, in one place.", "Here's what's included. Anything marked coming soon is planned but not built yet.", buttons=False)
+     + section("Pick a feature", "Each one has its own page.", "", '<div class="aud-row aud-3">' + "".join(rel_card(x) for x in ["notes.html", "scheduling.html", "video.html", "insurance.html", "payments.html", "outcomes.html"]) + '</div>', "alt")
+     + '<div class="inner">'
+     + block("settings", "Your settings, always", "Every default can be changed by you, per patient or for your whole practice.",
+        ["Homework and reminder style", "AI on or off per patient", "Note format and length", "Session lengths and booking rules", "Which check-ins each patient gets", "Export all your data any time"])
+     + '<p class="hint" style="padding-bottom:30px">Insurance tools help with the work; they don\'t guarantee coverage or payment. Card processors charge their usual fee (about 2.9% + 30¢); we add nothing.</p></div>'
+     + cta())
+
+# ---------- FAQ: every common question, grouped, in one place
+GENERAL_FAQ = [("Is it ready to use with real patients?", "Not yet. It's in development and the demo uses made-up patients. Early-access therapists will be the first to use it with real patients, after the privacy steps on our Privacy page are done."),
+               ("Is it HIPAA compliant?", "Not yet, and we won't say it is until it is. Our Privacy page lists exactly what's left: signed BAAs with every provider, a risk assessment and written policies."),
+               ("Who's building it?", "Gavriel Rubin, a student at Yeshiva University, advised by licensed therapists who run their own practices."),
+               ("Can I leave?", "Yes, month to month, and you can export all your data whenever you want.")]
+PRICE_FAQ = [("How much does it cost?", "Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. Every feature is on every plan."),
+             ("Are there extra fees?", "No per-claim fees, no AI add-on and no charge per reminder. Only the card processor's usual fee on patient payments."),
+             ("Is there a free trial?", "Yes, 30 days, no card needed."),
+             ("Group practice?", "Talk to us and we'll set a price together.")]
+FAQ_GROUPS = [("General", GENERAL_FAQ), ("Pricing", PRICE_FAQ)] + [(f["name"], f["faqs"]) for f in FEATURES] + [(t["name"], t["faqs"]) for t in PT]
+page("faq.html", "Frequently asked questions", "Answers to common questions about Counseling Companion: pricing, privacy, AI notes, insurance, scheduling, video, payments and practice types.",
+     chero("FAQs", "Questions, answered.", "Everything therapists ask us most, in one place. Don't see yours? Ask us.", buttons=False)
+     + '<section class="site-section" style="padding-top:10px"><div class="inner faq-page">'
+     + "".join(f'<h2>{e(g)}</h2>' + faq(qs) for g, qs in FAQ_GROUPS)
+     + '<p style="margin-top:30px">Still have a question? <a href="contact.html">Contact us</a>.</p></div></section>' + cta())
 
 # ---------- insurance
 INS = [('Coverage checked', 'Before the first visit', "Check a patient's mental health benefits in one click: whether they're covered, their copay or coinsurance, and how much deductible is left. The patient sees an estimate before they book."), ('Claim filled in from the note', 'After you sign the note', 'Signing the note fills in the claim: the session code from its length, the diagnosis you chose, the date, place of service and your practice details. Nothing is typed twice.'), ('Errors caught before sending', 'Before it leaves', 'Missing details, like an NPI, a member ID or a diagnosis code, are flagged in plain words before the claim goes out, so fewer come back.'), ('Claim sent', 'Same day', "Claims go electronically to the insurer through our clearinghouse partner, one at a time or all of the day's at once."), ('Status updates', 'Over the next days', "When the insurer accepts or rejects the claim, its status changes on its own. You don't have to log in to a payer website to find out."), ('Payment posted', 'When the insurer pays', "The insurer's payment report is read for you. What they paid is posted to the patient's account and matched to the session."), ("Patient's share billed", 'Right after', "Whatever the insurer didn't cover, like a copay or deductible, goes to the patient as one clear bill, and can be paid by saved card if they agreed."), ('Denials flagged with the reason', 'If something goes wrong', "A denied claim is flagged with the insurer's reason in plain words, so you can fix it and send it again.")]
@@ -480,6 +750,10 @@ page("insurance.html", "Insurance billing", "Check coverage, send claims from si
         ("Is this working today?", "It's in development. The claims connection is built and tested with made-up claims, and isn't switched on for real insurers yet. In the demo it's simulated."),
         ("Do I have to take insurance?", "No. Private-pay practices can turn insurance off and use card payments and superbills instead.")]), "alt")
      + cta("Spending your evenings on claims? Let's talk.", "Tell us how you bill today, and we'll show you what changes."))
+
+page("compare.html", "How our price compares", "Counseling Companion's price next to SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, including what a typical month actually costs.",
+     chero("How we compare", "What you'd actually pay each month.", "The price on a pricing page is rarely the price on the bill. Here's the full picture, from each company's own published fees.", buttons=False)
+     + COMPARE_SEC + cta("Want the simple version? One price, everything included.", "Every plan includes AI notes, claims, reminders and video."))
 
 # ---------- switching
 SOURCES = [
@@ -553,7 +827,12 @@ page("about.html", "About and contact", f"Why {BRAND} exists, who is building it
      + "<h2>Where we are, honestly</h2>"
      + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch. Early-access therapists keep theirs.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
      + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees.</li></ul></div></section>"
-     + f"""<section class="site-section alt" id="contact"><div class="inner"><div class="split" style="align-items:start">
+     + section("Get in touch", "Questions, or want a walkthrough?", "", '<div class="btn-row"><a class="btn" href="contact.html">Contact us</a><a class="btn secondary" href="early-access.html">Get early access</a></div>', "alt"))
+
+# ---------- contact
+page("contact.html", "Contact us", "Email, call or send a message to the Counseling Companion team.",
+     chero("Contact", "Talk to the person building it.", "Questions, a demo, or an idea from your own practice. You'll hear back from Gavriel directly.", buttons=False)
+     + f"""<section class="site-section" id="contact" style="padding-top:10px"><div class="inner"><div class="split" style="align-items:start">
   <div class="card" style="margin:0;padding:24px"><h2 style="margin-top:0">Talk to us</h2>
     <form onsubmit="event.preventDefault();const f=new FormData(this);location.href='mailto:{EMAIL}?subject='+encodeURIComponent('Question or demo request')+'&body='+encodeURIComponent('Name: '+f.get('n')+'\\nState: '+f.get('s')+'\\nGood times for a call: '+f.get('w')+'\\n\\n'+f.get('m'));">
       <label for="n">Your name</label><input id="n" name="n" type="text" required>

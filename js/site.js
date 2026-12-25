@@ -106,3 +106,9 @@ document.querySelectorAll("[data-claim]").forEach(wrap => {
 // 9. keep the section shortcuts sticking just under the menu bar, whatever its height
 (() => { const h = document.querySelector(".site-header"); if (!h) return;
   const set = () => document.documentElement.style.setProperty("--hdr-h", h.offsetHeight + "px"); set(); addEventListener("resize", set); })();
+// 10. keep wide dropdowns on screen: shift left if they would run off the right edge
+(() => {
+  const fit = dd => { const m = dd.querySelector(".mega"); if (!m || innerWidth <= 980) return; m.style.left = "-24px";
+    requestAnimationFrame(() => { const r = m.getBoundingClientRect(), over = r.right - (innerWidth - 16); if (over > 0) m.style.left = (-24 - over) + "px"; }); };
+  document.querySelectorAll(".nav-dd").forEach(dd => { dd.addEventListener("mouseenter", () => fit(dd)); dd.querySelector("button").addEventListener("click", () => fit(dd)); });
+})();
