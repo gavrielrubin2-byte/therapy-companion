@@ -208,7 +208,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .calc-col strong{font-family:var(--serif);font-size:2.4rem;line-height:1.1}.calc-col small{color:var(--muted);font-size:.82rem}
 .calc-col.ours{background:var(--sage-soft);border-color:var(--sage)}.calc-col.ours strong{color:var(--sage-strong)}
 .calc-save{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:var(--charcoal);color:#fff;border-radius:18px;padding:16px 20px}
-.calc-save{gap:14px;flex-wrap:wrap}.calc-save strong{font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.5rem);text-align:right;transition:transform .3s}.calc-save.bump strong{transform:scale(1.12)}
+.calc-save{gap:14px;flex-wrap:wrap}.calc-save{flex-direction:column;align-items:flex-start;gap:4px}.calc-save strong{font-family:var(--serif);font-size:clamp(1.15rem,2vw,1.45rem);text-align:left;line-height:1.25;max-width:100%;overflow-wrap:anywhere;transform-origin:left center;transition:transform .3s}.calc-save.bump strong{transform:scale(1.04)}
 .tab-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
 .tab-list button{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
 .tab-list button>:first-child{width:30px;height:30px;padding:5px;border-radius:9px;flex:none}.tab-list button>:first-child svg{width:18px;height:18px}.tab-list button{padding:7px 16px 7px 8px}.tab-list button[aria-selected=true]{background:var(--sage);color:#fff;border-color:var(--sage)}
@@ -402,7 +402,7 @@ def support():
 
 # ---------- cost calculator (idea from Alma's provider savings calculator; our own build and wording)
 def calculator():
-    opts = "".join(f'<option value="{k}">{e(n)}</option>' for k, n in [("sp", "SimplePractice"), ("tn", "TherapyNotes"), ("jane", "Jane"), ("nest", "TheraNest"), ("iq", "IntakeQ / PracticeQ")])
+    opts = "".join(f'<option value="{k}">{e(n)}</option>' for k, n in [("sp", "SimplePractice"), ("tn", "TherapyNotes"), ("jane", "Jane"), ("nest", "TheraNest"), ("iq", "IntakeQ / PracticeQ"), ("sessions", "Sessions Health"), ("stack", "TherapyStack"), ("upheal", "Upheal")])
     return f"""<div class="calc" data-calc>
   <div class="calc-in">
     <label for="c-from">What do you use now?</label><select id="c-from">{opts}</select>

@@ -123,15 +123,18 @@ document.querySelectorAll("[data-calc]").forEach(c => {
   const calc = () => {
     const n = +$("#c-n").value, ins = +$("#c-ins").value / 100, ai = $("#c-ai").checked, from = $("#c-from").value;
     const perMonth = n * 52 / 12, claims = perMonth * ins;
-    let them = 0, more = false, how = [];
+    let them = 0, more = false, how = [], notes = [];
     if (from === "sp") { them = 79; how.push("$79 plan"); if (ai) { them += 35; how.push("$35 AI"); } if (claims) { them += claims * 1.79; how.push(`${Math.round(claims)} claims × $1.79`); } }
     if (from === "tn") { them = 69; how.push("$69 plan"); if (ai) { them += 40; how.push("$40 AI"); } if (claims) { them += claims * 0.25 + claims * 0.14; how.push(`${Math.round(claims)} claims and eligibility checks`); } them += perMonth * 0.14; how.push(`${Math.round(perMonth)} text reminders × 14¢`); }
-    if (from === "jane") { them = perMonth > 20 ? 79 : 59; how.push(`$${them} plan`); if (ai || claims) { more = true; how.push("AI and insurance add-ons not published"); } }
-    if (from === "nest") { them = 59; how.push("$59 plan"); if (ai) { them += 35; how.push("$35 AI scribe"); } if (claims) { more = true; how.push("billing costs not included"); } }
-    if (from === "iq") { them = 84.9; how.push("$84.90 plan"); more = true; how.push("extra fees not included"); }
+    if (from === "jane") { them = perMonth > 20 ? 79 : 59; how.push(`$${them} plan`); if (ai || claims) { more = true; notes.push("AI and insurance add-ons not published"); } }
+    if (from === "nest") { them = 59; how.push("$59 plan"); if (ai) { them += 35; how.push("$35 AI scribe"); } if (claims) { more = true; notes.push("billing costs not included"); } }
+    if (from === "iq") { them = 84.9; how.push("$84.90 plan"); more = true; notes.push("extra fees not included"); }
+    if (from === "sessions") { them = 39; how.push("$39 plan"); if (ai) { them += 35; how.push("$35 AI Assist"); } if (claims) { them += claims * 0.25 + claims * 0.15; how.push(`${Math.round(claims)} claims and eligibility checks`); } }
+    if (from === "stack") { them = claims ? 35 : 25; how.push(`$${them} plan`); if (claims) { const k = Math.round(claims); them += Math.min(k, 5) * 1 + Math.max(0, k - 5) * 0.2; how.push(`${k} claims`); } if (ai) { more = true; notes.push("no AI notes listed"); } }
+    if (from === "upheal") { const pay = perMonth + (ai ? 39 : 0); them = Math.min(pay, 99); how.push(them === 99 ? "$99 EHR Pro" : `${Math.round(perMonth)} sessions × $1${ai ? " + $39 AI Assistant Pro" : ""}`); if (claims) { more = true; notes.push("insurance billing costs not included"); } }
     const plan = n <= 20 ? ["Light", 59] : n <= 35 ? ["Standard", 89] : n <= 50 ? ["Full", 119] : ["Group", 0];
     out("n").textContent = n; out("ins").textContent = Math.round(ins * 100) + "%";
-    out("them").textContent = money(them) + (more ? "+" : ""); out("how").textContent = how.join(" + ") + " a month";
+    out("them").textContent = money(them) + (more ? "+" : ""); out("how").textContent = how.join(" + ") + " a month" + (notes.length ? ". " + notes.join("; ").replace(/^./, (x) => x.toUpperCase()) + "." : "");
     out("us").textContent = money(plan[1]); out("plan").textContent = `${plan[0]} plan. AI notes, claims and reminders included.`;
     const save = (them - plan[1]) * 12, el = out("save");
     el.textContent = save > 0 ? `You'd save about ${money(save)}${more ? "+" : ""} a year` : save < 0 ? `About ${money(-save)} a year more, with everything included` : "About the same";
