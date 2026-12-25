@@ -474,7 +474,7 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
      chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
      + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 403-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
-     + section("Keep your current EHR?", "The Notes plan: $39 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
+     + section("Keep your current EHR?", "The Notes plan: $29 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice.", calculator())
      + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, worked out from their own published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
@@ -658,7 +658,7 @@ FEATURES = [
           ("lock", "Signed notes lock", "Once signed, a note can't be changed. Corrections are added as dated addenda."),
           ("chart", "Prep before each session", "See last week's homework, check-in scores and anything the patient chose to share, in one view."),
           ("book", "Treatment plans", "Goals and objectives tied to notes and check-in scores."),
-          ("arrow", "Keep your current EHR", "On the Notes plan ($39), our browser extension puts signed notes into the note box of the EHR you already use."),
+          ("arrow", "Keep your current EHR", "On the Notes plan ($29), our browser extension puts signed notes into the note box of the EHR you already use."),
           ("grad", "Supervisor co-signing (soon)", "Send notes to a supervisor to review and co-sign.")],
    story=("From session to signed note", "Patient 1042, Tuesday 4 p.m.", "Made-up patient who agreed to AI drafts.", [
           ("Session prep", "3:55 p.m.", "Last week's exercise, this week's PHQ-9 and a shared journal entry, on one screen."),
@@ -834,7 +834,7 @@ GENERAL_FAQ = [("Is it ready to use with real patients?", "Not yet. It's in deve
                ("Is it HIPAA compliant?", "Not yet, and we won't say it is until it is. Our Privacy page lists exactly what's left: signed BAAs with every provider, a risk assessment and written policies."),
                ("Who's building it?", "Gavriel Rubin, a student at Yeshiva University, advised by licensed therapists who run their own practices."),
                ("Can I leave?", "Yes, month to month, and you can export all your data whenever you want.")]
-PRICE_FAQ = [("How much does it cost?", "Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. Every feature is on those plans. If you only want AI notes and keep your current EHR, the Notes plan is $39."),
+PRICE_FAQ = [("How much does it cost?", "Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. Every feature is on those plans. If you only want AI notes and keep your current EHR, the Notes plan is $29."),
              ("Are there extra fees?", "No per-claim fees, no AI add-on and no charge per reminder. Only the card processor's usual fee on patient payments."),
              ("Is there a free trial?", "Yes, 30 days, no card needed."),
              ("Group practice?", "Talk to us and we'll set a price together.")]
