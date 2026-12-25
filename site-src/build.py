@@ -89,6 +89,25 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .cta-band .section-head{margin-left:auto;margin-right:auto;text-align:center;max-width:760px}
 .dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
 @media(max-width:600px){.site-header nav{flex-wrap:wrap;row-gap:6px;column-gap:14px}}
+.rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
+.demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.demo-row{grid-template-columns:1fr}}
+.demo-tile{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;min-height:290px;display:flex;flex-direction:column}
+.demo-tile h3{font-family:var(--font);font-weight:700;margin:0 0 4px}.demo-tile>p.muted{margin:0 0 14px;font-size:.95rem}
+.note-box{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:.92rem;position:relative}
+.note-box{padding-top:34px!important}.note-box .typed p{margin:0 0 8px}.note-box .typed p:not(:last-child) span::after{content:""!important}.note-box .tag{position:absolute;top:10px;right:12px;font-size:.72rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:2px 8px}
+.note-box .typed span::after{content:"▍";color:var(--sage);animation:blink 1s steps(1) infinite}.note-box.done .typed span::after{content:""}
+@keyframes blink{50%{opacity:0}}
+.week{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:.78rem;color:var(--muted)}
+.day{aspect-ratio:1;border-radius:50%;border:2px solid var(--border);margin-bottom:4px;transition:background .3s,border-color .3s,transform .3s}
+.day.on{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.week-count{font-weight:700;text-align:center}
+.flip{flex:1;perspective:900px;cursor:pointer;min-height:180px}.flip:focus-visible{outline:3px solid var(--sage);border-radius:14px}
+.flip-in{position:relative;height:100%;min-height:180px;transition:transform .8s;transform-style:preserve-3d}.flip.flipped .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;justify-content:center}
+.face.back{transform:rotateY(180deg);background:var(--sage-soft)}.face p{margin:0 0 8px;font-size:.92rem}.face small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.flip-in,.day,.rise{transition:none}}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -123,6 +142,7 @@ def page(fname, title, desc, body):
 <meta property="og:title" content="{e(title)} | {e(BRAND)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="icon.png">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="app.css"><style>{CSS}</style></head><body>
 {header(fname)}<main>{body}</main>{footer()}
+<script src="js/site.js" defer></script>
 </body></html>"""
     (ROOT / fname).write_text(doc)
 
@@ -168,7 +188,8 @@ page("index.html", "Practice software that keeps going after the session",
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
        '<div><strong>One price, nothing extra</strong><p>AI notes, video, claims and reminders come with every plan. No add-ons.</p></div>'
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
-       '<div><strong>403 ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
+       '<div><strong><span data-count="403">403</span> ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
+     + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft is waiting after the session. You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered.</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
      + section("For you", "Less typing, fewer tabs.", "", block("you", "Your day, in one place", "Book, meet, write the note, send the claim. The patient's record follows you through each step, so nothing is entered twice.",
         ["Calendar, online booking and reminders", "Video, phone or live chat sessions", "Notes in SOAP, DAP, BIRP or your own format", "AI note drafts only for patients you choose", "PHQ-9, GAD-7, PCL-5 and AUDIT-C with charts", "Insurance claims and card payments"], "outcomes")
         + f'<p><a href="therapists.html">Everything for therapists →</a></p>', "alt")

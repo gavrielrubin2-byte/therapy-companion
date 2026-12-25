@@ -1,0 +1,53 @@
+// Website motion: reveal on scroll, a note that types itself, a week tracker that fills in,
+// a couple card that flips, and counters. Everything shown is fictional sample content.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seen = (el, fn, t = 0.35) => {
+    if (still || !("IntersectionObserver" in window)) return fn(true);
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.disconnect(); fn(false); } }), { threshold: t });
+    io.observe(el);
+  };
+  // 1. sections and blocks rise in
+  document.querySelectorAll(".block, .trio > div, .card-grid > .card, .demo-tile").forEach(el => {
+    if (still) return; el.classList.add("rise"); seen(el, () => el.classList.add("in"), 0.15);
+  });
+  // 2. note types itself
+  document.querySelectorAll("[data-type-lines]").forEach(box => {
+    const lines = JSON.parse(box.dataset.typeLines), out = box.querySelector(".typed");
+    seen(box, instant => {
+      if (instant) { out.innerHTML = lines.map(l => `<p><b>${l[0]}</b> ${l[1]}</p>`).join(""); box.classList.add("done"); return; }
+      let i = 0, j = 0, p = null;
+      const tick = () => {
+        if (i >= lines.length) { box.classList.add("done"); return; }
+        if (!p) { p = document.createElement("p"); p.innerHTML = `<b>${lines[i][0]}</b> <span></span>`; out.appendChild(p); }
+        const s = lines[i][1]; p.querySelector("span").textContent = s.slice(0, ++j);
+        if (j >= s.length) { i++; j = 0; p = null; setTimeout(tick, 350); } else setTimeout(tick, 18);
+      };
+      tick();
+    });
+  });
+  // 3. week tracker fills in, day by day
+  document.querySelectorAll("[data-week]").forEach(w => {
+    const done = w.dataset.week.split("").map(Number), dots = w.querySelectorAll(".day"), label = w.querySelector(".week-count");
+    seen(w, instant => {
+      let n = 0;
+      done.forEach((d, k) => setTimeout(() => { if (d) { dots[k].classList.add("on"); n++; } label.textContent = `Done ${n} of the last ${k + 1} day${k ? "s" : ""}`; }, instant ? 0 : 260 * (k + 1)));
+    });
+  });
+  // 4. couple card flips once "both answered"
+  document.querySelectorAll(".flip").forEach(f => {
+    seen(f, instant => setTimeout(() => f.classList.add("flipped"), instant ? 0 : 1400), 0.6);
+    f.addEventListener("click", () => f.classList.toggle("flipped"));
+    f.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f.classList.toggle("flipped"); } });
+  });
+  // 5. counters
+  document.querySelectorAll("[data-count]").forEach(c => {
+    const end = +c.dataset.count, pre = c.dataset.pre || "";
+    seen(c, instant => {
+      if (instant) { c.textContent = pre + end; return; }
+      const t0 = performance.now(), dur = 1100;
+      const step = t => { const k = Math.min(1, (t - t0) / dur); c.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  });
+})();

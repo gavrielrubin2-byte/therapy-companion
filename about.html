@@ -73,6 +73,25 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .cta-band .section-head{margin-left:auto;margin-right:auto;text-align:center;max-width:760px}
 .dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
 @media(max-width:600px){.site-header nav{flex-wrap:wrap;row-gap:6px;column-gap:14px}}
+.rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
+.demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.demo-row{grid-template-columns:1fr}}
+.demo-tile{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;min-height:290px;display:flex;flex-direction:column}
+.demo-tile h3{font-family:var(--font);font-weight:700;margin:0 0 4px}.demo-tile>p.muted{margin:0 0 14px;font-size:.95rem}
+.note-box{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:.92rem;position:relative}
+.note-box{padding-top:34px!important}.note-box .typed p{margin:0 0 8px}.note-box .typed p:not(:last-child) span::after{content:""!important}.note-box .tag{position:absolute;top:10px;right:12px;font-size:.72rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:2px 8px}
+.note-box .typed span::after{content:"▍";color:var(--sage);animation:blink 1s steps(1) infinite}.note-box.done .typed span::after{content:""}
+@keyframes blink{50%{opacity:0}}
+.week{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:.78rem;color:var(--muted)}
+.day{aspect-ratio:1;border-radius:50%;border:2px solid var(--border);margin-bottom:4px;transition:background .3s,border-color .3s,transform .3s}
+.day.on{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.week-count{font-weight:700;text-align:center}
+.flip{flex:1;perspective:900px;cursor:pointer;min-height:180px}.flip:focus-visible{outline:3px solid var(--sage);border-radius:14px}
+.flip-in{position:relative;height:100%;min-height:180px;transition:transform .8s;transform-style:preserve-3d}.flip.flipped .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;justify-content:center}
+.face.back{transform:rotateY(180deg);background:var(--sage-soft)}.face p{margin:0 0 8px;font-size:.92rem}.face small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.flip-in,.day,.rise{transition:none}}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -101,4 +120,5 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
   <p><a href="mailto:TherapyCompanion1@gmail.com">TherapyCompanion1@gmail.com</a> · (551) 286-4066</p>
   <div class="legal">© 2026 Counseling Companion. In development: features marked "coming soon" aren't available yet, and the demo uses fictional data. Counseling Companion is not a crisis service. In an emergency call 911, or call or text 988.</div>
 </div></footer>
+<script src="js/site.js" defer></script>
 </body></html>
