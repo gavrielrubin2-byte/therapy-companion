@@ -486,7 +486,7 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
-        ("What if I go over my weekly number?", "Nothing is blocked and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
+        ("What if I go over my weekly number?", "You get a heads-up on your home page at 80% of your weekly number. Going over blocks nothing and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
         ("Is there a yearly price?", "Yes: pay for the year and get two months free."),
         ("Any other fees?", "Only the card processor's fee on patient payments (about 2.9% + 30¢), which goes to the processor."),
         ("Group practice, or more than 50 patients a week?", "Talk to us and we'll set a price together."),

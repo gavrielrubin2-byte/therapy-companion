@@ -512,6 +512,7 @@ function cHome() {
   return `<div class="intro"><p><strong>Welcome to the live demo.</strong> You're the counselor. Try the full loop: open the session below, record it (simulated) or generate a summary, approve and share it, then assign an activity. Then sign out (More ▾) and sign in as <strong>Jordan</strong> to complete it as the patient.</p></div>
     <div class="page-head row between"><div><h1>Good day, ${esc(S.people.c.name)}</h1><p>Your practice at a glance</p></div>${`<div class="btn-row" style="margin-top:0">${btn("🎙 Start summary recording", "goto-record", "", "btn big")}${btn("＋ Start New Session Summary", "new-session", "", "btn secondary")}</div>`}</div>
     ${flash()}
+    ${typeof planUsageCard === "function" ? planUsageCard() : ""}
     <div class="grid">
       <button type="button" class="tile as-button" data-act="nav" data-tab="sessions"><strong>${upcoming.length} upcoming appointments</strong><span>next: ${upcoming[0] ? fmtDT(upcoming[0].when) : "none"}</span></button>
       <button type="button" class="tile as-button" data-act="nav" data-tab="summaries"><strong>${drafts.length} sessions</strong><span>not yet approved</span></button>
@@ -1944,6 +1945,7 @@ function pricingPage() {
     <section class="card"><h2 style="margin-top:0">Group practice, or more than 50 a week?</h2><p style="margin:0">Every plan is for one therapist. If you have several therapists or see more than 50 patients a week, contact us directly and we'll work out a price together.</p></section>
     <section class="card"><h2 style="margin-top:0">Every plan</h2><ul>
       <li>The price you see is the price you pay. The only other cost is the card fee on patient payments (2.9% + 30¢), which goes to the card processor, not to us.</li>
+      <li>You'll see a heads-up on your home page when you reach 80% of your weekly limit.</li>
       <li>Going over your limit never blocks a session and never adds a charge. If you're over for 2 weeks in a row, we'll suggest the next plan and you decide.</li>
       <li>30-day free trial, no card needed. Month to month; cancel any time.</li>
       <li>Pay yearly and get 2 months free.</li>
