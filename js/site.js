@@ -112,3 +112,32 @@ document.querySelectorAll("[data-claim]").forEach(wrap => {
     requestAnimationFrame(() => { const r = m.getBoundingClientRect(), over = r.right - (innerWidth - 16); if (over > 0) m.style.left = (-24 - over) + "px"; }); };
   document.querySelectorAll(".nav-dd").forEach(dd => { dd.addEventListener("mouseenter", () => fit(dd)); dd.querySelector("button").addEventListener("click", () => fit(dd)); });
 })();
+// 11. cost calculator: estimates from each company's published fees (December 2026)
+document.querySelectorAll("[data-calc]").forEach(c => {
+  const $ = s => c.querySelector(s), out = k => c.querySelector(`[data-out="${k}"]`), money = n => "$" + Math.round(n).toLocaleString();
+  const calc = () => {
+    const n = +$("#c-n").value, ins = +$("#c-ins").value / 100, ai = $("#c-ai").checked, from = $("#c-from").value;
+    const perMonth = n * 52 / 12, claims = perMonth * ins;
+    let them = 0, more = false, how = [];
+    if (from === "sp") { them = 79; how.push("$79 plan"); if (ai) { them += 35; how.push("$35 AI"); } if (claims) { them += claims * 1.79; how.push(`${Math.round(claims)} claims × $1.79`); } }
+    if (from === "tn") { them = 69; how.push("$69 plan"); if (ai) { them += 40; how.push("$40 AI"); } if (claims) { them += claims * 0.25 + claims * 0.14; how.push(`${Math.round(claims)} claims and eligibility checks`); } them += perMonth * 0.14; how.push(`${Math.round(perMonth)} text reminders × 14¢`); }
+    if (from === "jane") { them = perMonth > 20 ? 79 : 59; how.push(`$${them} plan`); if (ai || claims) { more = true; how.push("AI and insurance add-ons not published"); } }
+    if (from === "nest") { them = 59; how.push("$59 plan"); if (ai) { them += 35; how.push("$35 AI scribe"); } if (claims) { more = true; how.push("billing costs not included"); } }
+    if (from === "iq") { them = 84.9; how.push("$84.90 plan"); more = true; how.push("extra fees not included"); }
+    const plan = n <= 20 ? ["Light", 59] : n <= 35 ? ["Standard", 89] : n <= 50 ? ["Full", 119] : ["Group", 0];
+    out("n").textContent = n; out("ins").textContent = Math.round(ins * 100) + "%";
+    out("them").textContent = money(them) + (more ? "+" : ""); out("how").textContent = how.join(" + ") + " a month";
+    out("us").textContent = money(plan[1]); out("plan").textContent = `${plan[0]} plan. AI notes, claims and reminders included.`;
+    const save = (them - plan[1]) * 12, el = out("save");
+    el.textContent = save > 0 ? `You'd save about ${money(save)}${more ? "+" : ""} a year` : save < 0 ? `About ${money(-save)} a year more, with everything included` : "About the same";
+    const box = el.parentElement; box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
+  };
+  c.querySelectorAll("input, select").forEach(i => i.addEventListener("input", calc)); calc();
+});
+// 12. tabbed feature switcher (click or arrow keys)
+document.querySelectorAll("[data-tabs]").forEach(t => {
+  const bs = [...t.querySelectorAll('[role="tab"]')];
+  const pick = b => { bs.forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; t.querySelector("#" + x.getAttribute("aria-controls")).hidden = !on; }); };
+  bs.forEach((b, i) => { b.tabIndex = i ? -1 : 0; b.addEventListener("click", () => pick(b));
+    b.addEventListener("keydown", ev => { const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0; if (d) { const n = bs[(i + d + bs.length) % bs.length]; pick(n); n.focus(); } }); });
+});
