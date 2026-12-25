@@ -45,7 +45,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .card-grid .card p{color:var(--muted);margin:0}
 .card-grid a.card{color:inherit;text-decoration:none}
 .card-grid a.card:hover{border-color:var(--sage)}
-.pill{display:inline-block;background:var(--sage-soft);color:var(--sage-strong);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;margin-bottom:12px}
+.pt-item h3 a{color:var(--charcoal);text-decoration:none}.pt-item h3 a:hover{text-decoration:underline}\n.pill{display:inline-block;background:var(--sage-soft);color:var(--sage-strong);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;margin-bottom:12px}
 .soon{display:inline-block;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:1px 9px;font-size:.72rem;font-weight:700;vertical-align:middle;margin-left:6px}
 .shot{border:1px solid var(--border);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 20px 50px #1e282024}
 .shot img{display:block;width:100%}
@@ -144,6 +144,8 @@ def cta(h="See it with your own caseload in mind.", p="A 20-minute walkthrough o
 
 def faq(qs):
     return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in qs) + "</div>"
+
+PT_BODY = (ROOT / "site-src" / "policy-tracker.html").read_text()
 
 PLANS = [("Light", "$59", "Up to 20 patients a week", "Part-time therapists"), ("Standard", "$89", "Up to 35 patients a week", "Most therapists"), ("Full", "$119", "Up to 50 patients a week", "A full caseload")]
 
@@ -359,18 +361,9 @@ page("compare.html", "How we compare", "How our platform compares on price, coup
      + '<div class="inner" style="padding:20px"><p class="hint">Other companies\' prices and features change often. Check their current websites rather than relying on any comparison, including ours.</p></div>'
      + cta())
 
-page("policy-tracker.html", "Policy Tracker", "A free tracker of laws, regulations and insurance policies that affect therapists, starting with New Jersey and New York.",
-     hero("Policy Tracker", "Know which laws and insurance rules will change your practice.",
-          "A free tracker of federal and state bills, regulations and insurance policies that affect therapists' pay, paperwork and telehealth. Every item will link to its official source.", buttons=False)
-     + section("Coming soon", "What it will cover.", "We're building this now. Join the list and we'll tell you when it opens.", cards([
-        ("Telehealth rules", "Medicare and state telehealth coverage and audio-only billing."),
-        ("Insurance parity", "Laws requiring insurers to treat mental health like physical health."),
-        ("Payment rates", "Medicare, Medicaid and insurer rate changes."),
-        ("Licensing compacts", "Counseling, psychology and social work compacts that let you practice across states."),
-        ("Couples and family therapy", "Rules that affect marriage and family therapists."),
-        ("Addiction treatment", "Substance use privacy rules and funding."),
-        ("Filter by state and license", "Starting with New Jersey and New York; your choice stays in your browser.")]))
-     + f'<div class="inner" style="padding:20px 20px 60px"><a class="btn big" href="mailto:{EMAIL}?subject=Policy%20Tracker%20list">Tell me when it opens</a><p class="hint">Informational only, not legal advice. Summaries will be labeled when written by AI.</p></div>')
+page("policy-tracker.html", "Policy Tracker", "A free tracker of federal rules and bills that affect therapists: telehealth, Medicare payment, parity, privacy and substance use. Every item links to its official source.",
+     hero("Free tool for therapists", "Policy Tracker", "Federal rules and bills that can change how you practice and get paid, pulled from official government sources and sorted by topic. Free, no sign-up.", buttons=False)
+     + PT_BODY)
 
 page("security.html", "Privacy and safety", "How we protect patient information, what we never do, and where we are on HIPAA, stated honestly.",
      hero("Privacy and safety", "Privacy decisions are built into every screen.", "Here's how we protect information today, what we'll never do, and what still has to happen before real patient data.", buttons=False)

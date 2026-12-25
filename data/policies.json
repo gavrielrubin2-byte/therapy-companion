@@ -1,0 +1,524 @@
+{
+ "updated": "2026-12-25T02:49:57.844Z",
+ "since": "2025-01-01",
+ "sources": [
+  "Federal Register",
+  "Congress.gov"
+ ],
+ "count": 26,
+ "items": [
+  {
+   "id": "us-119-s1924",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 1924",
+   "title": "Improving Mental Health Access for Students Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-21",
+   "status": "Held at the desk.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1924",
+   "categories": [
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
+   "id": "us-119-s3257",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 3257",
+   "title": "John A. Hauser Mental Health in Aviation Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-18",
+   "status": "Presented to President.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3257",
+   "categories": [
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
+   "id": "us-119-s5988",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 5988",
+   "title": "Connecting Community Behavioral Health Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-16",
+   "status": "Read twice and referred to the Committee on Finance.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5988",
+   "categories": [
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
+   "id": "us-119-s5993",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 5993",
+   "title": "Veterans Mental Health Continuity Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-16",
+   "status": "Read twice and referred to the Committee on Veterans' Affairs.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5993",
+   "categories": [
+    "Mental health access",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
+   "id": "fr-2026-24421",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Special Registrations for Telemedicine and Limited State Telemedicine Registrations",
+   "summary": "The Ryan Haight Online Pharmacy Consumer Protection Act of 2008 (the Ryan Haight Act) generally requires an in-person medical evaluation prior to the issuance of a prescription for controlled substances but provides an exception to this in-person medical evaluation requirement where the practitioner is engaged in the \"practice of telemedicine\" within the meaning of the Ryan Haight Act. This Final Rule amends the Drug Enforcement Administration's (DEA) rules by establishing the Special Registration framework authorizing two sub-types of Special Registration: (1) the Telemedicine Prescribing Reg",
+   "agency": "Drug Enforcement Administration",
+   "date": "2026-12-02",
+   "status": "Final rule. · Effective 2027-01-01",
+   "url": "https://www.federalregister.gov/documents/2026/12/02/2026-24421/special-registrations-for-telemedicine-and-limited-state-telemedicine-registrations",
+   "categories": [
+    "Telehealth"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2026-23571",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Proposed rule",
+   "title": "Veteran Readiness and Employment Program: Update to Reduced Work Tolerance and Basic Eligibility Period",
+   "summary": "The Department of Veterans Affairs (VA) proposes to amend the Veteran Readiness and Employment (VR&E) regulations to align with current practice and statute. The rule would expand the list of approved providers for reduced work tolerance (RWT) documentation, allowing for more accurate and timely processing by a Vocational Rehabilitation Counselor (VRC). VA also proposes to clarify that a veteran who is subject to a basic period of eligibility would receive a new 12-year period of eligibility if such veteran obtains a compensable service-connected disability rating based on a subsequent period ",
+   "agency": "Veterans Affairs Department",
+   "date": "2026-11-19",
+   "status": "Proposed rule. · Comments close 2027-01-19",
+   "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23571/veteran-readiness-and-employment-program-update-to-reduced-work-tolerance-and-basic-eligibility",
+   "categories": [
+    "Veterans"
+   ],
+   "licenses": [
+    "LPC / LMHC"
+   ],
+   "impact": "medium",
+   "why": "Affects mental health care for veterans and community providers who serve them."
+  },
+  {
+   "id": "fr-2026-22743",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medicare and Medicaid Programs; CY 2027 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program",
+   "summary": "This final rule addresses: changes to the physician fee schedule (PFS); other changes to Medicare Part B payment policies to ensure that payment systems are updated to reflect changes in medical practice, relative value of services, and changes in the statute; codification of establishment of new policies for: the Medicare Prescription Drug Inflation Rebate Program under the Inflation Reduction Act of 2022; limiting Medicare coverage of certain individuals; the Ambulatory Specialty Model; updates to drugs and biological products paid under Part B; Medicare Shared Savings Program requirements; ",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2026-11-09",
+   "status": "Final rule. · Effective 2027-01-01",
+   "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22743/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Privacy and records",
+    "Payment rates",
+    "Medicare",
+    "Medicaid",
+    "Funding and grants"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change how you store, share or release patient records, especially substance use records."
+  },
+  {
+   "id": "fr-2026-14327",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Proposed rule",
+   "title": "Medicare and Medicaid Programs; CY 2027 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program",
+   "summary": "This proposed rule addresses: changes to the physician fee schedule (PFS); other changes to Medicare Part B payment policies to ensure that payment systems are updated to reflect changes in medical practice, relative value of services, and changes in the statute; codification of establishment of new policies for: the Medicare Prescription Drug Inflation Rebate Program under the Inflation Reduction Act of 2022; the Ambulatory Specialty Model; updates to drugs and biological products paid under Part B; Medicare Shared Savings Program requirements; updates to the Quality Payment Program; updates ",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2026-07-16",
+   "status": "Proposed rule. · Comments close 2026-09-14",
+   "url": "https://www.federalregister.gov/documents/2026/07/16/2026-14327/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Privacy and records",
+    "Payment rates",
+    "Medicare",
+    "Medicaid",
+    "Funding and grants"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Could change how you store, share or release patient records, especially substance use records."
+  },
+  {
+   "id": "fr-2026-11526",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Implementation of the Substance Use-Disorder Prevention That Promotes Opioid Recovery and Treatment for Patients and Communities Act of 2018: Dispensing and Administering Controlled Substances for Medication-Assisted Treatment",
+   "summary": "The \"Substance Use-Disorder Prevention that Promotes Opioid Recovery and Treatment for Patients and Communities Act of 2018 (the SUPPORT Act),\" which became law on October 24, 2018, amended the Controlled Substances Act to expand the conditions a practitioner must meet to provide medication-assisted treatment for opioid use disorder and expand the options available for a physician to be considered a qualifying physician. The SUPPORT Act also allowed a pharmacy to deliver prescribed controlled substances to a practitioner's registered location for the purpose of maintenance or detoxification tr",
+   "agency": "Drug Enforcement Administration",
+   "date": "2026-06-09",
+   "status": "Final rule. · Effective 2026-07-09",
+   "url": "https://www.federalregister.gov/documents/2026/06/09/2026-11526/implementation-of-the-substance-use-disorder-prevention-that-promotes-opioid-recovery-and-treatment",
+   "categories": [
+    "Substance use",
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Affects addiction treatment, coverage and funding."
+  },
+  {
+   "id": "fr-2026-04797",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program; Correction",
+   "summary": "This document corrects typographical and technical errors in the final rule that appeared in the November 5, 2025 Federal Register titled \"Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program\" (hereinafter referred to as the CY 2026 PFS final rule), specifying finalized changes to the Medicare physician fee schedule (PFS) that is applicable for calendar year (CY) 2026, and other changes to Medicare ",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2026-03-12",
+   "status": "Correcting amendments. · Effective 2026-03-12",
+   "url": "https://www.federalregister.gov/documents/2026/03/12/2026-04797/medicare-and-medicaid-programs-cy-2026-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Payment rates",
+    "Medicare",
+    "Medicaid"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could raise or lower what insurers pay you per session."
+  },
+  {
+   "id": "fr-2026-03577",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medications for the Treatment of Opioid Use Disorder; Correction",
+   "summary": "This document corrects two outdated references that should have been deleted and one outdated reference in the final rule that appeared in the February 2, 2024 Federal Register titled \"Medications for the Treatment of Opioid Use Disorder,\" specifying final modified and updated certain provisions related to Opioid Treatment Program (OTP) accreditation, certification, and standards for the treatment of Opioid Use Disorder with Medications for Opioid Use Disorders in OTPs. The effective date of the final rule was April 2, 2024, and the compliance date was October 2, 2024.",
+   "agency": "Health and Human Services Department",
+   "date": "2026-02-23",
+   "status": "Correcting amendment. · Effective 2026-02-23",
+   "url": "https://www.federalregister.gov/documents/2026/02/23/2026-03577/medications-for-the-treatment-of-opioid-use-disorder-correction",
+   "categories": [
+    "Substance use"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Affects addiction treatment, coverage and funding."
+  },
+  {
+   "id": "fr-2025-24123",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Fourth Temporary Extension of COVID-19 Telemedicine Flexibilities for Prescription of Controlled Medications",
+   "summary": "The Drug Enforcement Administration (DEA) jointly with the Department of Health and Human Services (HHS) is issuing a fourth extension of telemedicine flexibilities for the prescribing of controlled medications through December 31, 2026.",
+   "agency": "Health and Human Services Department",
+   "date": "2025-12-31",
+   "status": "Temporary rule. · Effective 2026-01-01",
+   "url": "https://www.federalregister.gov/documents/2025/12/31/2025-24123/fourth-temporary-extension-of-covid-19-telemedicine-flexibilities-for-prescription-of-controlled",
+   "categories": [
+    "Telehealth"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "us-119-s414",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 414",
+   "title": "ADS for Mental Health Services Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2025-12-10",
+   "status": "Held at the desk.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/414",
+   "categories": [
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
+   "id": "fr-2025-21458",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program; Correction",
+   "summary": "This document corrects technical errors in the final rule that appeared in the November 5, 2025 Federal Register (90 FR 49266) titled \"Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program\" (hereinafter referred to as the CY 2026 PFS final rule), specifying finalized changes to the Medicare physician fee schedule (PFS) that is applicable for calendar year (CY) 2026, and other changes to Medicare Part",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2025-11-28",
+   "status": "Final rule; correction. · Effective 2025-11-28",
+   "url": "https://www.federalregister.gov/documents/2025/11/28/2025-21458/medicare-and-medicaid-programs-cy-2026-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Payment rates",
+    "Medicare",
+    "Medicaid"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could raise or lower what insurers pay you per session."
+  },
+  {
+   "id": "fr-2025-19787",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program",
+   "summary": "This major final rule addresses: changes to the physician fee schedule (PFS); other changes to Medicare Part B payment policies to ensure that payment systems are updated to reflect changes in medical practice, relative value of services, and changes in the statute; codification of establishment of new policies for: the Medicare Prescription Drug Inflation Rebate Program under the Inflation Reduction Act of 2022; the Ambulatory Specialty Model; updates to the Medicare Diabetes Prevention Program expanded model; updates to drugs and biological products paid under Part B; Medicare Shared Savings",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2025-11-05",
+   "status": "Final rule. · Effective 2026-01-01",
+   "url": "https://www.federalregister.gov/documents/2025/11/05/2025-19787/medicare-and-medicaid-programs-cy-2026-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Privacy and records",
+    "Payment rates",
+    "Medicare",
+    "Medicaid",
+    "Funding and grants"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change how you store, share or release patient records, especially substance use records."
+  },
+  {
+   "id": "fr-2025-19324",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Health Care Professionals Practicing Via Telehealth",
+   "summary": "The Department of Veterans Affairs (VA) adopts as final, with changes, a proposed rule to amend its medical regulations that govern VA's health care professionals who practice health care via telehealth. This final rule implements the authorities of the VA MISSION Act of 2018 and the William M. (Mac) Thornberry National Defense Authorization Act for Fiscal Year 2021. This final rule enables VA to maximize health care resource utilization and provide safe and convenient national health care to veterans using telehealth. It also strengthens VA's role in supporting national and State responses to",
+   "agency": "Veterans Affairs Department",
+   "date": "2025-10-02",
+   "status": "Final rule. · Effective 2025-11-03",
+   "url": "https://www.federalregister.gov/documents/2025/10/02/2025-19324/health-care-professionals-practicing-via-telehealth",
+   "categories": [
+    "Telehealth",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2025-15492",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Proposed rule",
+   "title": "Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program; Correction",
+   "summary": "This document corrects typographical and technical errors in the proposed rule that appeared in the July 16, 2025 Federal Register (90 FR 32352) titled \"Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program\" (hereinafter referred to as the CY 2026 PFS proposed rule), specifying proposed changes to the Medicare physician fee schedule (PFS) that is applicable for calendar year (CY) 2026, and other chan",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2025-08-14",
+   "status": "Proposed rule; correction. · Comments close 2025-09-12",
+   "url": "https://www.federalregister.gov/documents/2025/08/14/2025-15492/medicare-and-medicaid-programs-cy-2026-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Payment rates",
+    "Medicare",
+    "Medicaid"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Could raise or lower what insurers pay you per session."
+  },
+  {
+   "id": "fr-2025-13271",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Proposed rule",
+   "title": "Medicare and Medicaid Programs; CY 2026 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; and Medicare Prescription Drug Inflation Rebate Program",
+   "summary": "This major proposed rule addresses: changes to the physician fee schedule (PFS); other changes to Medicare Part B payment policies to ensure that payment systems are updated to reflect changes in medical practice, relative value of services, and changes in the statute; codification of establishment of new policies for: the Medicare Prescription Drug Inflation Rebate Program under the Inflation Reduction Act of 2022; the Ambulatory Specialty Model; updates to the Medicare Diabetes Prevention Program expanded model; updates to drugs and biological products paid under Part B; Medicare Shared Savi",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2025-07-16",
+   "status": "Proposed rule. · Comments close 2025-09-12",
+   "url": "https://www.federalregister.gov/documents/2025/07/16/2025-13271/medicare-and-medicaid-programs-cy-2026-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Privacy and records",
+    "Payment rates",
+    "Medicare",
+    "Medicaid",
+    "Funding and grants"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Could change how you store, share or release patient records, especially substance use records."
+  },
+  {
+   "id": "us-119-hr3567",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "H.R. 3567",
+   "title": "Put School Counselors Where They’re Needed Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2025-05-21",
+   "status": "Referred to the House Committee on Education and Workforce.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/3567",
+   "categories": [
+    "Youth and families"
+   ],
+   "licenses": [
+    "LPC / LMHC"
+   ],
+   "impact": "low",
+   "why": "Affects care for children, teens, couples and families."
+  },
+  {
+   "id": "us-119-hr3534",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "H.R. 3534",
+   "title": "Mental Health in Schools Excellence Program Act of 2025",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2025-05-21",
+   "status": "Referred to the House Committee on Education and Workforce.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/3534",
+   "categories": [
+    "Youth and families",
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Affects care for children, teens, couples and families."
+  },
+  {
+   "id": "fr-2025-08676",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Medicare and Medicaid Programs; CY 2025 Payment Policies Under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; Medicare Prescription Drug Inflation Rebate Program; and Medicare Overpayments; and Appeal Rights for Certain Changes in Patient Status; Corrections and Correcting Amendment",
+   "summary": "This document corrects technical and typographical errors in the final rule that appeared in the December 9, 2024 Federal Register titled \"Medicare and Medicaid Programs; CY 2025 Payment Policies under the Physician Fee Schedule and Other Changes to Part B Payment and Coverage Policies; Medicare Shared Savings Program Requirements; Medicare Prescription Drug Inflation Rebate Program; and Medicare Overpayments\" (hereinafter referred to as the \"CY 2025 PFS final rule\"). The effective date was January 1, 2025. It also corrects a technical error in the final rule correcting amendment that appeared",
+   "agency": "Centers for Medicare & Medicaid Services",
+   "date": "2025-05-16",
+   "status": "Final rules; corrections and correcting amendment. · Effective 2025-05-16",
+   "url": "https://www.federalregister.gov/documents/2025/05/16/2025-08676/medicare-and-medicaid-programs-cy-2025-payment-policies-under-the-physician-fee-schedule-and-other",
+   "categories": [
+    "Payment rates",
+    "Medicare",
+    "Medicaid"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could raise or lower what insurers pay you per session."
+  },
+  {
+   "id": "fr-2025-05007",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Expansion of Buprenorphine Treatment via Telemedicine Encounter and Continuity of Care via Telemedicine for Veterans Affairs Patients",
+   "summary": "In the January 17, 2025, issue of the Federal Register, the Drug Enforcement Administration and the Department of Health and Human Services published two final rules related to the practice of telemedicine, titled \"Expansion of Buprenorphine Treatment via Telemedicine Encounter\" and \"Continuity of Care via Telemedicine for Veterans Affairs Patients.\" These final rules were originally scheduled to become final on February 18, 2025. In accordance with the Presidential Memorandum of January 20, 2025, titled \"Regulatory Freeze Pending Review,\" the Drug Enforcement Administration and the Department",
+   "agency": "Health and Human Services Department",
+   "date": "2025-03-24",
+   "status": "Final rule. · Effective 2025-12-31",
+   "url": "https://www.federalregister.gov/documents/2025/03/24/2025-05007/expansion-of-buprenorphine-treatment-via-telemedicine-encounter-and-continuity-of-care-via",
+   "categories": [
+    "Telehealth",
+    "Substance use",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2025-02793",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Expansion of Buprenorphine Treatment via Telemedicine Encounter and Continuity of Care via Telemedicine for Veterans Affairs Patients",
+   "summary": "In the January 17, 2025, issue of the Federal Register, the Drug Enforcement Administration and the Department of Health and Human Services published two final rules related to the practice of telemedicine, titled \"Expansion of Buprenorphine Treatment via Telemedicine Encounter\" and \"Continuity of Care via Telemedicine for Veterans Affairs Patients.\" These final rules were scheduled to become final on February 18, 2025. In accordance with the Presidential Memorandum of January 20, 2025, titled \"Regulatory Freeze Pending Review,\" the Drug Enforcement Administration and the Department of Health ",
+   "agency": "Health and Human Services Department",
+   "date": "2025-02-19",
+   "status": "Final rule; delay of effective dates and request for comments. · Effective 2025-03-21 · Comments close 2025-02-28",
+   "url": "https://www.federalregister.gov/documents/2025/02/19/2025-02793/expansion-of-buprenorphine-treatment-via-telemedicine-encounter-and-continuity-of-care-via",
+   "categories": [
+    "Telehealth",
+    "Substance use",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2025-01099",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Proposed rule",
+   "title": "Special Registrations for Telemedicine and Limited State Telemedicine Registrations",
+   "summary": "The Ryan Haight Online Pharmacy Consumer Protection Act of 2008 (the \"Ryan Haight Act\") generally requires an in-person medical evaluation prior to the issuance of a prescription of controlled substances but provides an exception to this in-person medical evaluation requirement where the practitioner is engaged in the \"practice of telemedicine\" within the meaning of the Ryan Haight Act. These proposed regulatory changes would establish a Special Registration framework and authorize three types of Special Registration. This proposed rulemaking also provides for heightened prescription, recordke",
+   "agency": "Drug Enforcement Administration",
+   "date": "2025-01-17",
+   "status": "Notice of proposed rulemaking.",
+   "url": "https://www.federalregister.gov/documents/2025/01/17/2025-01099/special-registrations-for-telemedicine-and-limited-state-telemedicine-registrations",
+   "categories": [
+    "Telehealth"
+   ],
+   "licenses": [],
+   "impact": "medium",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2025-01049",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Expansion of Buprenorphine Treatment via Telemedicine Encounter",
+   "summary": "The Drug Enforcement Administration and the Department of Health and Human Services are amending their regulations to expand the circumstances under which practitioners registered by the Drug Enforcement Administration are authorized to prescribe schedule III-V controlled substances approved by the Food and Drug Administration for the treatment of opioid use disorder via a telemedicine encounter, including an audio-only telemedicine encounter. Under these new regulations, after a practitioner reviews the patient's prescription drug monitoring program data for the state in which the patient is ",
+   "agency": "Health and Human Services Department",
+   "date": "2025-01-17",
+   "status": "Final rule. · Effective 2025-02-18",
+   "url": "https://www.federalregister.gov/documents/2025/01/17/2025-01049/expansion-of-buprenorphine-treatment-via-telemedicine-encounter",
+   "categories": [
+    "Telehealth",
+    "Substance use"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  },
+  {
+   "id": "fr-2025-01044",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "kind": "Final rule",
+   "title": "Continuity of Care via Telemedicine for Veterans Affairs Patients",
+   "summary": "This final rule authorizes Department of Veterans Affairs (VA) practitioners acting within the scope of their VA employment to prescribe controlled substances via telemedicine to a VA patient with whom they have not conducted an in-person medical evaluation. VA practitioners are permitted to prescribe controlled substances to VA patients if another VA practitioner has, at any time, previously conducted an in-person medical evaluation of the VA patient, subject to certain conditions.",
+   "agency": "Health and Human Services Department",
+   "date": "2025-01-17",
+   "status": "Final rule. · Effective 2025-02-18",
+   "url": "https://www.federalregister.gov/documents/2025/01/17/2025-01044/continuity-of-care-via-telemedicine-for-veterans-affairs-patients",
+   "categories": [
+    "Telehealth",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "high",
+   "why": "Could change whether, where and how you can see and bill patients by video or phone."
+  }
+ ]
+}

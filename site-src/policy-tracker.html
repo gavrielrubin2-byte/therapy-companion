@@ -1,0 +1,17 @@
+<div class="inner"><p class="notice info">Informational only, not legal advice. Topics and impact levels are sorted automatically by keywords, and the "why it may matter" notes are general. Always read the official text; every item links to it.</p>
+<div class="stat-row" id="pt-stats" style="margin:18px 0"></div></div>
+<section class="site-section" style="padding-top:20px"><div class="inner">
+  <div class="card" style="padding:20px"><h2 style="margin-top:0">Filter for your practice</h2><div class="grid">
+    <div><label for="f-state">Your state</label><select id="f-state" class="pt-f"></select></div>
+    <div><label for="f-lic">Your license</label><select id="f-lic" class="pt-f"><option value="">All licenses</option><option>LMFT</option><option>LPC / LMHC</option><option>LCSW</option><option>Psychologist</option><option>Addiction counselor</option></select></div>
+    <div><label for="f-cat">Topic</label><select id="f-cat" class="pt-f"></select></div>
+    <div><label for="f-imp">Impact</label><select id="f-imp" class="pt-f"><option value="">Any impact</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+    <div><label for="f-kind">Type</label><select id="f-kind" class="pt-f"><option value="">All types</option><option>Final rule</option><option>Proposed rule</option><option>Bill</option></select></div>
+    <div><label for="f-q">Search</label><input id="f-q" class="pt-f" type="text" placeholder="e.g. telehealth, Medicare"></div></div>
+    <div class="btn-row"><button type="button" class="btn secondary" id="pt-save">Remember my state and license</button><span class="hint" id="pt-saved" style="align-self:center">Saved only in your browser, never sent to us.</span></div></div>
+  <p id="pt-count" class="muted" style="margin:18px 0 6px"></p><div id="pt-list"></div>
+  <div class="btn-row"><button type="button" class="btn secondary" id="pt-more" hidden>Show more</button></div>
+  <h2>How it works</h2>
+  <p>Every day we pull new rules and proposed rules from the <a href="https://www.federalregister.gov/" target="_blank" rel="noopener">Federal Register</a> and bill activity from <a href="https://www.congress.gov/" target="_blank" rel="noopener">Congress.gov</a>. We keep the ones about mental health, telehealth, Medicare and Medicaid payment, parity, privacy and substance use, and sort them by topic. <strong>State bills are coming next</strong>, starting with New Jersey and New York.</p>
+</div></section>
+<script src="js/policy-tracker.js"></script>
