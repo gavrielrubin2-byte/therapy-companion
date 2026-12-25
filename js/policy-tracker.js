@@ -1,4 +1,4 @@
-// Policy Tracker page script. Reads data/policies.json (written daily by site-src/policy_fetch.mjs).
+// Policy Watch page script. Reads data/policies.json (written daily by site-src/policy_fetch.mjs).
 // The only thing stored is the visitor's chosen state and license, in their own browser.
 (() => {
   const $ = (s) => document.querySelector(s);
