@@ -211,6 +211,6 @@ TOOL_GROUPS.push(["Practice", [
   ["groups", "Group sessions", "2 to 15 patients, attendance and a bill per patient.", "c"],
   ["notes-export", "Send notes to another EHR", "For the Notes plan: insert signed notes into the EHR you already use.", "c"],
 ]]);
-PLANS.unshift({ name: "Notes", price: "$29", per: "/month", for: "Keep your current EHR", items: ["AI notes and transcription for every patient", "Insert notes into your EHR with our browser extension", "No scheduling or insurance tools", "Unlimited sessions"] });
+PLANS.unshift({ name: "Notes", price: "$39", per: "/month", for: "Keep your current EHR", items: ["AI notes and transcription for every patient", "Insert notes into your EHR with our browser extension", "No scheduling or insurance tools", "Unlimited sessions"] });
 // Changing the trigger or an action type redraws the form so the right fields show.
 document.addEventListener("change", (e) => { if (view.autoNew && (e.target.id === "an-trigger" || e.target.id?.startsWith("an-type-"))) { autoAct("auto-trigger", e.target); render(); } });
