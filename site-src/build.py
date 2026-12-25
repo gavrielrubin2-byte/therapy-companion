@@ -1009,7 +1009,7 @@ document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("cha
 # ---------- home
 page("index.html", "Practice software that keeps going after the session",
      "Scheduling, notes, billing and video, plus 447 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
-     chero("Counseling software for therapists and the people they help",
+     chero("Counseling software for therapists and the patients they help",
            "Your patients spend one hour with you and 167 without you.",
            f"{BRAND} handles the running of your practice, and gives patients something real to work on between appointments, with couples built in from the start.", img="counselor-home")
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
