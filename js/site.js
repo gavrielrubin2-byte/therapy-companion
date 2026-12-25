@@ -103,3 +103,6 @@ document.querySelectorAll("[data-claim]").forEach(wrap => {
     io.observe(el);
   });
 })();
+// 9. keep the section shortcuts sticking just under the menu bar, whatever its height
+(() => { const h = document.querySelector(".site-header"); if (!h) return;
+  const set = () => document.documentElement.style.setProperty("--hdr-h", h.offsetHeight + "px"); set(); addEventListener("resize", set); })();
