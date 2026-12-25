@@ -75,3 +75,31 @@ document.querySelectorAll("[data-claim]").forEach(wrap => {
   document.addEventListener("click", ev => { if (!ev.target.closest(".nav-dd")) close(); });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
 })();
+// 8. zoom effects tied to scrolling
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // big product screenshots grow from 86% to full size as they scroll into view
+  const shots = [...document.querySelectorAll(".wide-shot, .block .shot")];
+  const tick = () => {
+    const vh = innerHeight;
+    shots.forEach(el => {
+      const r = el.getBoundingClientRect(), k = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)));
+      el.style.transform = `scale(${0.86 + 0.14 * k})`;
+    });
+  };
+  if (shots.length) { addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true }); tick(); }
+  // cards and stat tiles pop up from smaller as they arrive
+  const pops = document.querySelectorAll(".stat, .ex-card, .aud, .steps4 li, .pv-node");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: 0.25 });
+    pops.forEach(el => { el.classList.remove("rise"); el.classList.add("zoom-in"); io.observe(el); });
+  }
+  // statistic numbers count up ("38%", "1 in 5", "Under 1%")
+  document.querySelectorAll("[data-num]").forEach(el => {
+    const m = el.dataset.num.match(/^(\D*)(\d+)(.*)$/); if (!m) return;
+    const [, pre, n, post] = m, end = +n; el.textContent = pre + "0" + post;
+    const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
+      const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))) + post; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, { threshold: 0.5 });
+    io.observe(el);
+  });
+})();

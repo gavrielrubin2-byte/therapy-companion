@@ -136,7 +136,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .ins-card{position:sticky;top:120px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 18px 40px #1e28201a}
 .ins-card h3{font-family:var(--font);font-weight:700;margin:6px 0 2px}
 .ins-list{list-style:none;margin:0;padding:0}.ins-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted);transition:color .3s}
-.ins-list li:last-child{border-bottom:0}
+.ins-list li:last-child{border-bottom:0}.ins-list li{border-bottom:0!important;margin:2px 0}
 .ins-list .tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
 .ins-list li.done{color:var(--charcoal);font-weight:600}.ins-list li.done .tick{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
 .ins-list li.done .tick::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
@@ -183,6 +183,15 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .steps4 span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sage);color:#fff;font-weight:700}
 .steps4 h3{font-family:var(--font);font-weight:700;margin:12px 0 4px}.steps4 p{margin:0;color:var(--muted)}
 .pt-block .pv-ico{margin-bottom:10px}.pt-plan{margin-top:10px;font-size:.95rem}
+.wide-shot,.block .shot{transform-origin:50% 0;will-change:transform}
+.ins-step h2{transform:scale(.86);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.ins-step.on h2{transform:scale(1.08)}
+.ins-step .eyebrow{transition:letter-spacing .5s}.ins-step.on .eyebrow{letter-spacing:.14em}
+.ins-list li{transition:color .3s,background .3s,transform .35s,padding .35s;border-radius:12px}
+.ins-list li.now{background:var(--sage-soft);transform:scale(1.06);padding-left:10px;padding-right:10px;font-weight:700;color:var(--sage-strong)}
+.ins-list li.now .tick{border-color:var(--sage);box-shadow:0 0 0 5px #56715c33;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #56715c11}}
+.zoom-in{transform:scale(.82);opacity:.4;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}.zoom-in.in{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.ins-step h2,.ins-list li,.zoom-in{transition:none;transform:none;animation:none;opacity:1}}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -447,7 +456,7 @@ page("insurance.html", "Insurance billing", "Check coverage, send claims from si
      + '</div></div></section>'
      + section("Why it matters", "Insurance is where therapists lose the most time.", "Published numbers from KFF and the American Psychological Association.",
         '<div class="stat-row">'
-        + "".join(f'<a class="stat" href="{u}" target="_blank" rel="noopener"><strong>{n}</strong><span>{t}</span><small>{src}</small></a>' for n, t, src, u in [
+        + "".join(f'<a class="stat zoomable" href="{u}" target="_blank" rel="noopener"><strong data-num="{n}">{n}</strong><span>{t}</span><small>{src}</small></a>' for n, t, src, u in [
           ("1 in 5", "in-network claims were denied by HealthCare.gov plans in 2023", "KFF", "https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2023/"),
           ("Under 1%", "of denied claims were appealed in 2024", "KFF", "https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2024/"),
           ("38%", "of psychologists didn't accept any insurance in 2025", "APA Practitioner Survey", "https://www.apa.org/pubs/reports/practitioner/2025/index"),
