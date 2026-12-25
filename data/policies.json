@@ -1,12 +1,34 @@
 {
- "updated": "2026-12-25T02:49:57.844Z",
+ "updated": "2026-12-25T17:49:16.444Z",
  "since": "2025-01-01",
  "sources": [
   "Federal Register",
   "Congress.gov"
  ],
- "count": 26,
+ "count": 27,
  "items": [
+  {
+   "id": "us-119-hr11615",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "H.R. 11615",
+   "title": "To support the behavioral needs of students and youth, invest in the school-based behavioral health workforce, and ensure access to mental health and substance use disorder benefits.",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-24",
+   "status": "Referred to the House Committee on Education and Workforce.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11615",
+   "categories": [
+    "Substance use",
+    "Workforce and training",
+    "Youth and families",
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Affects addiction treatment, coverage and funding."
+  },
   {
    "id": "us-119-s1924",
    "source": "Congress.gov",
