@@ -57,7 +57,12 @@ document.querySelectorAll("[data-claim]").forEach(wrap => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const set = n => { // n = index of the step now in view
     steps.forEach((s, i) => s.classList.toggle("on", i === n || still));
-    items.forEach((li, i) => { li.classList.toggle("done", i < n || (i === n && n === items.length - 1)); li.classList.toggle("now", i === n && n < items.length - 1); });
+    items.forEach((li, i) => { li.classList.toggle("done", i < n || (i === n && n === items.length - 1)); li.classList.toggle("now", i === n && n < items.length - 1); li.classList.toggle("cur", i === Math.max(0, n)); });
+    // other looks: progress (0 to 1) for lines, rings and charts; chart points; phone dots; how many cards are stacked
+    const len = items.length, done = Math.max(0, n + 1);
+    wrap.style.setProperty("--p", n < 0 ? 0 : done / len); wrap.style.setProperty("--q", n < 1 ? 0 : n / (len - 1)); wrap.style.setProperty("--n", Math.max(0, n));
+    wrap.querySelectorAll(".pt").forEach((pt, i) => pt.classList.toggle("on", i <= n));
+    wrap.querySelectorAll(".phone-dots i").forEach((d, i) => { d.style.background = i === Math.max(0, n) ? "#fff" : ""; d.style.width = i === Math.max(0, n) ? "18px" : ""; });
     if (paid) paid.classList.toggle("show", n >= +(paid.dataset.show || 5));
   };
   if (still || !("IntersectionObserver" in window)) { set(items.length - 1); return; }

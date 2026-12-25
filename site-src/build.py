@@ -188,7 +188,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .ins-step h2{transform:scale(.86);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.ins-step.on h2{transform:scale(1.08)}
 .ins-step .eyebrow{transition:letter-spacing .5s}.ins-step.on .eyebrow{letter-spacing:.14em}
 .ins-list li{transition:color .3s,background .3s,transform .35s,padding .35s;border-radius:12px}
-.ins-list li.now{background:var(--sage-soft);transform:scale(1.06);padding-left:10px;padding-right:10px;font-weight:700;color:var(--sage-strong)}
+.k-check .ins-list li.now{background:var(--sage-soft);transform:scale(1.06);padding-left:10px;padding-right:10px;font-weight:700;color:var(--sage-strong)}
 .ins-list li.now .tick{border-color:var(--sage);box-shadow:0 0 0 5px #56715c33;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 9px #56715c11}}
 .zoom-in{transform:scale(.82);opacity:.4;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}.zoom-in.in{transform:none;opacity:1}
@@ -218,6 +218,48 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 @media(max-width:820px){.tab-pane{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.tab-pane{animation:none}}
 .support-band{background:var(--sage-soft)}.support-in{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.support-in>div:nth-child(2){flex:1;min-width:240px}.support-in h2{margin:0 0 6px}.support-in p{margin:0}.support-in>:first-child{width:56px;height:56px}
 .tour video{width:100%;height:auto;display:block;border-radius:20px;border:1px solid var(--border);box-shadow:0 24px 60px #0002;background:#000}
+/* ---- scroll-story looks (one per page type) */
+.ins-card .ins-list li{transition:opacity .45s,transform .45s,color .3s,background .3s}
+/* phone: a screen that changes */
+.k-phone .ins-card{display:flex;flex-direction:column;align-items:center;text-align:center}
+.phone{width:250px;height:440px;border-radius:38px;background:#1d2420;padding:12px;box-shadow:0 30px 60px #0003;position:relative}
+.phone-bar{height:22px;display:flex;justify-content:center}.phone-bar span{width:80px;height:6px;border-radius:9px;background:#ffffff33;margin-top:6px}
+.phone-scr{position:relative;height:350px;background:var(--cream);border-radius:26px;overflow:hidden;margin:0}
+.phone-scr li{position:absolute;inset:0;display:flex!important;flex-direction:column;justify-content:center;gap:10px;padding:26px!important;margin:0!important;opacity:0;transform:translateY(40px) scale(.96);text-align:left}
+.phone-scr li.cur{opacity:1;transform:none}.phone-scr li.done:not(.cur){opacity:0;transform:translateY(-40px) scale(.96)}
+.phone-scr small{color:var(--sage-strong);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}.phone-scr strong{font-family:var(--serif);font-size:1.45rem;color:var(--charcoal);line-height:1.2}.phone-scr span{color:var(--muted);font-size:.95rem}
+.phone-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.phone-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff44;transition:background .3s,width .3s}
+/* timeline: a line that fills */
+.tl{position:relative;padding-left:34px!important}.tl::before,.tl::after{content:"";position:absolute;left:11px;top:14px;width:3px;border-radius:3px;background:var(--border);bottom:14px}
+.tl::after{background:var(--sage);bottom:auto;height:calc((100% - 28px) * var(--p,0));transition:height .5s}
+.tl li{display:grid!important;grid-template-columns:auto 1fr;gap:0 10px;padding:10px 0!important}.tl li small{grid-column:2;color:var(--muted);font-size:.78rem}.tl li span{grid-column:2}
+.tl li b{position:absolute;left:4px;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--border);margin-top:4px;transition:all .3s}
+.tl li.done b,.tl li.cur b{border-color:var(--sage);background:var(--sage)}.tl li.cur b{box-shadow:0 0 0 6px var(--sage-soft);transform:scale(1.15)}
+.tl li.cur,.tl li.done{color:var(--charcoal);font-weight:600}
+/* chart: a line that draws */
+.chart{width:100%;height:auto;overflow:visible}.chart .grid-l{stroke:var(--border);stroke-width:1}
+.chart polyline{fill:none;stroke:var(--sage);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--q,0));transition:stroke-dashoffset .6s}
+.chart .pt{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:all .4s}.chart .pt.on{opacity:1;transform:none}.chart circle{fill:var(--surface);stroke:var(--sage);stroke-width:3}
+.chart text{font:700 13px var(--font);fill:var(--charcoal);text-anchor:middle}
+.chart-l{margin-top:12px!important;min-height:3.2em}.chart-l li{display:none!important;padding:10px 14px!important;border-radius:12px;background:var(--sage-soft);font-weight:600;color:var(--charcoal)}.chart-l li.cur{display:block!important}.chart-l small{color:var(--sage-strong);margin-right:6px}
+/* chat: messages arrive */
+.chat{display:flex!important;flex-direction:column;gap:8px}.chat li{max-width:82%;padding:10px 14px!important;border-radius:18px;background:var(--cream);color:var(--charcoal)!important;opacity:0;transform:translateY(16px) scale(.95);display:block!important}
+.chat li.me{align-self:flex-end;background:var(--sage);color:#fff!important;border-bottom-right-radius:6px}.chat li.them{border-bottom-left-radius:6px}
+.chat li small{display:block;font-size:.72rem;opacity:.75;margin-bottom:2px}.chat li.cur,.chat li.done{opacity:1;transform:none}
+/* stack: cards pile up */
+.stack{position:relative;height:250px}.stack li{position:absolute;left:0;right:0;top:0;display:flex!important;flex-direction:column;gap:6px;padding:18px!important;border-radius:18px;background:var(--surface);border:1px solid var(--border)!important;box-shadow:0 10px 24px #0001;opacity:0;transform:translateY(120px) scale(.9)}
+.stack li.cur{opacity:1;transform:translateY(calc(var(--k) * 0px + 90px)) scale(1);z-index:5;border-color:var(--sage)!important}
+.stack li.done{opacity:1;transform:translateY(calc(90px - (var(--n) - var(--k)) * 16px)) scale(calc(1 - (var(--n) - var(--k)) * .05));filter:saturate(.6)}
+.stack li small{color:var(--sage-strong);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}.stack li strong{color:var(--charcoal);font-size:1.1rem}.stack li span{color:var(--muted);font-size:.9rem}
+/* meter: a ring that fills */
+.meter{position:relative;width:240px;height:240px;margin:6px auto 0}.meter svg{width:100%;height:100%;transform:rotate(-90deg)}
+.meter circle{fill:none;stroke-width:10}.m-bg{stroke:var(--border)}.m-fg{stroke:var(--sage);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));transition:stroke-dashoffset .6s}
+.m-in{position:absolute;inset:30px;margin:0}.m-in li{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;opacity:0;transform:scale(.85)}
+.m-in li.cur{opacity:1;transform:none}.m-in strong{font-family:var(--serif);font-size:3rem;color:var(--charcoal);line-height:1}.m-in em{font-size:1.1rem;color:var(--muted);font-style:normal}.m-in span{font-weight:600;color:var(--charcoal);padding:0 12px}
+@media(max-width:860px){.ins-wrap .ins-card{top:156px}.phone{width:170px;height:250px;border-radius:28px;padding:8px}.phone-bar{height:14px}.phone-scr{height:190px;border-radius:20px}.phone-dots{margin-top:8px}.phone-scr li{padding:16px!important}.phone-scr strong{font-size:1.1rem}.phone-scr span{display:none}
+  .stack{height:200px}.meter{width:170px;height:170px}.m-in strong{font-size:2.2rem}.k-check .ins-list,.tl,.chat,.chart-l{font-size:.85rem}
+  .tl,.chat,.chart-l,.stack,.m-in,.phone-scr{display:block}.tl li:not(.cur),.chat li:not(.cur){display:none!important}.chart-l{display:none!important}}
+@media(prefers-reduced-motion:reduce){.ins-card .ins-list li,.chart polyline,.m-fg,.tl::after{transition:none}}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -446,19 +488,48 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
      + cta())
 
 # ---------- who it's for: one overview page plus a full page for each practice type
-def story(steps, eyebrow, title, sub, done=None):
-    """Scroll story: steps on the left, a sample card on the right that checks off as you scroll."""
-    return ('<div class="ins-wrap" data-claim><div class="ins-steps">'
-            + "".join(f'<div class="ins-step" data-i="{i}"><p class="eyebrow">{e(w)}</p><h2>{e(t)}</h2><p>{e(d)}</p></div>' for i, (t, w, d) in enumerate(steps)) + '</div>'
-            + f'<aside class="ins-card" aria-label="Sample progress"><p class="eyebrow" style="margin:0">{e(eyebrow)}</p><h3>{e(title)}</h3><p class="muted" style="margin:0 0 14px">{e(sub)}</p><ol class="ins-list">'
-            + "".join(f'<li data-i="{i}"><span class="tick"></span><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
-            + (f'<div class="ins-paid" data-show="{len(steps) - 2}">' + "".join(f'<span>{e(k)}</span><strong>{e(v)}</strong>' for k, v in done) + '</div>' if done else '') + '</aside></div>')
+STORY_SUB = {"check": "Watch it check off as you go.", "phone": "Watch the screen change as you scroll.", "timeline": "Watch the day fill in as you scroll.",
+             "chart": "Watch the chart draw itself as you scroll.", "chat": "Watch the messages arrive as you scroll.", "stack": "Watch the cards stack up as you scroll.",
+             "meter": "Watch it fill up as you scroll."}
+
+def story(steps, eyebrow, title, sub, done=None, kind="check", values=None):
+    """Scroll story: steps on the left; on the right a sample that changes as you scroll.
+    kind picks the look: check (checklist), phone (a phone screen that changes), timeline (a line that fills),
+    chart (a line chart that draws), chat (messages appear), stack (cards pile up), meter (a ring that fills)."""
+    n = len(steps)
+    left = '<div class="ins-steps">' + "".join(f'<div class="ins-step" data-i="{i}"><p class="eyebrow">{e(w)}</p><h2>{e(t)}</h2><p>{e(d)}</p></div>' for i, (t, w, d) in enumerate(steps)) + '</div>'
+    head = (f'<p class="eyebrow" style="margin:0">{e(eyebrow)}</p>' if eyebrow != title else '') + f'<h3>{e(title)}</h3><p class="muted" style="margin:0 0 14px">{e(sub)}</p>'
+    paid = (f'<div class="ins-paid" data-show="{n - 2}">' + "".join(f'<span>{e(k)}</span><strong>{e(v)}</strong>' for k, v in done) + '</div>') if done else ''
+    if kind == "phone":
+        body = ('<div class="phone"><div class="phone-bar"><span></span></div><ol class="ins-list phone-scr">'
+                + "".join(f'<li data-i="{i}"><small>{e(w)}</small><strong>{e(t)}</strong><span>{e(d)}</span></li>' for i, (t, w, d) in enumerate(steps))
+                + f'</ol><div class="phone-dots">{"<i></i>" * n}</div></div>')
+        return f'<div class="ins-wrap k-phone" data-claim>{left}<aside class="ins-card" aria-label="Sample screen">{head}{body}{paid}</aside></div>'
+    if kind == "timeline":
+        body = '<ol class="ins-list tl">' + "".join(f'<li data-i="{i}"><b></b><small>{e(w)}</small><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
+    elif kind == "chart":
+        vals = values or list(range(n, 0, -1)); hi = max(vals) * 1.15 or 1
+        pts = [(20 + i * (260 / max(1, n - 1)), 150 - v / hi * 130) for i, v in enumerate(vals)]
+        body = (f'<svg class="chart" viewBox="0 0 300 165" role="img" aria-label="Sample scores over time"><path class="grid-l" d="M20 150H290M20 85H290M20 20H290"/>'
+                f'<polyline pathLength="1" points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in pts)}"/>'
+                + "".join(f'<g class="pt" data-i="{i}"><circle cx="{x:.0f}" cy="{y:.0f}" r="6"/><text x="{x:.0f}" y="{y - 12:.0f}">{v}</text></g>' for i, ((x, y), v) in enumerate(zip(pts, vals))) + '</svg>'
+                + '<ol class="ins-list chart-l">' + "".join(f'<li data-i="{i}"><small>{e(w)}</small> {e(t)}</li>' for i, (t, w, d) in enumerate(steps)) + '</ol>')
+    elif kind == "chat":
+        body = '<ol class="ins-list chat">' + "".join(f'<li data-i="{i}" class="{"me" if i % 2 else "them"}"><small>{e(w)}</small>{e(t)}</li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
+    elif kind == "stack":
+        body = '<ol class="ins-list stack">' + "".join(f'<li data-i="{i}" style="--k:{i}"><small>{e(w)}</small><strong>{e(t)}</strong><span>{e(d)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
+    elif kind == "meter":
+        body = ('<div class="meter"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="m-bg" cx="60" cy="60" r="52"/><circle class="m-fg" cx="60" cy="60" r="52" pathLength="1"/></svg>'
+                '<ol class="ins-list m-in">' + "".join(f'<li data-i="{i}"><strong>{i + 1}<em>/{n}</em></strong><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol></div>')
+    else:
+        body = '<ol class="ins-list">' + "".join(f'<li data-i="{i}"><span class="tick"></span><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(steps)) + '</ol>'
+    return f'<div class="ins-wrap k-{kind}" data-claim>{left}<aside class="ins-card" aria-label="Sample progress">{head}{body}{paid}</aside></div>'
 
 def helps(items):
     return '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t[:-7] if t.endswith(" (soon)") else t)}{" <span class=soon>coming soon</span>" if t.endswith(" (soon)") else ""}</h3><p>{e(d)}</p><em>Learn more →</em></a>' for i, t, d, h in items) + '</div>'
 
 PT = [
- dict(slug="for-solo.html", key="solo", icon="user", name="Solo practice", short="Just you, everything in one place",
+ dict(slug="for-solo.html", kind="stack",  key="solo", icon="user", name="Solo practice", short="Just you, everything in one place",
    h1="You're the therapist, the front desk and the billing office.", lede="Counseling Companion takes the admin off your evenings, so a solo practice doesn't feel like three jobs.",
    pains=[("Too many logins", "One tool for notes, another for video, another for reminders, and a spreadsheet for the rest."), ("Evenings spent on notes", "The session ends at 6. The paperwork ends at 9."), ("Chasing payments", "Copays, no-show fees and insurance balances you have to remember to collect.")],
    helps=[("note", "Notes that start themselves", "Write in SOAP, DAP, BIRP or your own format, or start from an AI draft for patients who agree.", "notes.html"),
@@ -477,7 +548,7 @@ PT = [
           ("Done by 5", "End of day", "Nothing left to type up tonight.")], [("Notes signed", "6 of 6"), ("Claims sent", "4")]),
    plan="Light $59 or Standard $89", plan_why="Light covers up to 20 patients a week and Standard up to 35. Every feature comes with both.",
    faqs=[("Do I need to know anything technical?", "No. If you can use email, you can use this. We set it up with you on a call."), ("Can I try it before deciding?", "Yes. The demo is open to anyone, and early access includes a 30-day free trial."), ("What if I grow?", "Move up a plan any time. Your records and settings stay exactly as they are.")]),
- dict(slug="for-group.html", key="group", icon="users", name="Group practice", short="Several clinicians, one account",
+ dict(slug="for-group.html", kind="meter",  key="group", icon="users", name="Group practice", short="Several clinicians, one account",
    h1="Run a group practice without running five systems.", lede="One account for your whole team, with each clinician's caseload kept separate and the owner able to see the business.",
    pains=[("Everyone does it differently", "Each clinician has their own templates, reminders and way of tracking homework."), ("Billing is a bottleneck", "One person chasing claims, copays and denials for everybody."), ("No clear picture", "Hard to see who's full, who has open slots and what's waiting to be billed.")],
    helps=[("users", "Roles that fit your team", "Owners, clinicians and admin staff each see only what their role needs.", "privacy.html"),
@@ -495,7 +566,7 @@ PT = [
           ("First claims sent", "Week 2", "Billing staff send everyone's claims from one list.")], [("Clinicians set up", "6 of 6"), ("Patients moved", "212")]),
    plan="Priced together with you", plan_why="Group pricing depends on how many clinicians you have. Tell us your team size and we'll quote a price, with early-access pricing locked in.",
    faqs=[("Can clinicians see each other's patients?", "Only if you allow it. By default each clinician sees their own caseload, and the owner decides who else has access."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own note style?", "Yes. Set a practice default, and let each clinician change it for their own patients.")]),
- dict(slug="for-couples.html", key="couples", icon="heart", name="Couples and family", short="Built around two-partner cases",
+ dict(slug="for-couples.html", kind="chat",  key="couples", icon="heart", name="Couples and family", short="Built around two-partner cases",
    h1="Built for two people in one case.", lede="Most practice software treats a couple as one patient with a plus-one. Here both partners have their own record, their own privacy and their own homework.",
    pains=[("One chart for two people", "Notes, forms and payments all land under one partner's name."), ("Homework only one partner does", "Assigned exercises end up with whoever happens to check email."), ("Privacy is all or nothing", "Hard to give each partner a private space and a shared one at the same time.")],
    helps=[("heart", "Two partners, one case", "Joint and individual sessions in one case, with each partner's own record.", "for-couples.html"),
@@ -513,7 +584,7 @@ PT = [
           ("Ready for next session", "Next Monday", "You open the case and see what each partner practiced and chose to share.")], [("Days practiced", "Sam 5 · Jordan 4"), ("Questions answered", "6 of 7")]),
    plan="Any plan", plan_why="A couple counts as one case. Couples tools come with every plan.",
    faqs=[("Does it work for individual patients too?", "Yes. Couples tools are built in, but everything else works the same for one patient."), ("Can I see one partner's private journal?", "No. Only what that partner chooses to share."), ("What about families?", "Family cases with more than two people are coming. For now, a case holds two partners.")]),
- dict(slug="for-new-practices.html", key="new", icon="grad", name="Pre-licensed and new practices", short="A plan for a smaller caseload",
+ dict(slug="for-new-practices.html", kind="timeline",  key="new", icon="grad", name="Pre-licensed and new practices", short="A plan for a smaller caseload",
    h1="Starting out? Start with less overhead.", lede="A full practice platform at a price that makes sense for a smaller caseload, with everything ready the day you open.",
    pains=[("Costs before income", "Software, video, forms and billing add up before your caseload does."), ("Building everything from scratch", "Intake forms, consents, homework and note templates."), ("Locked-in contracts", "Signing up for a year before you know what you need.")],
    helps=[("tag", "Start on the Light plan", "Up to 20 patients a week for $59, with every feature included.", "pricing.html"),
@@ -531,7 +602,7 @@ PT = [
           ("First payment", "Day 3", "The patient pays by card. It goes straight to your account.")], [("Patients this week", "3"), ("Monthly cost", "$59")]),
    plan="Light $59", plan_why="Most new practices start on Light and move up as their caseload grows. Early-access therapists keep their price.",
    faqs=[("Can pre-licensed clinicians use it?", "Yes. Supervision and co-signing tools are coming; until then, notes can be exported for your supervisor."), ("Is the Light plan missing features?", "No. Every plan has every feature. Plans differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Yes. Insurance tools are included; some insurers need a one-time enrollment first.")]),
- dict(slug="for-telehealth.html", key="tele", icon="video", name="Telehealth only", short="Every session remote",
+ dict(slug="for-telehealth.html", kind="phone",  key="tele", icon="video", name="Telehealth only", short="Every session remote",
    h1="A practice that runs entirely online.", lede="Video, booking, forms, payments and homework, all done remotely, with nothing for patients to install.",
    pains=[("Patients struggle with apps", "Downloads, accounts and passwords before the first session even starts."), ("Paperwork by email", "Forms attached to emails, printed, signed and scanned back."), ("Disconnected video", "A separate video subscription that doesn't know about your calendar or notes.")],
    helps=[("video", "Video in the browser", "Patients click a link and join. A waiting room tells you when they're there.", "video.html"),
@@ -563,7 +634,7 @@ for t in PT:
          + '<div class="btn-row" style="justify-content:center;margin:-10px 0 30px"><a class="btn" href="early-access.html?type=' + t["key"] + '">Get early access</a><a class="btn secondary" href="' + PORTAL + '">Try the demo</a></div>'
          + section("Sound familiar?", "What gets in the way.", "", '<div class="trio pain">' + "".join(f'<div><strong>{e(a)}</strong><p>{e(b)}</p></div>' for a, b in t["pains"]) + '</div>', "alt")
          + section("How we help", "What changes.", "", helps(t["helps"]))
-         + section(t["story"][0], "Scroll through it.", "Watch it check off as you go.", story(t["story"][3], t["story"][1], t["story"][1], t["story"][2], t["story"][4]), "alt")
+         + section(t["story"][0], "Scroll through it.", STORY_SUB[t.get("kind", "check")], story(t["story"][3], t["story"][1], t["story"][1], t["story"][2], t["story"][4], t.get("kind", "check"), t.get("values")), "alt")
          + section("Pricing", t["plan"], t["plan_why"], '<div class="btn-row"><a class="btn secondary" href="pricing.html">See all plans</a><a class="btn secondary" href="compare.html">How our price compares</a></div>')
          + section("Questions", "Asked often.", "", faq(t["faqs"]), "alt")
          + section("Other practice types", "Not quite you?", "", '<div class="aud-row aud-4">' + "".join(f'<a class="aud" href="{o["slug"]}">{ico(o["icon"])}<strong>{e(o["name"])}</strong><span>{e(o["short"])}</span></a>' for o in others) + '</div>')
@@ -578,7 +649,7 @@ def detail(items):
     return '<div class="feat-grid">' + "".join(out) + '</div>'
 
 FEATURES = [
- dict(slug="notes.html", icon="note", name="Notes and AI drafts", short="SOAP, DAP, BIRP or your own", img="counselor-home",
+ dict(slug="notes.html", kind="timeline",  icon="note", name="Notes and AI drafts", short="SOAP, DAP, BIRP or your own", img="counselor-home",
    h1="Finish your notes before the next session starts.", lede="Write notes in the format you already use, or start from an AI draft for patients who agree. Nothing is final until you sign it.",
    items=[("note", "Your format", "SOAP, DAP, BIRP, narrative, or a template you build yourself. Set a default and change it per patient."),
           ("mic", "AI drafts, only if you choose", "Turn on AI transcription for a patient who agrees, and a draft note is waiting after the session."),
@@ -599,7 +670,7 @@ FEATURES = [
    control=["AI on or off for each patient", "Your note format, per patient or for everyone", "How long transcripts are kept before deletion", "Draft length: brief, standard or detailed"],
    faqs=[("Do I have to use AI?", "No. AI is off unless you turn it on for a specific patient who agrees. You can turn it off again any time."), ("Who can read the transcript?", "Only you. Transcripts are never shared with the patient automatically, and they're deleted on the schedule you set."), ("Can I bring my own template?", "Yes. Build your own sections and prompts, and use it for any patient.")],
    related=["outcomes.html", "insurance.html", "scheduling.html"]),
- dict(slug="scheduling.html", icon="cal", name="Scheduling and reminders", short="Online booking, private reminders", img=None,
+ dict(slug="scheduling.html", kind="phone",  icon="cal", name="Scheduling and reminders", short="Online booking, private reminders", img=None,
    h1="Fewer emails about when, more sessions that happen.", lede="Patients book from times you open, fill in forms online and get reminders that never say what the appointment is for.",
    items=[("cal", "Online booking", "Share a link. Patients choose from the times you open, under your booking rules."),
           ("bell", "Private reminders", "Text and email reminders say only that they have an appointment. Never the reason."),
@@ -619,7 +690,7 @@ FEATURES = [
    control=["Which times patients can book", "How far ahead and how late they can book or cancel", "Reminder timing and wording", "Text reminders only with the patient's consent"],
    faqs=[("Do reminders mention therapy?", "No. They say there's an appointment at a time, nothing more, so they're safe on a shared phone."), ("Can patients cancel by text?", "Yes, within your cancellation rules. They reply to the reminder."), ("Does it sync with my calendar?", "Yes, through a private link your calendar app subscribes to. It shows times only, never patient names.")],
    related=["video.html", "payments.html", "notes.html"]),
- dict(slug="video.html", icon="video", name="Video, phone and chat", short="No app for patients to install", img=None,
+ dict(slug="video.html", kind="meter",  icon="video", name="Video, phone and chat", short="No app for patients to install", img=None,
    h1="Patients click a link. That's it.", lede="Video sessions in the browser with a waiting room, plus phone and live chat sessions for patients who need them.",
    items=[("video", "Browser video", "No downloads or accounts for patients. They click the link from their reminder."),
           ("users", "Waiting room", "You see when a patient arrives and let them in when you're ready."),
@@ -636,7 +707,7 @@ FEATURES = [
    control=["Video, phone, chat or in person, per appointment", "Whether patients can choose the session type when booking", "Waiting room on or off"],
    faqs=[("Is the video secure?", "Video will run through a provider that signs a Business Associate Agreement before any real session. We're not HIPAA compliant yet; see our Privacy page."), ("What if the connection drops?", "The patient rejoins from the same link, or you call them and record it as a phone session."), ("Does it work on phones?", "Yes, in the phone's web browser.")],
    related=["scheduling.html", "notes.html", "for-telehealth.html"]),
- dict(slug="payments.html", icon="card", name="Payments", short="Cards, AutoPay and superbills", img=None,
+ dict(slug="payments.html", kind="stack",  icon="card", name="Payments", short="Cards, AutoPay and superbills", img=None,
    h1="Get paid without asking twice.", lede="Patients pay by card, Apple Pay or Google Pay, straight into your own account. AutoPay and superbills are built in.",
    items=[("card", "Cards, Apple Pay and Google Pay", "Through your own Stripe or Square account, so the money goes straight to you."),
           ("shield", "HSA and FSA cards", "Accepted like any other card."),
@@ -653,7 +724,7 @@ FEATURES = [
    control=["Your fees for each session type", "Whether AutoPay is offered", "Late-cancellation and no-show fees", "Stripe or Square: your choice"],
    faqs=[("Who holds the money?", "You do. Payments go into your own Stripe or Square account. We never hold patient money."), ("What does it cost?", "Only the processor's usual fee, about 2.9% + 30¢ a card payment. We add nothing."), ("Can patients pay without an account?", "Yes, from a secure payment page link.")],
    related=["insurance.html", "scheduling.html", "compare.html"]),
- dict(slug="outcomes.html", icon="chart", name="Check-ins and outcomes", short="PHQ-9, GAD-7 and more, charted", img="outcomes",
+ dict(slug="outcomes.html", kind="chart", values=[16, 14, 11, 9, 9],  icon="chart", name="Check-ins and outcomes", short="PHQ-9, GAD-7 and more, charted", img="outcomes",
    h1="See progress, not just sessions.", lede="Check-ins go out automatically before sessions, are scored for you and charted over time. If a score moves a lot, you get a note.",
    items=[("chart", "PHQ-9", "Depression check-in, scored automatically."), ("chart", "GAD-7", "Anxiety check-in, scored automatically."),
           ("chart", "PCL-5", "PTSD check-in, scored automatically."), ("chart", "AUDIT-C", "Alcohol use check-in, scored automatically."),
@@ -671,7 +742,7 @@ FEATURES = [
    control=["Which check-ins each patient gets", "How often they're sent", "Whether patients see their own chart"],
    faqs=[("Does it bill for check-ins?", "You can add the screening code 96127 by hand where insurers pay for it, and turn it off if you don't use it."), ("Do patients see their scores?", "Only if you choose to show them."), ("Can I add my own questionnaire?", "Not yet. The four standard check-ins and the relationship check-in are built in.")],
    related=["notes.html", "activity-library.html", "for-couples.html"]),
- dict(slug="activity-library.html", icon="book", name="Activity library", short="403 exercises and worksheets", img="programs",
+ dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="403 exercises and worksheets", img="programs",
    h1="Homework that's ready when you are.", lede="403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
    items=[("book", "222 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "181 worksheets", "Fill-in worksheets the patient completes and can share with you."),
           ("list", "Sorted by condition", "Marriage and couples (106), drug use and recovery (54), anxiety, depression and ADHD (39 each), PTSD (31), alcohol (25) and more."),
@@ -689,7 +760,7 @@ FEATURES = [
    control=["Which activities each patient gets", "Reminder style and timing", "Whether answers are shared with you, decided by the patient"],
    faqs=[("Can anyone browse the library?", "No. The full library is private and opens after a therapist signs in. The demo shows a small sample."), ("Are these a treatment on their own?", "No. They support a therapist's care. Therapists choose what fits each patient."), ("Can I change an activity?", "Yes. Copy it and edit the wording for your patient.")],
    related=["patients.html", "outcomes.html", "for-couples.html"]),
- dict(slug="automations.html", icon="arrow", name="Automations", short="Rules that do routine steps for you", img=None,
+ dict(slug="automations.html", kind="chat",  icon="arrow", name="Automations", short="Rules that do routine steps for you", img=None,
    h1="Set it once. It happens every time.", lede="Build rules like \u201cwhen a new patient books, send intake forms\u201d or \u201cthe day before each session, send the PHQ-9\u201d. Nothing runs until you turn a rule on.",
    items=[("cal", "When something happens", "A new patient, a booking, the hours before or after a session, an unsigned note, a no-show or an unpaid bill."),
           ("bell", "Private notices to patients", "Emails only say something is waiting and to sign in. Never a name, a diagnosis or what a session was about."),
@@ -711,7 +782,7 @@ FEATURES = [
          ("What do patients see?", "A short email like \u201cA short check-in is ready. Sign in to fill it out.\u201d The details are only inside the portal."),
          ("Can a rule share my notes or a patient's journal?", "No. Rules can't send notes, transcripts or journals to anyone.")],
    related=["outcomes.html", "scheduling.html", "notes.html"]),
- dict(slug="group-therapy.html", icon="users", name="Group therapy", short="2 to 15 patients, one bill each", img=None,
+ dict(slug="group-therapy.html", kind="stack",  icon="users", name="Group therapy", short="2 to 15 patients, one bill each", img=None,
    h1="Run groups without the paperwork pile.", lede="Book one session for 2 to 15 patients. Mark who came, write each patient's note, and bill only those who attended.",
    items=[("users", "One booking, many patients", "Pick the patients and the time. Each gets their own private reminder."),
           ("lock", "Members stay private", "Patients see the time and join link only. Never who else is in the group or the group's name."),
@@ -742,7 +813,7 @@ for f in FEATURES:
          chero(f["name"], f["h1"], f["lede"], buttons=False, img=f["img"])
          + '<div class="btn-row" style="justify-content:center;margin:' + ('30px' if f["img"] else '-10px') + ' 0 30px"><a class="btn" href="' + PORTAL + '">Try it in the demo</a><a class="btn secondary" href="early-access.html">Get early access</a></div>'
          + section("What's included", "Everything in this part.", "Anything marked coming soon is planned but not built yet.", detail(f["items"]), "alt")
-         + section(f["story"][0], "Scroll through it.", "Watch it check off as you go.", story(f["story"][3], f["story"][1], f["story"][1], f["story"][2], f["story"][4]))
+         + section(f["story"][0], "Scroll through it.", STORY_SUB[f.get("kind", "check")], story(f["story"][3], f["story"][1], f["story"][1], f["story"][2], f["story"][4], f.get("kind", "check"), f.get("values")))
          + section("You decide", "Settings you control.", "Change any of these for one patient or your whole practice.", '<ul class="checks cols2">' + "".join(f'<li>{e(x)}</li>' for x in f["control"]) + '</ul>', "alt")
          + section("Questions", "Asked often.", "", faq(f["faqs"]))
          + section("Related", "Works with.", "", '<div class="aud-row aud-3">' + "".join(rel_card(r) for r in f["related"]) + '</div>', "alt")
