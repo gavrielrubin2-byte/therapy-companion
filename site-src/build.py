@@ -106,9 +106,9 @@ def header(active):
 </div></header>"""
 
 def footer():
-    links = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("patients.html#couples", "Couples"), ("library.html", "Activity library"),
-             ("pricing.html", "Pricing"), ("policy-watch.html", "Policy Watch"), ("privacy.html", "Privacy"), ("early-access.html", "Early access"),
-             ("about.html", "About"), ("about.html#contact", "Contact"), (PORTAL, "Sign in")]
+    # Only links the top menu doesn't already have.
+    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("pricing.html#switch", "Switching from another system"),
+             ("policy-watch.html", "Policy Watch (free)"), ("privacy.html", "Privacy and safety"), ("about.html#contact", "Contact us")]
     return f"""<footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a>
   <nav class="foot-links" aria-label="Site">{"".join(f'<a href="{h}">{e(t)}</a>' for h, t in links)}</nav>
