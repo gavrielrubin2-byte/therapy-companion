@@ -477,7 +477,7 @@ COMPARE_SEC = section("How we compare", "Published prices from eight platforms t
         + '<p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
 
 page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal side by side.",
-     chero("Pricing", "Everything included, for less than the others charge.", "For the same features, AI notes, insurance claims, video and reminders, we cost less than every platform we compared that publishes its full price. Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
+     chero("Pricing", "Everything included, for less than the others charge.", "For the same features, AI notes, insurance claims, video and reminders, we cost less than every platform we compared that publishes its full price. Planned prices, which may change before launch.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
      + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 447-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
      + section("Keep your current EHR?", "The Notes plan: $29 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
@@ -606,7 +606,7 @@ PT = [
           ("First session", "Day 3", "Video or in person. Your note template is ready."),
           ("First check-in", "Day 3", "The patient fills in a PHQ-9. You'll see their progress from here on."),
           ("First payment", "Day 3", "The patient pays by card. It goes straight to your account.")], [("Patients this week", "3"), ("Monthly cost", "$59")]),
-   plan="Light $59", plan_why="Most new practices start on Light and move up as their caseload grows. Early-access therapists keep their price.",
+   plan="Light $59", plan_why="Most new practices start on Light and move up as their caseload grows.",
    faqs=[("Can pre-licensed clinicians use it?", "Yes. Supervision and co-signing tools are coming; until then, notes can be exported for your supervisor."), ("Is the Light plan missing features?", "No. Every plan has every feature. Plans differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Yes. Insurance tools are included; some insurers need a one-time enrollment first.")]),
  dict(slug="for-telehealth.html", kind="phone",  key="tele", icon="video", name="Telehealth only", short="Every session remote",
    h1="A practice that runs entirely online.", lede="Video, booking, forms, payments and homework, all done remotely, with nothing for patients to install.",
@@ -962,7 +962,7 @@ page("about.html", "About and contact", f"Why {BRAND} exists, who is building it
      + "<h2>What we're trying to do</h2>"
      + "<p>Build one place that runs a practice and helps patients between sessions, at one price that covers everything. No per-claim fees, no AI add-on and no charge for each text reminder. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p>"
      + "<h2>Where we are, honestly</h2>"
-     + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch. Early-access therapists keep theirs.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
+     + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
      + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees.</li></ul></div></section>"
      + section("Get in touch", "Questions, or want a walkthrough?", "", '<div class="btn-row"><a class="btn" href="contact.html">Contact us</a><a class="btn secondary" href="early-access.html">Get early access</a></div>', "alt"))
 
@@ -985,8 +985,8 @@ page("contact.html", "Contact us", "Email, call or send a message to the Counsel
 # ---------- early access
 TYPES = [("solo", "Solo private practice", "Just me"), ("new", "Pre-licensed or new graduate", "Still building hours"), ("couples", "Couples and family", "Mostly two-partner cases"),
          ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote")]
-page("early-access.html", "Early access", "Be one of our first 25 therapists: keep your price as long as you stay and help decide what we build next.",
-     chero("Early access", "Be one of the first 25 therapists.", "Early-access therapists keep their price for as long as they stay and talk with us regularly about what to build next. A person reads every request.", buttons=False)
+page("early-access.html", "Early access", "Be one of the first therapists to use Counseling Companion and help decide what we build next.",
+     chero("Early access", "Be one of the first therapists to use it.", "Early-access therapists talk with us regularly about what to build next. A person reads every request.", buttons=False)
      + f"""<section class="site-section" style="padding-top:10px"><div class="inner"><div class="split" style="align-items:start">
   <div class="card" style="margin:0;padding:26px"><h2 style="margin-top:0">Request early access</h2>
   <form id="fm" onsubmit="event.preventDefault();const f=new FormData(this);location.href='mailto:{EMAIL}?subject='+encodeURIComponent('Early access request: '+f.get('type'))+'&body='+encodeURIComponent(['Practice: '+f.get('type'),'Name: '+f.get('name'),'License: '+f.get('lic'),'State: '+f.get('state'),'Patients a week: '+f.get('n'),'Clinicians (group only): '+f.get('team'),'Current software: '+f.get('sw'),'Biggest headache: '+f.get('pain')].join('\\n'));">
