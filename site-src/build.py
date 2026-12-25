@@ -11,7 +11,7 @@ PORTAL = "app.html"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
 
-NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("patients.html#couples", "Couples"), ("switching.html", "Switching"), ("insurance.html", "Insurance"), ("pricing.html", "Pricing"), ("policy-watch.html", "Policy Watch"), ("about.html", "About")]
+NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("insurance.html", "Insurance"), ("pricing.html", "Pricing"), ("about.html", "About")]
 # Old page names now forward to where that content lives.
 MOVED = {"library.html": "therapists.html", "features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
          "telehealth.html": "therapists.html#video", "between-sessions.html": "patients.html",
@@ -90,7 +90,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
 .site-header nav{flex-wrap:nowrap;gap:15px}.site-header nav a{font-size:.9rem}
 .site-header .inner{max-width:1240px}
-@media(max-width:1200px){.site-header .logo{flex:1}.site-header nav{order:3;flex:0 0 100%;justify-content:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}}
+@media(max-width:980px){.site-header .logo{flex:1}.site-header nav{order:3;flex:0 0 100%;justify-content:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}}
 @media(max-width:600px){.site-header nav{justify-content:flex-start;gap:16px}}
 .rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
 .demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -172,7 +172,7 @@ def header(active):
 
 def footer():
     # Only links the top menu doesn't already have.
-    links = [("pricing.html#compare", "How our price compares"), ("privacy.html", "Privacy and safety"), ("early-access.html", "Early access"), (PORTAL, "Try the demo"), ("about.html#contact", "Contact us")]
+    links = [("patients.html#couples", "Couples therapy"), ("switching.html", "Switching from another EHR"), ("policy-watch.html", "Policy Watch (free)"), ("pricing.html#compare", "How our price compares"), ("privacy.html", "Privacy and safety"), ("early-access.html", "Early access"), (PORTAL, "Try the demo"), ("about.html#contact", "Contact us")]
     return f"""<footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a>
   <nav class="foot-links" aria-label="Site">{"".join(f'<a href="{h}">{e(t)}</a>' for h, t in links)}</nav>
