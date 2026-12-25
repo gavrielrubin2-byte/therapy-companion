@@ -157,6 +157,7 @@ const PROGRAMS = [
   { id: "anxiety6", title: "Facing anxiety", cat: "Anxiety", weeks: [["What my anxiety is like", "Slow breathing: out longer than in"], ["Thought record", "Daily worry time"], ["Catastrophe or likely outcome?", "Ground with 5-4-3-2-1"], ["Avoidance list", "Do one thing you've been avoiding"], ["Fear ladder", "Fear ladder step"], ["Safety behaviors inventory", "Drop one safety behavior"]] },
   { id: "ptsd6", title: "Coping skills for PTSD", cat: "PTSD & trauma", weeks: [["How trauma shows up in me", "Daily grounding practice"], ["My trauma triggers", "Orient to the room"], ["Window of tolerance", "Safe place visualization"], ["Grounding objects kit", "Butterfly hug"], ["Nightmares and sleep routine", "Sleep routine for trauma"], ["Self-care plan", "Track good moments"]] },
   { id: "adhd6", title: "Systems that work with ADHD", cat: "ADHD", weeks: [["How ADHD shows up for me", "Top three for today"], ["Where my time goes", "Timer sprints"], ["Procrastination patterns", "Two-minute start"], ["Daily planner", "Evening launch pad"], ["Time estimation check", "Add 50% to time estimates"], ["Reward plan", "Weekly planning session"]] },
+  { id: "eating8", title: "Steadier eating (with your treatment team)", cat: "Eating disorders", weeks: [["Regular eating rhythm", "Pros and cons of changing"], ["Riding out an urge", "Eating and feelings log"], ["Delay and distract", "What sets off my urges"], ["Opposite action for food fear", "Food rules I live by"], ["Trying a feared food, step by step", "Feared foods ladder"], ["Cutting back on body checking", "Body image: where it shows up"], ["Kind words for my body", "Checking the thought"], ["Plan for a hard meal", "My early warning signs"]] },
 ];
 const wsByTitle = (t) => WS().find((w) => w.title === t);
 function programsPage() {
@@ -167,7 +168,7 @@ function programsPage() {
     ${running.length ? `<h2>Running now</h2><div class="card"><ul class="list">${running.map((r) => { const p = PROGRAMS.find((x) => x.id === r.pid), wk = Math.min(p.weeks.length, Math.floor((Date.now() - new Date(r.start)) / (7 * 864e5)) + 1);
       return `<li class="row between"><span><strong>${esc(p.title)}</strong> · ${r.to === "both" ? "both partners" : esc(nameOf(r.to))}<br><small class="muted">Started ${fmtDate(r.start)} · ${wk > 0 ? `week ${wk} of ${p.weeks.length}` : "starts soon"}</small></span>${btn("Stop program", "pg-stop", `data-id="${r.id}"`, "btn quiet")}</li>`; }).join("")}</ul></div>` : ""}
     ${PROGRAMS.map((p) => `<section class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(p.title)}</h2><div class="row" style="margin-top:4px">${badge(p.cat)}${badge(p.weeks.length + " weeks")}</div></div>${btn("Assign program", "pg-assign", `data-id="${p.id}"`)}</div>
-      <ol>${p.weeks.map((w) => `<li>${w.map((t) => { const x = wsByTitle(t); return `${esc(t)} <small class="muted">(${x ? x.kind.toLowerCase() : "missing"})</small>`; }).join(" + ")}</li>`).join("")}</ol></section>`).join("")}`;
+      <ol>${p.weeks.map((w) => `<li>${w.map((t) => { const x = wsByTitle(t); return `${esc(t)} <small class="muted">(${x ? x.kind.toLowerCase() : "in the full library"})</small>`; }).join(" + ")}</li>`).join("")}</ol></section>`).join("")}`;
 }
 
 /* ---------- actions */
