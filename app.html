@@ -687,8 +687,11 @@ function cActivities() {
       ${S.assignments.filter((a) => a.status === "active").map((a) => `<tr><td>${esc(a.title)}<br><small class="muted">${a.program ? "Program: " + esc(a.program) : a.source === "session" ? "From session follow-up" : a.kind ? esc(a.kind) + " from the library" : "From template"}${a.startsOn && new Date(a.startsOn) > new Date() ? " · opens " + fmtDate(a.startsOn) : ""}</small></td><td>${a.due ? fmtDate(a.due) : "—"}</td>
         <td>${(a.assignee === "both" ? ["A", "B"] : [a.assignee]).map((w) => { const st = S.subs[a.id]?.[w]?.status; return `<div>${esc(nameOf(w))}: ${badge(st === "completed" ? "Completed" : st ? "In progress" : "Not started", st === "completed" ? "ok" : st ? "info" : "")}${a.kind === "Exercise" && typeof practiceDays === "function" ? ` <small class="muted">practiced ${practiceDays(a.id, w)} of last 7 days</small>` : ""}</div>`; }).join("")}</td></tr>`).join("")}
     </tbody></table></div>
-    <h2>Assign from an approved template</h2>
-    <div class="card"><div class="grid"><div><label for="tp">Template</label><select id="tp">${S.templates.filter((t) => t.status === "approved").map((t) => `<option value="${t.id}">${esc(t.title)}</option>`).join("")}</select></div>
+    <h2>Assign from the activity library</h2>
+    <div class="card"><p style="margin:0 0 12px">Exercises and worksheets sorted by condition, plus multi-week programs.${window.WORKSHEETS_SAMPLE ? ` <span class="muted">The demo shows ${WS().length} sample activities; the full library of 447 opens after a therapist signs in.</span>` : ""}</p>
+      <div class="btn-row" style="margin:0">${btn("Open the activity library", "nav", 'data-tab="activities" data-page="worksheets"')}${btn("Programs", "nav", 'data-tab="activities" data-page="programs"', "btn secondary")}</div></div>
+    <h2>Assign one of your own templates</h2>
+    <div class="card"><p class="muted" style="margin:0 0 12px">Activities you wrote or made from session summaries and approved.</p><div class="grid"><div><label for="tp">Template</label><select id="tp">${S.templates.filter((t) => t.status === "approved").map((t) => `<option value="${t.id}">${esc(t.title)}</option>`).join("")}</select></div>
       <div><label for="tw">Assign to</label><select id="tw"><option value="both">Both partners</option><option value="A">${esc(S.people.A.name)}</option><option value="B">${esc(S.people.B.name)}</option></select></div></div>
       <div class="btn-row">${btn("Assign", "assign-template")}${btn("Generate templates from session summaries", "nav", 'data-tab="more" data-page="exercises"', "btn quiet")}</div></div>${typeof coupleSpaceCounselor === "function" ? coupleSpaceCounselor() : ""}`;
 }
