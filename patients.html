@@ -72,7 +72,10 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 @media(max-width:760px){.block{grid-template-columns:1fr;gap:16px}.block .lst{columns:1}}
 .cta-band .section-head{margin-left:auto;margin-right:auto;text-align:center;max-width:760px}
 .dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
-@media(max-width:600px){.site-header nav{flex-wrap:wrap;row-gap:6px;column-gap:14px}}
+.site-header nav{flex-wrap:nowrap;gap:15px}.site-header nav a{font-size:.9rem}
+.site-header .inner{max-width:1240px}
+@media(max-width:1200px){.site-header .logo{flex:1}.site-header nav{order:3;flex:0 0 100%;justify-content:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}}
+@media(max-width:600px){.site-header nav{justify-content:flex-start;gap:16px}}
 .rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
 .demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media(max-width:900px){.demo-row{grid-template-columns:1fr}}
@@ -111,6 +114,30 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .pv-steps .st-done .dot{background:var(--sage);border-color:var(--sage)}
 .pv-steps .txt{flex:1}.pv-steps .pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-soft);color:var(--amber)}
 .pv-steps .st-done .pill{background:var(--sage-soft);color:var(--sage-strong)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
+.ins-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.ins-step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.ins-step.on{opacity:1}.ins-step h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.2em 0 .4em}.ins-step p:not(.eyebrow){font-size:1.08rem;color:var(--muted);max-width:520px}
+.ins-card{position:sticky;top:120px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 18px 40px #1e28201a}
+.ins-card h3{font-family:var(--font);font-weight:700;margin:6px 0 2px}
+.ins-list{list-style:none;margin:0;padding:0}.ins-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted);transition:color .3s}
+.ins-list li:last-child{border-bottom:0}
+.ins-list .tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
+.ins-list li.done{color:var(--charcoal);font-weight:600}.ins-list li.done .tick{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.ins-list li.done .tick::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ins-list li.now{color:var(--sage-strong)}
+.ins-paid{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:16px;padding:14px;border-radius:14px;background:var(--sage-soft);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.ins-paid.show{opacity:1;transform:none}
+@media(max-width:860px){.ins-wrap{grid-template-columns:1fr}.ins-card{order:-1;top:100px;z-index:2;padding:16px}.ins-card h3,.ins-card .muted{display:none}.ins-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:.85rem}.ins-list li{padding:5px 0}.ins-step{min-height:50vh}.ins-paid{display:none}}
+@media(prefers-reduced-motion:reduce){.ins-step,.ins-list li,.ins-list .tick,.ins-paid{transition:none}}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.stat-row{grid-template-columns:1fr 1fr}}
+.stat{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;color:var(--charcoal);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a}.stat strong{font-family:var(--serif);font-size:2.6rem;line-height:1;color:var(--sage-strong)}.stat small{color:var(--muted);margin-top:auto}
+.ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:900px){.ex-row{grid-template-columns:1fr}}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}.ex-card h3{font-family:var(--font);font-weight:700;margin:6px 0 12px}
+.ex-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.ex-card dt{color:var(--muted)}.ex-card dd{margin:0;font-weight:600;text-align:right}
+.ex-note{margin:14px 0 0;font-size:.9rem;color:var(--muted)}.ex-warn{background:var(--amber-soft);color:var(--charcoal);border-radius:12px;padding:10px 12px}
+.ex-bad{border-color:#ecd2c8}.ex-bad .eyebrow{color:#9a3d22}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -120,11 +147,11 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 <div class="notice-band">Counseling Companion is in development. The demo portal uses fictional data only.</div>
 <header class="site-header"><div class="inner">
   <a class="logo" href="index.html"><img src="icon.png" alt="">Counseling Companion</a>
-  <nav aria-label="Main"><a href="therapists.html">For therapists</a><a href="patients.html" aria-current=page>For patients</a><a href="pricing.html">Pricing</a><a href="about.html">About</a></nav>
+  <nav aria-label="Main"><a href="therapists.html">For therapists</a><a href="patients.html" aria-current=page>For patients</a><a href="patients.html#couples">Couples</a><a href="switching.html">Switching</a><a href="insurance.html">Insurance</a><a href="pricing.html">Pricing</a><a href="policy-watch.html">Policy Watch</a><a href="about.html">About</a></nav>
   <div class="hdr-actions"><a class="btn secondary" href="app.html">Sign in</a><a class="btn" href="early-access.html">Get early access</a></div>
 </div></header><main><div class="inner"><div class="hero-c"><p class="eyebrow">For patients and couples</p><h1>A calm place to do the work between appointments.</h1><p class=lede>Patients open the portal and see what their therapist suggested for this week. Here&#x27;s what that looks like.</p></div></div><div class="jump"><div class="inner"><a href="#week">This week</a><a href="#support">When it&#x27;s hard</a><a href="#privacy">Their privacy</a><a href="#couples">For couples</a></div></div><div class="inner"><div class="block" id="week"><div><h2>This week&#x27;s practice</h2><p class="muted">One clear thing to do, with a way to mark the days they did it.</p><div class="shot phone" style="margin-top:18px"><img src="img/exercise.png" alt="Screenshot from the demo portal with fictional data"></div></div><ul class="lst"><li>Exercises and worksheets from a 403-activity library</li><li>Programs that open one week at a time</li><li>&#x27;Done 4 of the last 7 days&#x27; with no streaks to break</li><li>Reminders that just say &#x27;Time for your practice&#x27;</li><li>A phone app <span class=soon>coming soon</span></li></ul></div><div class="block" id="support"><div><h2>When it&#x27;s hard</h2><p class="muted">Short, practical steps, and crisis numbers that never disappear.</p><div class="shot phone" style="margin-top:18px"><img src="img/help-now.png" alt="Screenshot from the demo portal with fictional data"></div></div><ul class="lst"><li>Help me right now: steps for cravings, panic, triggers, anger and sleep</li><li>988 and 911 always on screen</li><li>Eight guided audio practices with captions</li><li>Breathing, grounding, body scan and urge surfing</li><li>Not monitored in real time; the patient decides if their therapist is told</li></ul></div><div class="block" id="privacy"><div><h2>Their privacy</h2><p class="muted">Patients decide who sees what, one answer at a time.</p></div><ul class="lst"><li>Journals are private unless the patient shares</li><li>Each answer: only me, me and my therapist, or both partners</li><li>Nothing private in texts, emails or notifications</li><li>A balanced AI helper the therapist can turn off</li></ul></div><div class="block" id="couples"><div><h2>For couples</h2><p class="muted">Most software treats every case as one person. Here a couple is one case with two people, each with their own privacy.</p><div class="shot phone" style="margin-top:18px"><img src="img/couple-space.png" alt="Screenshot from the demo portal with fictional data"></div></div><ul class="lst"><li>Joint and individual sessions in one case</li><li>A daily question for the two of them</li><li>Each partner sees the other&#x27;s answer only after answering</li><li>The therapist reads answers only if both partners share</li><li>Relationship check-ins charted side by side</li><li>106 couples activities and two couples programs</li></ul></div></div><section class="site-section dark cta-band"><div class="inner"><div class="section-head"><p class="eyebrow">Try it</p><h2>See the patient side in the demo.</h2><p>Every patient in it is made up, so you can try anything.</p></div><div class="btn-row"><a class="btn big" href="app.html">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="about.html#contact">Talk to us</a></div></div></section></main><footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">Counseling Companion</a>
-  <nav class="foot-links" aria-label="Site"><a href="patients.html#couples">Couples therapy</a><a href="pricing.html#compare">How our price compares</a><a href="switching.html">Switching from another EHR</a><a href="policy-watch.html">Policy Watch (free)</a><a href="privacy.html">Privacy and safety</a><a href="about.html#contact">Contact us</a></nav>
+  <nav class="foot-links" aria-label="Site"><a href="pricing.html#compare">How our price compares</a><a href="privacy.html">Privacy and safety</a><a href="early-access.html">Early access</a><a href="app.html">Try the demo</a><a href="about.html#contact">Contact us</a></nav>
   <p><a href="mailto:TherapyCompanion1@gmail.com">TherapyCompanion1@gmail.com</a> · (551) 286-4066</p>
   <div class="legal">© 2026 Counseling Companion. In development: features marked "coming soon" aren't available yet, and the demo uses fictional data. Counseling Companion is not a crisis service. In an emergency call 911, or call or text 988.</div>
 </div></footer>

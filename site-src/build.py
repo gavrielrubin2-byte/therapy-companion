@@ -11,10 +11,10 @@ PORTAL = "app.html"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
 
-NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("pricing.html", "Pricing"), ("about.html", "About")]
+NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"), ("patients.html#couples", "Couples"), ("switching.html", "Switching"), ("insurance.html", "Insurance"), ("pricing.html", "Pricing"), ("policy-watch.html", "Policy Watch"), ("about.html", "About")]
 # Old page names now forward to where that content lives.
 MOVED = {"library.html": "therapists.html", "features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
-         "telehealth.html": "therapists.html#video", "insurance.html": "therapists.html#billing", "between-sessions.html": "patients.html",
+         "telehealth.html": "therapists.html#video", "between-sessions.html": "patients.html",
          "couples.html": "patients.html#couples", "practices.html": "early-access.html", "founding.html": "early-access.html",
          "migration.html": "switching.html", "compare.html": "pricing.html#compare", "policy-tracker.html": "policy-watch.html",
          "security.html": "privacy.html", "contact.html": "about.html#contact"}
@@ -88,7 +88,10 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 @media(max-width:760px){.block{grid-template-columns:1fr;gap:16px}.block .lst{columns:1}}
 .cta-band .section-head{margin-left:auto;margin-right:auto;text-align:center;max-width:760px}
 .dark .btn.secondary{background:transparent;color:#fff;border-color:#ffffff99}
-@media(max-width:600px){.site-header nav{flex-wrap:wrap;row-gap:6px;column-gap:14px}}
+.site-header nav{flex-wrap:nowrap;gap:15px}.site-header nav a{font-size:.9rem}
+.site-header .inner{max-width:1240px}
+@media(max-width:1200px){.site-header .logo{flex:1}.site-header nav{order:3;flex:0 0 100%;justify-content:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}}
+@media(max-width:600px){.site-header nav{justify-content:flex-start;gap:16px}}
 .rise{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rise.in{opacity:1;transform:none}
 .demo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media(max-width:900px){.demo-row{grid-template-columns:1fr}}
@@ -127,6 +130,30 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .pv-steps .st-done .dot{background:var(--sage);border-color:var(--sage)}
 .pv-steps .txt{flex:1}.pv-steps .pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-soft);color:var(--amber)}
 .pv-steps .st-done .pill{background:var(--sage-soft);color:var(--sage-strong)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
+.ins-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.ins-step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.ins-step.on{opacity:1}.ins-step h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.2em 0 .4em}.ins-step p:not(.eyebrow){font-size:1.08rem;color:var(--muted);max-width:520px}
+.ins-card{position:sticky;top:120px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 18px 40px #1e28201a}
+.ins-card h3{font-family:var(--font);font-weight:700;margin:6px 0 2px}
+.ins-list{list-style:none;margin:0;padding:0}.ins-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted);transition:color .3s}
+.ins-list li:last-child{border-bottom:0}
+.ins-list .tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
+.ins-list li.done{color:var(--charcoal);font-weight:600}.ins-list li.done .tick{background:var(--sage);border-color:var(--sage);transform:scale(1.08)}
+.ins-list li.done .tick::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ins-list li.now{color:var(--sage-strong)}
+.ins-paid{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:16px;padding:14px;border-radius:14px;background:var(--sage-soft);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.ins-paid.show{opacity:1;transform:none}
+@media(max-width:860px){.ins-wrap{grid-template-columns:1fr}.ins-card{order:-1;top:100px;z-index:2;padding:16px}.ins-card h3,.ins-card .muted{display:none}.ins-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:.85rem}.ins-list li{padding:5px 0}.ins-step{min-height:50vh}.ins-paid{display:none}}
+@media(prefers-reduced-motion:reduce){.ins-step,.ins-list li,.ins-list .tick,.ins-paid{transition:none}}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.stat-row{grid-template-columns:1fr 1fr}}
+.stat{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;color:var(--charcoal);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1e28201a}.stat strong{font-family:var(--serif);font-size:2.6rem;line-height:1;color:var(--sage-strong)}.stat small{color:var(--muted);margin-top:auto}
+.ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:900px){.ex-row{grid-template-columns:1fr}}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px}.ex-card h3{font-family:var(--font);font-weight:700;margin:6px 0 12px}
+.ex-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.ex-card dt{color:var(--muted)}.ex-card dd{margin:0;font-weight:600;text-align:right}
+.ex-note{margin:14px 0 0;font-size:.9rem;color:var(--muted)}.ex-warn{background:var(--amber-soft);color:var(--charcoal);border-radius:12px;padding:10px 12px}
+.ex-bad{border-color:#ecd2c8}.ex-bad .eyebrow{color:#9a3d22}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -145,8 +172,7 @@ def header(active):
 
 def footer():
     # Only links the top menu doesn't already have.
-    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("switching.html", "Switching from another EHR"),
-             ("policy-watch.html", "Policy Watch (free)"), ("privacy.html", "Privacy and safety"), ("about.html#contact", "Contact us")]
+    links = [("pricing.html#compare", "How our price compares"), ("privacy.html", "Privacy and safety"), ("early-access.html", "Early access"), (PORTAL, "Try the demo"), ("about.html#contact", "Contact us")]
     return f"""<footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a>
   <nav class="foot-links" aria-label="Site">{"".join(f'<a href="{h}">{e(t)}</a>' for h, t in links)}</nav>
@@ -266,6 +292,13 @@ COSTS = [
     ("TheraNest (Ensora Health)", "$29, $59 or $89", "AI scribe +$35/mo", "https://ensorahealth.com/pricing/theranest-mental-health/"),
     ("IntakeQ / PracticeQ", "$59.90 or $84.90", "Extra fees for added clinicians; caps on appointments and texts on some plans", "https://intakeq.com/pricing"),
 ]
+TYPICAL = [  # one therapist, 25 sessions a week (about 100 a month), AI notes on, insurance billed for every session
+    ("SimplePractice", "$79 Essential + $35 AI notes + 100 claims × $1.79", "$293"),
+    ("TherapyNotes", "$69 + $40 AI notes + 100 e-claims × 25¢ + 100 eligibility checks × 14¢ + 100 text reminders × 14¢", "$162"),
+    ("TheraNest", "$59 + $35 AI scribe, before any billing costs", "$94 or more"),
+    ("Jane", "$79, plus AI scribe and insurance billing add-ons", "$79 plus add-ons"),
+    ("IntakeQ / PracticeQ", "$84.90, plus any extra-clinician or usage fees", "$84.90 or more"),
+]
 page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ side by side.",
      chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
@@ -274,7 +307,14 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         '<div class="table-wrap" id="compare"><table class="compare-table"><thead><tr><th>Platform</th><th>Monthly price</th><th>Extra charges</th></tr></thead><tbody>'
         + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>$59, $89 or $119</td><td>None. Card processor fee only.</td></tr>'
         + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
-        + '</tbody></table></div><p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
+        + '</tbody></table></div>'
+        + '<h3 style="margin-top:34px">What a typical month actually costs</h3><p class="muted">One therapist, 25 sessions a week (about 100 a month), AI notes turned on, and insurance billed for every session. Worked out only from the published fees in the table above.</p>'
+        + '<div class="table-wrap"><table class="compare-table"><thead><tr><th>Platform</th><th>How it adds up</th><th>Monthly total</th></tr></thead><tbody>'
+        + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>Standard plan. AI notes, claims, eligibility checks and reminders are included.</td><td><strong>$89</strong></td></tr>'
+        + "".join(f'<tr><td>{e(n)}</td><td>{e(h)}</td><td><strong>{e(t)}</strong></td></tr>' for n, h, t in TYPICAL)
+        + '</tbody></table></div>'
+        + '<div class="trio" style="margin-top:22px"><div><h3>No per-claim fees</h3><p>Send 10 claims or 200. The price stays the same.</p></div><div><h3>No AI add-on</h3><p>AI note drafts come with every plan, for the patients you choose.</p></div><div><h3>No per-text fees</h3><p>Reminders and eligibility checks are included.</p></div></div>'
+        + '<p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
@@ -284,6 +324,42 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         ("Group practice, or more than 50 patients a week?", "Talk to us and we'll set a price together."),
         ("Can I cancel?", "Yes, any time, and you can export everything.")]), "alt")
      + cta())
+
+# ---------- insurance
+INS = [('Coverage checked', 'Before the first visit', "Check a patient's mental health benefits in one click: whether they're covered, their copay or coinsurance, and how much deductible is left. The patient sees an estimate before they book."), ('Claim filled in from the note', 'After you sign the note', 'Signing the note fills in the claim: the session code from its length, the diagnosis you chose, the date, place of service and your practice details. Nothing is typed twice.'), ('Errors caught before sending', 'Before it leaves', 'Missing details, like an NPI, a member ID or a diagnosis code, are flagged in plain words before the claim goes out, so fewer come back.'), ('Claim sent', 'Same day', "Claims go electronically to the insurer through our clearinghouse partner, one at a time or all of the day's at once."), ('Status updates', 'Over the next days', "When the insurer accepts or rejects the claim, its status changes on its own. You don't have to log in to a payer website to find out."), ('Payment posted', 'When the insurer pays', "The insurer's payment report is read for you. What they paid is posted to the patient's account and matched to the session."), ("Patient's share billed", 'Right after', "Whatever the insurer didn't cover, like a copay or deductible, goes to the patient as one clear bill, and can be paid by saved card if they agreed."), ('Denials flagged with the reason', 'If something goes wrong', "A denied claim is flagged with the insurer's reason in plain words, so you can fix it and send it again.")]
+page("insurance.html", "Insurance billing", "Check coverage, send claims from signed notes, track status, post insurer payments and bill the patient's share, all inside Counseling Companion.",
+     chero("Insurance", "From session to paid claim, without the paperwork.", "Scroll down and watch a sample claim go from coverage check to payment. Every step happens inside the portal.", buttons=False)
+     + '<section class="site-section" style="padding-top:10px"><div class="inner"><div class="ins-wrap" data-claim>'
+     + '<div class="ins-steps">' + "".join(f'<div class="ins-step" data-i="{i}"><p class="eyebrow">Step {i + 1} · {e(w)}</p><h2>{e(t)}</h2><p>{e(d)}</p></div>' for i, (t, w, d) in enumerate(INS)) + '</div>'
+     + '<aside class="ins-card" aria-label="Sample claim progress"><p class="eyebrow" style="margin:0">Sample claim</p><h3>Patient 1042 · 53-minute session</h3><p class="muted" style="margin:0 0 14px">Made-up patient. Code 90837.</p><ol class="ins-list">'
+     + "".join(f'<li data-i="{i}"><span class="tick"></span><span>{e(t)}</span></li>' for i, (t, w, d) in enumerate(INS)) + '</ol>'
+     + '<div class="ins-paid"><span>Insurer paid</span><strong>$142.00</strong><span>Patient share</span><strong>$30.00</strong></div></aside>'
+     + '</div></div></section>'
+     + section("Why it matters", "Insurance is where therapists lose the most time.", "Published numbers from KFF and the American Psychological Association.",
+        '<div class="stat-row">'
+        + "".join(f'<a class="stat" href="{u}" target="_blank" rel="noopener"><strong>{n}</strong><span>{t}</span><small>{src}</small></a>' for n, t, src, u in [
+          ("1 in 5", "in-network claims were denied by HealthCare.gov plans in 2023", "KFF", "https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2023/"),
+          ("Under 1%", "of denied claims were appealed in 2024", "KFF", "https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2024/"),
+          ("38%", "of psychologists didn't accept any insurance in 2025", "APA Practitioner Survey", "https://www.apa.org/pubs/reports/practitioner/2025/index"),
+          ("82%", "of psychologists named low pay rates as a barrier to joining insurance networks", "APA, 2024", "https://www.apa.org/news/press/releases/2024/12/insurance-challenges-limit-psychologists")])
+        + '</div><p class="hint" style="margin-top:14px">KFF figures cover HealthCare.gov marketplace plans, not every insurer. Tap a number to read the source.</p>', "alt")
+     + section("What you'll see", "Plain words, not codes.", "Made-up examples of what the portal shows.",
+        '<div class="ex-row">'
+        '<div class="ex-card"><p class="eyebrow">Coverage check · Patient 1042</p><h3>Covered for outpatient therapy</h3><dl><dt>Copay</dt><dd>$30 a session</dd><dt>Deductible left</dt><dd>$0 of $1,500</dd><dt>Prior authorization</dt><dd>Not needed</dd><dt>Visit limit</dt><dd>None listed</dd></dl><p class="ex-note">The patient sees "Your estimated cost: $30" before booking.</p></div>'
+        '<div class="ex-card"><p class="eyebrow">Before sending · Patient 1077</p><h3>1 thing to fix</h3><p class="ex-warn">The member ID has 8 characters. This insurer\'s IDs have 11.</p><p class="ex-note">Caught before the claim left, so it doesn\'t come back weeks later.</p></div>'
+        '<div class="ex-card ex-bad"><p class="eyebrow">Denied · Patient 1063</p><h3>Missing information</h3><p>Insurer\'s code: CO-16</p><p class="ex-warn"><strong>In plain words:</strong> the claim didn\'t include the diagnosis code from your note.</p><p><strong>What to do:</strong> add the diagnosis and send a corrected claim. This is a fix, not an appeal.</p></div>'
+        '</div>')
+     + section("Questions therapists ask first", "Straight answers.", "", faq([
+        ("Is my patients' data safe?", "Patient details are stored encrypted on our server, and only the people in your practice can see them. Claims carry only what the insurer requires. Before any real claim is sent, we'll have signed Business Associate Agreements with you and with our clearinghouse partner. We're not HIPAA compliant yet, and our Privacy page lists what's left."),
+        ("How is this different from doing it in-house?", "It is in-house. We're software, not a billing company: we don't take a percentage of your collections, and nobody outside your practice works your claims. What changes is the busywork. Claims fill in from your notes, errors are caught before sending, status and payments update on their own, and denials arrive with the reason in plain words."),
+        ("Which denials are worth appealing?", "Missing or wrong information (a member ID, a diagnosis code, a date) usually isn't an appeal at all. You fix it and send a corrected claim. Medical-necessity and prior-authorization denials are often worth appealing, with your notes and treatment plan attached. Timely-filing denials are worth fighting only if you can prove you sent the claim on time, and the portal keeps that record for you. Services the plan doesn't cover, like couples therapy under many plans, rarely win on appeal. Check the patient's benefits instead and talk with them about paying privately."),
+        ("Do you write appeals for me?", "Not today. The portal shows the denial reason, what to fix and the notes to attach. You or your biller send the appeal. We'll say so on this page if that changes."),
+        ("Is there a per-claim fee?", "No. Coverage checks and claims are included in every plan."),
+        ("How fast will I get paid?", "That depends on the insurer, not on us. Electronic claims are usually paid faster than paper ones, and you see each claim's status as soon as the insurer reports it."),
+        ("Which insurers?", "Most US commercial insurers and many Medicaid and Medicare plans accept electronic claims through our clearinghouse partner. Some need a one-time enrollment, and we'll help you with it."),
+        ("Is this working today?", "It's in development. The claims connection is built and tested with made-up claims, and isn't switched on for real insurers yet. In the demo it's simulated."),
+        ("Do I have to take insurance?", "No. Private-pay practices can turn insurance off and use card payments and superbills instead.")]), "alt")
+     + cta("Spending your evenings on claims? Let's talk.", "Tell us how you bill today, and we'll show you what changes."))
 
 # ---------- switching
 SOURCES = [
@@ -357,12 +433,18 @@ page("privacy.html", "Privacy and safety", "How patient information is protected
 
 # ---------- about + contact
 page("about.html", "About and contact", f"Why {BRAND} exists, who is building it, and how to reach us.",
-     chero("About", "Built because the week between sessions matters.", "", buttons=False)
+     chero("About", "We're small, and we're trying to help.", "Counseling Companion is being built by one student with advice from therapists who run their own practices. Here's the whole story.", buttons=False)
      + '<section class="site-section" style="padding-top:10px"><div class="inner prose">'
-     + f"<p>{BRAND} started with conversations with practicing psychologists. They kept saying the same thing: what patients do between sessions makes a real difference, but practice software barely helps with it, and very little was made for couples.</p>"
-     + "<p>So we're building one platform that runs the business side of a practice and makes the week between sessions as easy to support as the session itself.</p>"
-     + "<h2>Who's building it</h2><p>Gavriel Rubin, a student at Yeshiva University, with regular input from licensed psychologists.</p>"
-     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>Pricing should be simple.</li></ul></div></section>"
+     + "<h2>How it started</h2>"
+     + f"<p>{BRAND} began as a college project. Gavriel Rubin, a student at Yeshiva University, set out to interview psychologists about what makes their work harder than it needs to be. The answers were remarkably alike.</p>"
+     + "<p>Therapists told us they pay for one system for notes, another for video, another for reminders and sometimes another for worksheets. They told us the price on a pricing page is rarely the price on the bill, once AI notes, claims, text reminders and eligibility checks are each charged separately. And they told us that the work patients do between sessions matters a great deal, but the software they use barely supports it, especially for couples.</p>"
+     + "<h2>Who's behind it</h2>"
+     + "<p>Gavriel builds the product. He is advised by several licensed therapists who own and run their own practices and employ other therapists. They run the business side every day, so they know what scheduling, billing and paperwork cost in time and money. They review what we build and tell us when something won't work in a real practice.</p>"
+     + "<h2>What we're trying to do</h2>"
+     + "<p>Build one place that runs a practice and helps patients between sessions, at one price that covers everything. No per-claim fees, no AI add-on and no charge for each text reminder. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p>"
+     + "<h2>Where we are, honestly</h2>"
+     + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch. Early-access therapists keep theirs.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
+     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees.</li></ul></div></section>"
      + f"""<section class="site-section alt" id="contact"><div class="inner"><div class="split" style="align-items:start">
   <div class="card" style="margin:0;padding:24px"><h2 style="margin-top:0">Talk to us</h2>
     <form onsubmit="event.preventDefault();const f=new FormData(this);location.href='mailto:{EMAIL}?subject='+encodeURIComponent('Question or demo request')+'&body='+encodeURIComponent('Name: '+f.get('n')+'\\nState: '+f.get('s')+'\\nGood times for a call: '+f.get('w')+'\\n\\n'+f.get('m'));">

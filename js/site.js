@@ -8,7 +8,7 @@
     io.observe(el);
   };
   // 1. sections and blocks rise in
-  document.querySelectorAll(".block, .trio > div, .card-grid > .card, .demo-tile, .pv-tile, .pv-node, .pv-steps li").forEach(el => {
+  document.querySelectorAll(".block, .trio > div, .card-grid > .card, .demo-tile, .pv-tile, .pv-node, .pv-steps li, .stat, .ex-card").forEach(el => {
     if (still) return; el.classList.add("rise"); seen(el, () => el.classList.add("in"), 0.15);
   });
   // 2. note types itself
@@ -51,3 +51,16 @@
     });
   });
 })();
+// 6. insurance page: the sample claim ticks off each step as its section scrolls into view
+document.querySelectorAll("[data-claim]").forEach(wrap => {
+  const steps = [...wrap.querySelectorAll(".ins-step")], items = [...wrap.querySelectorAll(".ins-list li")], paid = wrap.querySelector(".ins-paid");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const set = n => { // n = index of the step now in view
+    steps.forEach((s, i) => s.classList.toggle("on", i === n || still));
+    items.forEach((li, i) => { li.classList.toggle("done", i < n || (i === n && n === items.length - 1)); li.classList.toggle("now", i === n && n < items.length - 1); });
+    paid.classList.toggle("show", n >= 5);
+  };
+  if (still || !("IntersectionObserver" in window)) { set(items.length - 1); return; }
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) set(+x.target.dataset.i); }), { rootMargin: "-45% 0px -45% 0px" });
+  steps.forEach(s => io.observe(s)); set(-1);
+});
