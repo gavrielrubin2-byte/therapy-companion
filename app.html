@@ -1038,6 +1038,7 @@ function seedBilling() {
 const B_ = () => S.billing;
 const bc = (w) => B_().clients[w];
 const inNetwork = () => B_().provider.network === "in";
+const privatePay = () => B_().provider.network === "none";
 const itemById = (id) => B_().items.find((x) => x.id === id);
 const claimFor = (item) => B_().claims.filter((c) => c.itemId === item.id).sort((a, b) => b.n - a.n)[0];
 const invBalance = (i) => Math.round((i.amount - i.paid) * 100) / 100;
@@ -1098,7 +1099,7 @@ function syncBilling() {
     const payerWho = kind === "joint" ? b.couplePayer : a.attendees, cpt = codeFor(kind, minutes);
     const it = { id: uid(), apptId: a.id, date: a.when, kind, minutes, cpt, fee: feeFor(payerWho, cpt), client: payerWho, dx: kind === "individual" && payerWho === "B" ? "F41.1" : "", doc: null, insPaid: 0, writeOff: 0, created: iso(Date.now()) };
     b.items.push(it);
-    if (bc(payerWho).type === "self" || !inNetwork()) invoiceItem(it, it.fee, inNetwork() ? "Session fee (self-pay)" : "Session fee (superbill available for insurance reimbursement)");
+    if (bc(payerWho).type === "self" || !inNetwork()) invoiceItem(it, it.fee, inNetwork() ? "Session fee (self-pay)" : privatePay() ? "Session fee" : "Session fee (superbill available for insurance reimbursement)");
   }
 }
 function invoiceItem(it, amount, desc) {
@@ -1184,10 +1185,10 @@ function cBilling() {
   const collected = b.payments.reduce((t, x) => t + x.amount, 0);
   const needDoc = b.items.filter((it) => isExtended(it) && !docComplete(it)).length;
   const months = [...new Set(b.items.filter(svc).map((it) => monthKey(it.date)))].sort().reverse();
-  return `<div class="page-head"><h1>Billing</h1><p>${net ? "In-network: you file claims to insurance" : "Out-of-network: patients pay you and get monthly superbills for reimbursement"} · <button type="button" class="linkish" data-act="goto-bill-settings">change</button></p></div>${flash()}
+  return `<div class="page-head"><h1>Billing</h1><p>${net ? "In-network: you file claims to insurance" : privatePay() ? "Private pay only: patients pay you directly, with no insurance claims or superbills" : "Out-of-network: patients pay you and get monthly superbills for reimbursement"} · <button type="button" class="linkish" data-act="goto-bill-settings">change</button></p></div>${flash()}
     <div class="grid">
       <div class="tile"><strong>${needDoc} extended sessions</strong><span>need documentation of the work done</span></div>
-      ${net ? `<div class="tile"><strong>${ready.length} ready to file · ${open} in progress</strong><span>insurance claims</span></div>` : `<div class="tile"><strong>${months.length ? monthName(months[0]) : "No"} superbills</strong><span>${b.monthlySuperbills ? "sent to patients at the end of each month" : "sent by hand"}</span></div>`}
+      ${net ? `<div class="tile"><strong>${ready.length} ready to file · ${open} in progress</strong><span>insurance claims</span></div>` : privatePay() ? `<div class="tile"><strong>Private pay</strong><span>no insurance claims or superbills</span></div>` : `<div class="tile"><strong>${months.length ? monthName(months[0]) : "No"} superbills</strong><span>${b.monthlySuperbills ? "sent to patients at the end of each month" : "sent by hand"}</span></div>`}
       <div class="tile"><strong>${money(owed)}</strong><span>owed by patients</span></div>
       <div class="tile"><strong>${money(collected)}</strong><span>collected${net ? " (patients + insurance)" : ""}</span></div>
     </div>
@@ -1223,7 +1224,7 @@ function cBilling() {
           : c.status === "Denied" ? btn("Correct and resubmit", "claim-correct", `data-id="${c.id}"`, "btn secondary") + btn("Bill patient full fee", "bill-self", `data-id="${it.id}"`, "btn quiet") : "";
         return `<tr><td><strong>${c.id}</strong></td><td>${fmtDate(it.date)}</td><td>${esc(nameOf(it.client))}</td><td>${esc(c.payer)}</td><td>${money(it.fee)}<br><small class="muted">${esc(codeLabel(it))} · ${esc(c.dx)}</small></td>
           <td>${badge(c.status, CLAIM_BADGE[c.status])}<br><small class="muted">${esc(last.note)}</small></td><td>${["Paid", "Deductible"].includes(c.status) ? money(it.insPaid) : "—"}</td><td>${c.clientResp != null ? money(c.clientResp) : "—"}</td>
-          <td><div class="btn-row" style="margin:0">${acts}</div></td></tr>`; }).join("")}
+          <td><div class="btn-row" style="margin:0">${acts}${c.superseded ? "" : btn(view.recClaim === c.id ? "Hide records" : "Records for insurer", "ins-rec", `data-id="${c.id}"`, "btn quiet")}</div></td></tr>${view.recClaim === c.id ? insRecordPanel(c) : ""}`; }).join("")}
       </tbody></table></div>` : '<p class="muted">No claims yet.</p>'}
       <p class="hint">Statuses update the way they do in SimplePractice: Prepared → Submitted → Received → Accepted → Paid, Denied or Deductible. The "(demo)" buttons stand in for the insurer's replies.</p></div>` : ""}
 
@@ -1255,8 +1256,9 @@ function cBilling() {
         <div><label for="bs-tax">Tax ID (Employer Identification Number)</label><input id="bs-tax" type="text" value="${esc(p.taxId)}"></div>
         <div><label for="bs-lic">License</label><input id="bs-lic" type="text" value="${esc(p.license)}"></div>
       </div>
-      <label for="bs-net">Insurance</label><select id="bs-net"><option value="out" ${!net ? "selected" : ""}>Out-of-network: patients pay, then send their monthly superbill to their insurer</option><option value="in" ${net ? "selected" : ""}>In-network: the practice files claims to insurance</option></select>
-      <label class="choice"><input type="checkbox" id="bs-monthly" ${b.monthlySuperbills ? "checked" : ""}><span>Send each patient a superbill at the end of every month with that month's sessions and codes</span></label>
+      <label for="bs-net">Insurance</label><select id="bs-net"><option value="none" ${privatePay() ? "selected" : ""}>Private pay only: I don't accept insurance. Patients pay out of pocket, with no superbills</option><option value="out" ${!net && !privatePay() ? "selected" : ""}>Out-of-network: patients pay, then send their monthly superbill to their insurer</option><option value="in" ${net ? "selected" : ""}>In-network: the practice files claims to insurance</option></select>
+      <label class="choice" ${privatePay() ? "hidden" : ""}><input type="checkbox" id="bs-monthly" ${b.monthlySuperbills ? "checked" : ""}><span>Send each patient a superbill at the end of every month with that month's sessions and codes</span></label>
+      ${insFormatSettings(b)}
       <h3>Fees by code</h3>
       <div class="cols">${Object.entries(CPT).map(([code, d]) => `<div><label for="bs-fee-${code}">${code} <span class="hint">${esc(d)}</span></label><input id="bs-fee-${code}" type="number" min="0" step="1" value="${b.rates[code]}"></div>`).join("")}</div>
       <label for="bs-cp">Who pays for joint sessions</label><select id="bs-cp">${["A", "B"].map((w) => `<option value="${w}" ${b.couplePayer === w ? "selected" : ""}>${esc(nameOf(w))}</option>`).join("")}</select>
@@ -1318,7 +1320,7 @@ function pBilling() {
       <label for="in-card">Photo of your insurance card <span class="hint">(optional, front and back)</span></label><input id="in-card" type="file" accept="image/*" multiple>
       <label class="choice"><input type="checkbox" id="in-consent" ${ins?.consent ? "checked" : ""}><span>${net ? `I authorize ${esc(S.practice.name)} to bill my insurance for my sessions, share the information my insurer needs to process claims, and have insurance payments sent directly to the practice. I understand I'm responsible for any copay, deductible or amount my insurance doesn't cover.` : `I authorize ${esc(S.practice.name)} to put my insurance details on my superbills. I understand I pay for sessions myself and send the superbill to my insurer for any reimbursement.`}</span></label>
       <div class="btn-row">${btn(net ? "Save and check my coverage" : "Save", "ins-save")}${btn("Cancel", "ins-cancel", "", "btn quiet")}</div></div>`;
-  return `<div class="page-head"><h1>Billing & payments</h1><p>Your invoices, superbills, insurance and payments</p></div>${flash()}
+  return `<div class="page-head"><h1>Billing & payments</h1><p>${privatePay() ? "Your invoices and payments" : "Your invoices, superbills, insurance and payments"}</p></div>${flash()}
     <div class="card ${bal > 0 ? "tint" : ""}"><div class="row between"><div><small class="muted">Balance due</small><h2 style="margin:2px 0">${money(bal)}</h2>${c.autopay && c.card ? "<small class='muted'>AutoPay is on: new invoices are charged to your card automatically.</small>" : ""}</div>
       ${bal > 0 && !view.payOpen ? btn("Pay now", "pay-open", "", "btn big") : ""}</div>
       ${view.payOpen ? `<hr><h3>Pay your balance</h3>
@@ -1333,7 +1335,7 @@ function pBilling() {
     <div class="card"><p style="margin-top:0">Because you pay for sessions yourself, the law gives you the right to an estimate of what your care is expected to cost. ${c.slide ? `Your fees include a ${c.slide}% sliding-scale reduction.` : ""}</p>${gfeTable(c.gfe)}
       ${c.gfe.ack ? `<p class="muted"><small>You confirmed you received this on ${fmtDate(c.gfe.ack)}.</small></p>` : `<div class="btn-row">${btn("I received this estimate", "gfe-ack")}</div>`}</div>` : ""}
 
-    ${!net ? `<h2>Superbills</h2>
+    ${!net && !privatePay() ? `<h2>Superbills</h2>
     <div class="card"><p style="margin-top:0">Your counselor is out-of-network. Each month you get one superbill with that month's sessions and billing codes. Send it to your insurance company to ask them to pay you back.</p>
       ${months.length ? `<ul class="list">${months.map((k) => `<li class="row between"><span><strong>${monthName(k)}</strong><br><small class="muted">${mine.filter((it) => monthKey(it.date) === k).length} session(s)</small></span>${btn("Open superbill", "superbill", `data-id="${w}|${k}"`, "btn secondary")}</li>`).join("")}</ul>` : '<p class="muted">No sessions yet.</p>'}</div>` : ""}
 
@@ -1342,17 +1344,17 @@ function pBilling() {
       <label class="choice"><input type="checkbox" id="autopay" ${c.autopay ? "checked" : ""} data-act="autopay"><span><strong>AutoPay.</strong> Charge this card automatically when a new invoice is created.</span></label>`
       : view.cardOpen ? `${cardFields(true)}<div class="btn-row">${btn("Save card", "card-save")}${btn("Cancel", "card-cancel", "", "btn quiet")}</div>` : `<p class="muted">No card on file.</p>${btn("Add a card", "card-open", "", "btn secondary")}`}</div>
 
-    <h2>Insurance</h2>
+    ${privatePay() ? `<h2>Insurance</h2><div class="card"><p style="margin:0">Your counselor doesn't take insurance. You pay for sessions yourself and get a receipt for each payment. HSA and FSA cards work too.</p></div>` : ""}<div ${privatePay() ? "hidden" : ""}><h2>Insurance</h2>
     ${f ? insForm : `<div class="card">${ins ? `<dl class="kv"><dt>Insurance company</dt><dd>${esc(ins.payer)}</dd><dt>Member ID</dt><dd>${esc(mask(ins.memberId))}</dd><dt>Policyholder</dt><dd>${esc(ins.holder)} (${esc(ins.relation)})</dd>
         ${net ? `<dt>Coverage</dt><dd>${ins.status === "verified" ? `${badge("Active", "ok")} Copay ${money(ins.copay)} per session · deductible left ${money(ins.deductibleLeft)}` : badge("Checking coverage", "warn")}</dd>` : ""}</dl>
         <p class="hint">${net ? "Your counselor bills your insurance for you. You'll get an invoice only for your share (copay or deductible)." : "Your insurance details go on your monthly superbill so your insurer can process your reimbursement."}</p>
         <div class="btn-row">${btn("Update insurance", "ins-open", "", "btn secondary")}${btn("Remove insurance", "ins-remove", "", "btn quiet")}</div>`
-      : `<p>No insurance on file. ${net ? "Add it and your counselor can bill your insurance for you." : "Add it so your details are filled in on your superbills."}</p>${btn("＋ Add insurance", "ins-open")}`}</div>`}
+      : `<p>No insurance on file. ${net ? "Add it and your counselor can bill your insurance for you." : "Add it so your details are filled in on your superbills."}</p>${btn("＋ Add insurance", "ins-open")}`}</div>`}</div>
 
     <h2>Your sessions</h2>
     <div class="card">${mine.length ? `<ul class="list">${mine.map((it) => { const cl = claimFor(it);
       const st = cl ? (cl.status === "Paid" ? `Insurance paid ${money(it.insPaid)} · your share ${money(cl.clientResp)}` : cl.status === "Deductible" ? `Applied to your deductible · your share ${money(cl.clientResp)}` : cl.status === "Denied" ? "Insurance didn't cover this. Your counselor will follow up." : "Sent to your insurance, waiting for a reply")
-        : net && bc(w).type === "insurance" && !b.invoices.some((i) => i.itemId === it.id) ? "Being prepared for your insurance" : "Billed to you · on your monthly superbill";
+        : net && bc(w).type === "insurance" && !b.invoices.some((i) => i.itemId === it.id) ? "Being prepared for your insurance" : (privatePay() ? "Billed to you" : "Billed to you · on your monthly superbill");
       return `<li><strong>${fmtDate(it.date)}</strong> · ${esc(svcLabel(it))} · ${money(it.fee)}<br><small class="muted">${esc(st)}</small></li>`; }).join("")}</ul>
       ${S.billing.couplePayer !== w ? `<p class="hint">Joint sessions are billed to ${esc(nameOf(S.billing.couplePayer))}.</p>` : ""}` : '<p class="muted">No sessions billed yet.</p>'}</div>
 
@@ -1482,7 +1484,7 @@ function billingAct(a, el) {
     case "bill-settings": {
       const v = (id) => document.getElementById(id).value.trim(), p = b.provider;
       p.name = v("bs-name"); p.npi = v("bs-npi").replace(/\D/g, ""); p.taxId = v("bs-tax"); p.license = v("bs-lic"); p.network = v("bs-net"); b.couplePayer = v("bs-cp");
-      b.monthlySuperbills = document.getElementById("bs-monthly").checked;
+      b.monthlySuperbills = document.getElementById("bs-monthly").checked; readInsFormatSettings(b);
       Object.keys(CPT).forEach((code) => { b.rates[code] = Math.max(0, +v("bs-fee-" + code) || 0); });
       log("billing.settings_saved"); say("ok", "Billing settings saved. New fees apply to sessions completed from now on."); return true;
     }

@@ -151,6 +151,7 @@ function todoTile() {
 
 /* ---------- actions. Returns null if the action isn't ours. */
 function autoAct(a, el) {
+  if (a.startsWith("ins-rec")) return insRecAct(a, el);
   const A = A_();
   const readBuilder = () => {
     const v = view.autoNew; v.name = document.getElementById("an-name").value; v.trigger = document.getElementById("an-trigger").value;
@@ -199,6 +200,64 @@ function autoAct(a, el) {
       window.postMessage({ source: "counseling-companion", type: "note", text, label: `${S.couple} note`, sections: {} }, location.origin);
       say("ok", "Sent. If the extension is installed, right-click your EHR's note box and choose Insert Counseling Companion note. (Nothing happens if it isn't installed.)"); return true;
     }
+  }
+  return null;
+}
+
+/* ---------- insurance records: each insurer gets notes in the format the therapist chooses */
+const INS_FORMATS = () => Object.entries(NOTE_FORMATS).filter(([k]) => k !== "intake");
+const insFmtFor = (payer) => { const b = B_(); return (b.payerFormats || {})[payer] || b.insNoteFormat || S.noteFormat || "soap"; };
+function insFormatSettings(b) {
+  if (privatePay()) return "";
+  const opts = (sel, withDefault) => (withDefault ? `<option value="">Same as above</option>` : "") + INS_FORMATS().map(([k, f]) => `<option value="${k}" ${sel === k ? "selected" : ""}>${f.name}</option>`).join("");
+  const payers = [...new Set(["A", "B"].map((w) => bc(w).ins?.payer).filter(Boolean).concat(Object.keys(b.payerFormats || {})))];
+  return `<h3>Notes for insurance</h3>
+    <p class="hint" style="margin-top:0">When an insurer asks for records, for a review, more sessions or an audit, the note is sent in this format. You can still write in any format day to day.</p>
+    <label for="bs-insfmt">Note format for insurance</label><select id="bs-insfmt">${opts(b.insNoteFormat || S.noteFormat || "soap")}</select>
+    ${payers.length ? `<details style="margin-top:8px"><summary>A different format for one insurer</summary><div class="cols">${payers.map((py, i) => `<div><label for="bs-pf-${i}">${esc(py)}</label><select id="bs-pf-${i}" data-payer="${esc(py)}">${opts((b.payerFormats || {})[py] || "", true)}</select></div>`).join("")}</div></details>` : ""}`;
+}
+function readInsFormatSettings(b) {
+  const f = document.getElementById("bs-insfmt"); if (!f) return;
+  b.insNoteFormat = f.value; b.payerFormats = {};
+  document.querySelectorAll("[id^=bs-pf-]").forEach((el) => { if (el.value) b.payerFormats[el.dataset.payer] = el.value; });
+}
+function sessionForItem(it) {
+  const want = it.kind === "joint" ? "joint" : "individual", d = dayKey(it.date);
+  const same = S.sessions.filter((s) => s.type === want && s.date <= d).sort((a, b) => b.date.localeCompare(a.date));
+  return same.find((s) => s.date === d) || same[0] || null;
+}
+function insRecordText(c, fmt) {
+  const b = B_(), it = itemById(c.itemId), s = sessionForItem(it), p = b.provider;
+  const signed = (b.insRecords || {})[c.id + ":" + fmt]; if (signed) return { text: signed.text, signed };
+  const head = `Clinical record for ${c.payer}\nPatient: ${nameOf(it.client)} · Member ${mask(c.memberId || "")}\nDate of service: ${fmtDate(it.date)} · ${codeLabel(it)} · Diagnosis ${c.dx || "—"} · ${it.minutes} minutes\nProvider: ${p.name || S.practice.counselor} · NPI ${p.npi || "—"} · ${p.license || ""}\n\n`;
+  if (!s) return { text: head + "No session note found for this date.", missing: true };
+  const sum = latestSummary(s.id, true) || draftOrApproved(s.id);
+  const saved = T_().savedNotes[s.id + ":" + fmt];
+  const body = saved ? saved.text : sum ? noteText(fmt, s, sum) : "This session doesn't have a note yet. Write and save the note before sending records.";
+  return { text: head + body.replace(/^.*AI draft for clinician review.*\n/m, ""), draft: !saved, missing: !sum };
+}
+function insRecordPanel(c) {
+  const fmt = view.recFmt?.[c.id] || insFmtFor(c.payer), r = insRecordText(c, fmt);
+  return `<tr><td colspan="9"><div class="card tint" style="margin:6px 0">
+    <div class="row between"><h3 style="margin:0">Records for ${esc(c.payer)}</h3>${r.signed ? badge("Signed " + fmtDate(r.signed.at), "ok") : badge(r.missing ? "No note yet" : "Review before signing", "warn")}</div>
+    <p class="hint">Only send records when the insurer asks. This is the progress note only. Transcripts, journals, session summaries and private psychotherapy notes are never included.</p>
+    <div class="row" role="group" aria-label="Format for this insurer" style="gap:6px;margin:8px 0">${INS_FORMATS().map(([k, f]) => `<button type="button" class="btn ${k === fmt ? "" : "secondary"}" data-act="ins-rec-fmt" data-id="${c.id}" data-v="${k}" aria-pressed="${k === fmt}">${f.name}</button>`).join("")}</div>
+    <p class="hint" style="margin-top:0">${esc(c.payer)} gets ${NOTE_FORMATS[fmt].name} notes${(B_().payerFormats || {})[c.payer] ? " (set for this insurer)" : ""}. Change the default in Billing settings.</p>
+    <label for="rec-text-${c.id}">Note to send</label><textarea id="rec-text-${c.id}" rows="12" ${r.signed ? "readonly" : ""}>${esc(r.text)}</textarea>
+    <div class="btn-row">${r.signed ? "" : btn("Sign this record", "ins-rec-sign", `data-id="${c.id}" data-fmt="${fmt}"`)}${btn("Download", "ins-rec-dl", `data-id="${c.id}"`, "btn secondary")}${btn("Copy", "ins-rec-copy", `data-id="${c.id}"`, "btn quiet")}</div>
+    <p class="hint">Demo: nothing is sent. With a real account you'd upload it to the insurer's portal or send it through the claims connection.</p></div></td></tr>`;
+}
+function insRecAct(a, el) {
+  const b = B_(), id = el.dataset.id;
+  switch (a) {
+    case "ins-rec": view.recClaim = view.recClaim === id ? null : id; return "render";
+    case "ins-rec-fmt": (view.recFmt ??= {})[id] = el.dataset.v; return "render";
+    case "ins-rec-sign": { const t = document.getElementById("rec-text-" + id).value.trim(); if (!t) { say("danger", "The record is empty."); return "render"; }
+      if (/doesn't have a note yet|No session note found/.test(t)) { say("danger", "Write and save the session note first."); return "render"; }
+      (b.insRecords ??= {})[id + ":" + el.dataset.fmt] = { text: t, at: iso(Date.now()) }; log("billing.records_signed"); say("ok", `${NOTE_FORMATS[el.dataset.fmt].name} record signed for ${id}.`); return true; }
+    case "ins-rec-dl": { const t = document.getElementById("rec-text-" + id).value, u = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
+      const x = document.createElement("a"); x.href = u; x.download = `record-${id}.txt`; x.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); return "keep"; }
+    case "ins-rec-copy": navigator.clipboard?.writeText(document.getElementById("rec-text-" + id).value); say("ok", "Copied."); return "render";
   }
   return null;
 }
