@@ -16,7 +16,16 @@ NAV_FEATURES = [("features.html", "All features", "The whole platform on one pag
                 ("between-sessions.html", "Between-session care", "Exercises, check-ins and the patient app"),
                 ("couples.html", "Couples and families", "Built for two partners from day one"),
                 ("operations.html", "Practice operations", "Scheduling, reminders, reports, settings"),
-                ("telehealth.html", "Telehealth", "Video, phone and live chat sessions")]
+                ("telehealth.html", "Telehealth", "Video, phone and live chat sessions"),
+                ("insurance.html", "Insurance and payments", "Claims, cards, Apple Pay, HSA and FSA")]
+NAV_WHO = [("couples.html", "Couples and family therapists", "Two partners, one case, separate privacy"),
+           ("practices.html#solo", "Solo private practice", "Everything in one place from $59"),
+           ("practices.html#new", "New and pre-licensed", "Start clean while you build a caseload"),
+           ("practices.html#group", "Group practices", "Custom pricing for teams"),
+           ("telehealth.html", "Telehealth-only practices", "Video, phone and chat sessions")]
+NAV_TOOLS = [("policy-tracker.html", "Policy Tracker", "Federal rules and bills that affect therapists"),
+             ("library.html", "Activity library preview", "Browse all 403 exercises and worksheets"),
+             ("compare.html#costs", "Software cost comparison", "Published prices, side by side")]
 NAV_MORE = [("practices.html", "Solo and group practices"), ("migration.html", "Switching to us"), ("security.html", "Privacy and safety"),
             ("about.html", "About"), ("founding.html", "Founding therapists"), ("contact.html", "Contact")]
 
@@ -73,23 +82,25 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 
 def header(active):
     feat = "".join(f'<a href="{h}"><strong>{e(t)}</strong><small>{e(s)}</small></a>' for h, t, s in NAV_FEATURES)
-    more = "".join(f'<a href="{h}">{e(t)}</a>' for h, t in NAV_MORE)
+    who = "".join(f'<a href="{h}"><strong>{e(t)}</strong><small>{e(x)}</small></a>' for h, t, x in NAV_WHO)
+    tools = "".join(f'<a href="{h}"><strong>{e(t)}</strong><small>{e(x)}</small></a>' for h, t, x in NAV_TOOLS)
     def a(h, t): return f'<a href="{h}"{" aria-current=page" if active == h else ""}>{e(t)}</a>'
     return f"""<div class="notice-band">{e(BRAND)} is in development. The demo portal uses fictional data only.</div>
 <header class="site-header"><div class="inner">
   <a class="logo" href="index.html"><img src="icon.png" alt="">{e(BRAND)}</a>
   <nav aria-label="Main">
-    <details class="menu"><summary>Features</summary><div class="drop">{feat}</div></details>
-    {a("insurance.html", "Insurance")}{a("compare.html", "Compare")}{a("policy-tracker.html", "Policy Tracker")}{a("pricing.html", "Pricing")}
-    <details class="menu"><summary>More</summary><div class="drop">{more}</div></details>
+    <details class="menu"><summary>Who it's for</summary><div class="drop">{who}</div></details>
+    <details class="menu"><summary>Platform</summary><div class="drop">{feat}</div></details>
+    <details class="menu"><summary>Free tools</summary><div class="drop">{tools}</div></details>
+    {a("pricing.html", "Pricing")}{a("compare.html", "Why switch")}
   </nav>
-  <div class="hdr-actions"><a class="btn secondary" href="{PORTAL}">Sign in</a><a class="btn" href="contact.html#demo">Book a demo</a></div>
+  <div class="hdr-actions"><a class="btn secondary" href="{PORTAL}">Sign in</a><a class="btn" href="founding.html">Get early access</a></div>
 </div></header>"""
 
 def footer():
     cols = [("Product", [(h, t) for h, t, _ in NAV_FEATURES] + [("insurance.html", "Insurance and billing")]),
             ("Practice", [("pricing.html", "Pricing"), ("practices.html", "Solo and group"), ("migration.html", "Switching to us"), ("security.html", "Privacy and safety"), ("policy-tracker.html", "Policy Tracker")]),
-            ("Compare", [("compare.html", "How we compare"), ("compare.html#checklist", "Software checklist")]),
+            ("Free tools", [("policy-tracker.html", "Policy Tracker"), ("library.html", "Activity library preview"), ("compare.html#costs", "Cost comparison"), ("compare.html#checklist", "Software checklist")]),
             ("Company", [("about.html", "About"), ("founding.html", "Founding therapists"), ("contact.html", "Contact"), ("contact.html#demo", "Book a demo"), (PORTAL, "Sign in")])]
     body = "".join(f'<div><h4>{e(t)}</h4><ul>{"".join(f"<li><a href={chr(34)}{h}{chr(34)}>{e(x)}</a></li>" for h, x in links)}</ul></div>' for t, links in cols)
     return f"""<footer class="site-footer"><div class="inner">
@@ -152,8 +163,8 @@ PLANS = [("Light", "$59", "Up to 20 patients a week", "Part-time therapists"), (
 # ---------- pages
 page("index.html", "Practice software built around the work between sessions",
      "One platform for therapists and their patients: sessions, notes, billing and a 403-activity library of exercises patients do during the week. Built with couples in mind.",
-     hero("One platform for your practice and your patients",
-          "Therapy doesn't stop when the session ends. Neither should your software.",
+     hero("For couples, family and individual therapists",
+          "The practice software that follows your patients home.",
           f"{BRAND} brings scheduling, notes, billing and telehealth together with the part most systems skip: the exercises, check-ins and couple work your patients do during the week.",
           "counselor-home")
      + section("Why therapists look at us", "Everything a practice needs, plus the week in between.", "",
@@ -307,7 +318,7 @@ page("insurance.html", "Insurance and payments", "Eligibility checks, claims thr
      + cta())
 
 page("practices.html", "Solo and group practices", "Plans for solo therapists today, with group practice features on the way.",
-     hero("Solo and group practices", "Built for the solo therapist first, and growing with your practice.", "Every plan is for one therapist and includes every feature. Group practices can contact us for a custom price.", buttons=True)
+     '<span id="solo"></span><span id="new"></span><span id="group"></span>' + hero("Solo and group practices", "Built for the solo therapist first, and growing with your practice.", "Every plan is for one therapist and includes every feature. Group practices can contact us for a custom price.", buttons=True)
      + section("Who it's for", "Choose what sounds like you.", "", cards([
         ("New and pre-licensed therapists", "A clean setup from the start, with supervision tools on the way."),
         ("Solo private practice", "Care, billing and the patient app in one place, from $59 a month."),
@@ -338,32 +349,52 @@ page("pricing.html", "Pricing", "Simple pricing for therapists: Light $59, Stand
         ("Can I cancel?", "Month to month. Cancel any time and export all your data.")]))
      + cta())
 
-page("compare.html", "How we compare", "How our platform compares on price, couples tools and between-session care, plus a checklist to use with any practice software.",
-     hero("How we compare", "Choosing practice software? Ask every company the same questions.", "Here's where we're different, and a checklist you can use with any company, including us.", buttons=False)
-     + section("Where we're different", "What we focus on.", "", cards([
-        ("Lower price, everything included", "$59 to $119 a month for one therapist, with every feature on every plan."),
-        ("Built for couples", "Two partners per case, separate privacy and a couple space."),
-        ("A real activity library", "403 activities and 8 programs, more than half of them weekly exercises."),
-        ("Measurement built in", "PHQ-9, GAD-7, PCL-5 and AUDIT-C with charts."),
-        ("Patient support between sessions", "Reminders, guided audio and a Help me right now button."),
-        ("AI only if you want it", "Off unless you turn it on for a patient; never a diagnosis.")]))
-     + section("Software checklist", "Questions to ask any company.", "Use the same fictional patient with every company you try, and check the answers yourself.", '<div class="table-wrap"><table class="compare-table" id="checklist"><thead><tr><th>Question</th><th>Our answer</th></tr></thead><tbody>' + "".join(f"<tr><td>{e(q)}</td><td>{e(a)}</td></tr>" for q, a in [
-        ("What's the full monthly price for my setup, including add-ons?", "$59, $89 or $119. No add-ons."),
+COSTS = [('SimplePractice', '$49, $79 or $99 a month', 'AI notes +$35/mo (or AI assistant bundle +$59/mo); optional insurance service $1.79 per claim', 'https://www.simplepractice.com/pricing/'), ('TherapyNotes', 'Solo and group plans (see their site)', 'AI notes +$40/mo; premium telehealth +$15/mo; 25¢ per e-claim, 14¢ per eligibility check, 14¢ per text reminder', 'https://www.therapynotes.com/pricing/'), ('Jane', '$59 (20 appointments a month), $79 or $99 a month', 'AI scribe, group telehealth and insurance billing are add-ons', 'https://jane.app/pricing'), ('Blueprint', 'All-in-one EHR $129 a month', 'Also sold as AI added to another EHR', 'https://www.blueprint.ai/pricing')]
+page("compare.html", "Why switch", "Why therapists switch: everything included from $59 a month, couples tools, a 403-activity library, and published competitor prices side by side.",
+     hero("Why switch", "Stop paying extra for the features you actually use.", "Most practice software starts cheap and adds fees for AI notes, telehealth upgrades, claims and reminders. Every feature we offer is included in one price.", buttons=False)
+     + section("Price", "Published prices, side by side.", "Taken from each company's own pricing page on December 25, 2026, without limited-time promotions. Prices change, so check their current pages.",
+        '<div class="table-wrap" id="costs"><table class="compare-table"><thead><tr><th>Company</th><th>Monthly plans (one clinician)</th><th>Common extra charges</th></tr></thead><tbody>'
+        + '<tr style="background:var(--sage-soft)"><td><strong>' + e(BRAND) + '</strong></td><td>$59, $89 or $119 a month, by weekly caseload</td><td>None. AI notes, telehealth, claims, eligibility checks and reminders are included. Card processor fee only.</td></tr>'
+        + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
+        + '</tbody></table></div>', "alt")
+     + section("What's different", "Built for the work other systems skip.", "", cards([
+        ("Couples are a first-class case", "Two partners, joint and individual sessions, and separate privacy for each partner."),
+        ("A real activity library", "403 activities and 8 programs, more than half of them exercises to do during the week."),
+        ("Patients get support between sessions", "Private reminders, guided audio, and a Help me right now button with crisis numbers always shown."),
+        ("Measurement built in", "PHQ-9, GAD-7, PCL-5, AUDIT-C and a relationship check-in, charted over time."),
+        ("AI only if you want it", "Off unless you turn it on for a patient. AI drafts are labeled and are never a diagnosis."),
+        ("Leave any time", "Month to month, and you can export all your data whenever you like.")]))
+     + section("Checklist", "Questions to ask any company, including us.", "Use the same fictional patient with every company you try.", '<div class="table-wrap"><table class="compare-table" id="checklist"><thead><tr><th>Question</th><th>Our answer</th></tr></thead><tbody>' + "".join(f"<tr><td>{e(q)}</td><td>{e(x)}</td></tr>" for q, x in [
+        ("What's the full monthly price for my setup, with add-ons and per-claim fees?", "$59, $89 or $119. No add-ons, no per-claim fees."),
         ("Can I run joint and individual sessions for a couple in one case?", "Yes."),
-        ("Can each partner keep some answers private?", "Yes, per answer."),
+        ("Can each partner keep some answers private?", "Yes, answer by answer."),
         ("Is there a library of exercises patients do during the week?", "Yes: 403 activities and 8 programs."),
         ("Which standard questionnaires are built in?", "PHQ-9, GAD-7, PCL-5, AUDIT-C and a relationship check-in."),
         ("Are sessions recorded? Can I turn AI off?", "Only if you turn it on for that patient. Off is always available."),
-        ("Can I check eligibility and send claims?", "Yes, through the Stedi clearinghouse."),
-        ("Phone, video and chat sessions?", "All three."),
-        ("Is there a signed BAA and an outside HIPAA review?", "Planned before launch with real patient data. Ask us for status."),
-        ("Can I export everything if I leave?", "Yes, any time.")]) + "</tbody></table></div>", "alt")
-     + '<div class="inner" style="padding:20px"><p class="hint">Other companies\' prices and features change often. Check their current websites rather than relying on any comparison, including ours.</p></div>'
+        ("Is there a signed BAA and an outside HIPAA review?", "Planned before launch with real patient data. Ask us for the current status."),
+        ("Can I export everything if I leave?", "Yes, at any time.")]) + "</tbody></table></div>", "alt")
      + cta())
 
 page("policy-tracker.html", "Policy Tracker", "A free tracker of federal rules and bills that affect therapists: telehealth, Medicare payment, parity, privacy and substance use. Every item links to its official source.",
      hero("Free tool for therapists", "Policy Tracker", "Federal rules and bills that can change how you practice and get paid, pulled from official government sources and sorted by topic. Free, no sign-up.", buttons=False)
      + PT_BODY)
+
+LIB_SCRIPTS = "".join(f'<script src="{x}"></script>' for x in ["worksheets.js"] + [f"worksheets/{n}.js" for n in ["marriage", "marriage-exercises", "depression", "anxiety", "ptsd", "adhd", "substance", "other-exercises", "samhsa"]])
+page("library.html", "Activity library preview", "Browse all 403 therapy exercises and worksheets by condition: marriage and couples, depression, anxiety, PTSD, ADHD, drug use, alcohol and more.",
+     hero("Free preview", "Browse the activity library.", "All 403 activities, by condition and type. Therapists assign them, print them or turn them into a program in the portal, where the full steps and check-in questions live.", buttons=False)
+     + """<section class="site-section" style="padding-top:10px"><div class="inner">
+  <div class="card" style="padding:20px"><div class="grid">
+    <div><label for="l-q">Search</label><input id="l-q" type="text" placeholder="e.g. listening, cravings, sleep"></div>
+    <div><label for="l-cat">Condition or topic</label><select id="l-cat"><option value="">All</option></select></div>
+    <div><label for="l-kind">Type</label><select id="l-kind"><option value="">Exercises and worksheets</option><option>Exercise</option><option>Worksheet</option></select></div></div></div>
+  <p id="l-count" class="muted" style="margin:16px 0 8px"></p><div class="card-grid" id="l-list"></div>
+  <div class="btn-row"><button type="button" class="btn secondary" id="l-more" hidden>Show more</button><a class="btn" href="app.html">See the full library in the demo</a></div>
+  <p class="hint">Written for us from widely used techniques, plus some adapted from free public-domain SAMHSA handouts, credited on each one. They support a therapist's care and aren't treatment on their own. Not yet reviewed by a licensed clinician.</p>
+</div></section>""" + LIB_SCRIPTS + """<script>(()=>{const W=window.WORKSHEETS||[],$=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let n=36;
+[...new Set(W.map(w=>w.category))].sort().forEach(c=>$("#l-cat").insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
+function draw(){const q=$("#l-q").value.trim().toLowerCase(),c=$("#l-cat").value,k=$("#l-kind").value;const L=W.filter(w=>(!c||w.category===c)&&(!k||w.kind===k)&&(!q||(w.title+" "+w.purpose).toLowerCase().includes(q)));
+$("#l-count").textContent=`${L.length} of ${W.length} activities`;$("#l-list").innerHTML=L.slice(0,n).map(w=>`<div class="card"><div class="row" style="gap:6px;margin-bottom:8px"><span class="badge ${w.kind==="Exercise"?"ok":"info"}">${esc(w.kind)}</span><span class="badge">${esc(w.category)}</span>${w.often?`<span class="badge warn">${esc(w.often)}</span>`:""}</div><h3>${esc(w.title)}</h3><p>${esc(w.purpose)}</p></div>`).join("");$("#l-more").hidden=L.length<=n;}
+["#l-q","#l-cat","#l-kind"].forEach(s=>$(s).addEventListener(s==="#l-q"?"input":"change",()=>{n=36;draw();}));$("#l-more").addEventListener("click",()=>{n+=36;draw();});draw();})();</script>""")
 
 page("security.html", "Privacy and safety", "How we protect patient information, what we never do, and where we are on HIPAA, stated honestly.",
      hero("Privacy and safety", "Privacy decisions are built into every screen.", "Here's how we protect information today, what we'll never do, and what still has to happen before real patient data.", buttons=False)
