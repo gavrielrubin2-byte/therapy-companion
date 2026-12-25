@@ -1012,7 +1012,6 @@ page("index.html", "Practice software that keeps going after the session",
      chero("Counseling software for therapists and the people they help",
            "Your patients spend one hour with you and 167 without you.",
            f"{BRAND} handles the running of your practice, and gives patients something real to work on between appointments, with couples built in from the start.", img="counselor-home")
-     + section("Watch", "A one-minute tour.", "Automations, check-ins, group sessions and the patient side, in the demo with made-up patients. Captions are on screen, with calm background music.", '<div class="tour"><video controls preload="none" playsinline poster="media/demo-tour.jpg" width="1280" height="720"><source src="media/demo-tour.mp4" type="video/mp4">Your browser can\'t play this video. <a href="app.html">Open the demo instead.</a></video></div>')
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
        '<div><strong>One price, nothing extra</strong><p>AI notes, video, claims and reminders come with every plan. No add-ons.</p></div>'
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
