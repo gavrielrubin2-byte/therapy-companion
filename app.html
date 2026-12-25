@@ -517,6 +517,7 @@ function cHome() {
       <button type="button" class="tile as-button" data-act="nav" data-tab="summaries"><strong>${drafts.length} sessions</strong><span>not yet approved</span></button>
       <button type="button" class="tile as-button" data-act="nav" data-tab="activities"><strong>${proposals.length} proposed activities</strong><span>awaiting your review</span></button>
       ${counselorCareTile()}
+      ${typeof todoTile === "function" ? todoTile() : ""}
       <button type="button" class="tile as-button" data-act="tool" data-id="waiting"><strong>Waiting room ${T_().waiting.length ? badge(T_().waiting.length + " waiting", "warn") : ""}</strong><span>Start a video visit when a patient checks in</span></button>
       <button type="button" class="tile as-button" data-act="tool" data-id="prep"><strong>Prep for next session</strong><span>${(() => { const n = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date()).sort((x, y) => x.when.localeCompare(y.when))[0]; return n ? "Next: " + fmtDT(n.when) : "Plan, goals, homework and scores"; })()}</span></button>
       <button type="button" class="tile as-button" data-act="tool" data-id="apps"><strong>Tools</strong><span>Progress notes, transcript, whiteboard, timer, fax and more</span></button>
@@ -1886,7 +1887,7 @@ function careAct(a, el) {
     case "mq-submit": {
       const m = MEASURES[el.dataset.id], ans = m.items.map((_, i) => m.scale ? +document.getElementById(`mq-${m.id}-${i}`).value : +(document.querySelector(`input[name="mq-${m.id}-${i}"]:checked`)?.value ?? -1));
       if (ans.some((x) => x < 0)) { say("danger", "Please answer every question."); return true; }
-      const r = { id: uid(), who: me, m: m.id, ans, score: scoreOf(m, ans), at: iso(Date.now()) }; c.results.push(r); view.measure = null; log("checkin.submitted");
+      const r = { id: uid(), who: me, m: m.id, ans, score: scoreOf(m, ans), at: iso(Date.now()) }; c.results.push(r); view.measure = null; log("checkin.submitted"); if (typeof checkinChanged === "function") checkinChanged(r);
       if (m.id === "phq9" && ans[8] > 0) { notify("c", "safety", `${nameOf(me)}'s check-in has an answer that needs your attention.`);
         say("warn", "Thank you for answering honestly. Your counselor will follow up with you. If you're thinking about hurting yourself, you can call or text 988 any time to reach the Suicide & Crisis Lifeline. If you are in immediate danger, call 911."); return true; }
       notify("c", "completions", `${nameOf(me)} completed a check-in.`);
@@ -1934,7 +1935,7 @@ function pricingPage() {
     <div class="grid">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
-    <section class="card"><h2 style="margin-top:0">Every plan includes everything</h2><p style="margin:0">Patient portal, scheduling and calendar sync, text and email reminders, video sessions, AI progress notes and transcription, check-in scales, insurance eligibility checks and claims, card payments and AutoPay, QuickBooks and Square links, e-signatures and secure messaging. The plans differ only in how many patients you see. No add-ons, no setup fees, no per-claim or per-note charges.</p></section>
+    <section class="card"><h2 style="margin-top:0">Light, Standard and Full include everything</h2><p style="margin:0">Patient portal, scheduling and calendar sync, text and email reminders, video sessions, AI progress notes and transcription, check-in scales, insurance eligibility checks and claims, card payments and AutoPay, QuickBooks and Square links, e-signatures and secure messaging. The plans differ only in how many patients you see. No add-ons, no setup fees, no per-claim or per-note charges.</p></section>
     <section class="card"><h2 style="margin-top:0">Group practice, or more than 50 a week?</h2><p style="margin:0">Every plan is for one therapist. If you have several therapists or see more than 50 patients a week, contact us directly and we'll work out a price together.</p></section>
     <section class="card"><h2 style="margin-top:0">Founding therapists</h2><p style="margin:0">The first 25 therapists to join keep their plan's price for life.</p></section>
     <section class="card"><h2 style="margin-top:0">Every plan</h2><ul>
@@ -2148,6 +2149,7 @@ async function runPipeline(s) {
 async function act(el) {
   const a = el.dataset.act, s = view.page === "session" ? sessionById(view.id) : null;
   const comp = typeof companionAct === "function" ? companionAct(a, el) : null; if (comp !== null) { if (comp === "keep") { save(); render(); } else if (comp) { save(); render(); window.scrollTo(0, 0); } return; }
+  const auto = typeof autoAct === "function" ? autoAct(a, el) : null; if (auto !== null) { if (auto === "render") render(); else if (auto) { save(); render(); } return; }
   const cared = careAct(a, el); if (cared !== null) { if (cared) { save(); render(); window.scrollTo(0, 0); } return; }
   const billed = billingAct(a, el); if (billed !== null) { if (billed === "keep") { save(); render(); return; } if (billed) { save(); render(); window.scrollTo(0, 0); } return; }
   const tooled = toolsAct(a, el); if (tooled !== null) { if (tooled === "render") render(); else if (tooled) { save(); render(); if (!["note-fmt", "note-shape", "call-chat", "card-draw", "save-note", "reset-note"].includes(a)) window.scrollTo(0, 0); } return; }
@@ -3167,5 +3169,6 @@ updatePill();
 })();
 </script>
 <script src="companion.js"></script>
+<script src="portal-auto.js"></script>
 
 </body></html>

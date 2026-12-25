@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Counseling Companion: Insert Note",
+  "version": "0.1.0",
+  "description": "Put a note you signed in Counseling Companion into the note box of the EHR you already use. Right-click a text box and choose a section.",
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Counseling Companion",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gavrielrubin2-byte.github.io/therapy-companion/app.html*",
+        "http://localhost/*"
+      ],
+      "js": [
+        "portal-bridge.js"
+      ]
+    }
+  ]
+}

@@ -216,6 +216,8 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .tab-pane[hidden]{display:none}.tab-pane .shot img{width:100%;display:block;border-radius:18px;border:1px solid var(--border);box-shadow:0 20px 50px #0002}
 @keyframes tabIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:820px){.tab-pane{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.tab-pane{animation:none}}
+.support-band{background:var(--sage-soft)}.support-in{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.support-in>div:nth-child(2){flex:1;min-width:240px}.support-in h2{margin:0 0 6px}.support-in p{margin:0}.support-in>:first-child{width:56px;height:56px}
+.tour video{width:100%;height:auto;display:block;border-radius:20px;border:1px solid var(--border);box-shadow:0 24px 60px #0002;background:#000}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0}
 .chooser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0 14px}
 .chooser label{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0;background:var(--surface)}
@@ -235,9 +237,9 @@ MENU = [
                      ("switching.html", "box", "Switching to us", "Bring your records with you")]),
      ("Run your practice", [("notes.html", "note", "Notes and AI drafts", "SOAP, DAP, BIRP or your own"), ("scheduling.html", "cal", "Scheduling and reminders", "Booking, forms, secure messages"),
                             ("video.html", "video", "Video, phone and chat", "No app for patients to install"), ("insurance.html", "shield", "Insurance billing", "Coverage checks, claims, payments"),
-                            ("payments.html", "card", "Payments", "Cards, AutoPay and superbills"), ("outcomes.html", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted")]),
+                            ("payments.html", "card", "Payments", "Cards, AutoPay and superbills"), ("outcomes.html", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted"), ("automations.html", "arrow", "Automations", "Rules that do routine steps for you")]),
      ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "403 exercises and worksheets"),
-                                    ("for-couples.html", "heart", "Couples tools", "Two partners, one case"), ("for-group.html", "users", "Team management", "Roles and practice-wide defaults"),
+                                    ("for-couples.html", "heart", "Couples tools", "Two partners, one case"), ("group-therapy.html", "users", "Group therapy", "2 to 15 patients, one bill each"),
                                     ("privacy.html", "lock", "Privacy and security", "Our honest HIPAA status")]),
   ], ("compare.html", "See how our price compares")),
   ("Pricing", "pricing.html"),
@@ -267,8 +269,8 @@ def header(active):
 
 def footer():
     cols = [("Explore", [("pricing.html", "Pricing"), ("compare.html", "Price comparison"), ("policy-watch.html", "Policy Watch"), ("faq.html", "FAQs"), (PORTAL, "Try the demo")]),
-            ("Run your practice", [("scheduling.html", "Scheduling"), ("insurance.html", "Insurance billing"), ("payments.html", "Payments"), ("video.html", "Video, phone and chat")]),
-            ("Clinical work", [("notes.html", "Notes and AI drafts"), ("outcomes.html", "Check-ins and outcomes"), ("activity-library.html", "Activity library")]),
+            ("Run your practice", [("automations.html", "Automations"), ("scheduling.html", "Scheduling"), ("insurance.html", "Insurance billing"), ("payments.html", "Payments"), ("video.html", "Video, phone and chat")]),
+            ("Clinical work", [("notes.html", "Notes and AI drafts"), ("outcomes.html", "Check-ins and outcomes"), ("group-therapy.html", "Group therapy"), ("activity-library.html", "Activity library")]),
             ("Patients", [("patients.html", "Patient portal"), ("for-couples.html", "Couples tools"), ("privacy.html", "Privacy and security")]),
             ("Who it's for", [("for-new-practices.html", "New practices"), ("for-solo.html", "Solo practices"), ("for-group.html", "Group practices"), ("for-couples.html", "Couples and family"), ("for-telehealth.html", "Telehealth only")]),
             ("Company", [("about.html", "About"), ("contact.html", "Contact"), ("early-access.html", "Early access"), ("switching.html", "Switching guide")])]
@@ -344,13 +346,17 @@ def jump(items):
     return '<div class="jump"><div class="inner">' + "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in items) + '</div></div>'
 
 def cta(h="Click around the demo. It takes five minutes.", p="Every patient in it is made up, so you can try anything."):
-    return section("Try it", h, p, f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="contact.html">Talk to us</a></div>', "dark cta-band")
+    return support() + section("Try it", h, p, f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Open the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a><a class="btn big quiet" href="contact.html">Talk to us</a></div>', "dark cta-band")
 
 def faq(qs):
     return '<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in qs) + "</div>"
 
 PT_BODY = (ROOT / "site-src" / "policy-tracker.html").read_text()
 PLANS = [("Light", "$59", "Up to 20 patients a week", "Part-time therapists"), ("Standard", "$89", "Up to 35 patients a week", "Most therapists"), ("Full", "$119", "Up to 50 patients a week", "A full caseload")]
+
+def support():
+    return f"""<section class="site-section support-band"><div class="inner support-in">{ico("chat")}<div><h2>Real help from a real person.</h2><p>Email or call and talk to the person building it. No ticket queue, no chatbot.</p></div>
+<div class="btn-row" style="margin:0"><a class="btn" href="mailto:{EMAIL}">Email us</a><a class="btn secondary" href="tel:+15512864066">{PHONE}</a></div></div></section>"""
 
 # ---------- cost calculator (idea from Alma's provider savings calculator; our own build and wording)
 def calculator():
@@ -426,6 +432,7 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
      chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
      + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 403-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
+     + section("Keep your current EHR?", "The Notes plan: $29 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice.", calculator())
      + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, worked out from their own published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
@@ -580,6 +587,7 @@ FEATURES = [
           ("lock", "Signed notes lock", "Once signed, a note can't be changed. Corrections are added as dated addenda."),
           ("chart", "Prep before each session", "See last week's homework, check-in scores and anything the patient chose to share, in one view."),
           ("book", "Treatment plans", "Goals and objectives tied to notes and check-in scores."),
+          ("arrow", "Keep your current EHR", "On the Notes plan ($29), our browser extension puts signed notes into the note box of the EHR you already use."),
           ("grad", "Supervisor co-signing (soon)", "Send notes to a supervisor to review and co-sign.")],
    story=("From session to signed note", "Patient 1042, Tuesday 4 p.m.", "Made-up patient who agreed to AI drafts.", [
           ("Session prep", "3:55 p.m.", "Last week's exercise, this week's PHQ-9 and a shared journal entry, on one screen."),
@@ -646,10 +654,12 @@ FEATURES = [
    faqs=[("Who holds the money?", "You do. Payments go into your own Stripe or Square account. We never hold patient money."), ("What does it cost?", "Only the processor's usual fee, about 2.9% + 30¢ a card payment. We add nothing."), ("Can patients pay without an account?", "Yes, from a secure payment page link.")],
    related=["insurance.html", "scheduling.html", "compare.html"]),
  dict(slug="outcomes.html", icon="chart", name="Check-ins and outcomes", short="PHQ-9, GAD-7 and more, charted", img="outcomes",
-   h1="See progress, not just sessions.", lede="Send standard check-ins on the schedule you choose. Scores are calculated and charted over time, side by side for couples.",
+   h1="See progress, not just sessions.", lede="Check-ins go out automatically before sessions, are scored for you and charted over time. If a score moves a lot, you get a note.",
    items=[("chart", "PHQ-9", "Depression check-in, scored automatically."), ("chart", "GAD-7", "Anxiety check-in, scored automatically."),
           ("chart", "PCL-5", "PTSD check-in, scored automatically."), ("chart", "AUDIT-C", "Alcohol use check-in, scored automatically."),
           ("heart", "Relationship check-in", "A short check-in for couples, charted for both partners."),
+          ("bell", "Sent automatically", "Set a rule once, like the day before each session, and check-ins go out on their own."),
+          ("list", "Big changes flagged", "If a score moves a lot (for example 5 points on the PHQ-9), a note lands on your to-do list, labeled as information, not a finding."),
           ("book", "Tied to treatment plans", "Scores sit next to goals, so you can see what's moving."),
           ("shield", "Information, not a diagnosis", "Scores are shown to you as information. They never make a diagnosis.")],
    story=("A patient's first month", "Patient 1042", "Made-up scores.", [
@@ -679,10 +689,49 @@ FEATURES = [
    control=["Which activities each patient gets", "Reminder style and timing", "Whether answers are shared with you, decided by the patient"],
    faqs=[("Can anyone browse the library?", "No. The full library is private and opens after a therapist signs in. The demo shows a small sample."), ("Are these a treatment on their own?", "No. They support a therapist's care. Therapists choose what fits each patient."), ("Can I change an activity?", "Yes. Copy it and edit the wording for your patient.")],
    related=["patients.html", "outcomes.html", "for-couples.html"]),
+ dict(slug="automations.html", icon="arrow", name="Automations", short="Rules that do routine steps for you", img=None,
+   h1="Set it once. It happens every time.", lede="Build rules like \u201cwhen a new patient books, send intake forms\u201d or \u201cthe day before each session, send the PHQ-9\u201d. Nothing runs until you turn a rule on.",
+   items=[("cal", "When something happens", "A new patient, a booking, the hours before or after a session, an unsigned note, a no-show or an unpaid bill."),
+          ("bell", "Private notices to patients", "Emails only say something is waiting and to sign in. Never a name, a diagnosis or what a session was about."),
+          ("chart", "Check-ins sent for you", "Send the PHQ-9, GAD-7, PCL-5, AUDIT-C or the relationship check-in on a schedule."),
+          ("list", "One to-do list", "Rules can add tasks to your list, labeled \u201cPatient 1042\u201d rather than a name."),
+          ("shield", "Starts paused", "New rules do nothing until you turn them on. Pause or delete any rule at any time."),
+          ("lock", "Once, never twice", "Each rule acts once per appointment, patient or bill, and never reaches back to old sessions."),
+          ("book", "Six ready-made rules", "Intake forms, check-ins before sessions, note reminders, practice reminders, no-show follow-up and unpaid bills."),
+          ("note", "Never shares private work", "Journals, transcripts and notes are never sent by a rule.")],
+   story=("A rule at work", "\u201cPHQ-9 the day before each session\u201d", "Made-up patient.", [
+          ("You add the rule", "Monday", "One click from the ready-made list. It starts paused."),
+          ("You turn it on", "Monday", "From now on it covers sessions still ahead."),
+          ("Check-in sent", "Wednesday, 4 p.m.", "Patient 1042 gets \u201cA short check-in is ready.\u201d Nothing more."),
+          ("Patient fills it out", "Wednesday evening", "It's scored for you automatically."),
+          ("A change is flagged", "Wednesday evening", "\u201cPHQ-9 went from 9 to 15\u201d lands on your to-do list, as information for you."),
+          ("Ready for session", "Thursday", "You walk in already knowing what moved.")], [("Emails you sent", "0"), ("Check-ins missed", "0")]),
+   control=["Which rules exist and when they run", "Which notice or check-in each rule sends", "Pause or delete any rule at any time", "How big a score change gets flagged"],
+   faqs=[("Will turning on a rule email all my old patients?", "No. Rules never reach back. A \u201cbefore the appointment\u201d rule only covers sessions still ahead, inside its window."),
+         ("What do patients see?", "A short email like \u201cA short check-in is ready. Sign in to fill it out.\u201d The details are only inside the portal."),
+         ("Can a rule share my notes or a patient's journal?", "No. Rules can't send notes, transcripts or journals to anyone.")],
+   related=["outcomes.html", "scheduling.html", "notes.html"]),
+ dict(slug="group-therapy.html", icon="users", name="Group therapy", short="2 to 15 patients, one bill each", img=None,
+   h1="Run groups without the paperwork pile.", lede="Book one session for 2 to 15 patients. Mark who came, write each patient's note, and bill only those who attended.",
+   items=[("users", "One booking, many patients", "Pick the patients and the time. Each gets their own private reminder."),
+          ("lock", "Members stay private", "Patients see the time and join link only. Never who else is in the group or the group's name."),
+          ("list", "Attendance per patient", "Mark attended or absent with one click."),
+          ("note", "A note for each patient", "Each person's note lives in their own record."),
+          ("card", "Billed per patient", "Group psychotherapy (90853) for each patient marked as attended. Absent patients aren't billed."),
+          ("video", "In person or video", "Run the group in your office or by video.")],
+   story=("A Tuesday group", "Tuesday skills group", "Made-up patients.", [
+          ("Group booked", "Last week", "Six patients, Tuesdays at 6 p.m., by video."),
+          ("Reminders sent", "Monday", "Each patient gets \u201cYou have an appointment tomorrow.\u201d Nothing else."),
+          ("Attendance", "Tuesday, 6 p.m.", "Five attended, one absent."),
+          ("Notes", "Tuesday, 7:45 p.m.", "One short note per patient, in each record."),
+          ("Bills", "Tuesday, 8 p.m.", "Five bills for 90853. The absent patient isn't charged.")], [("Bills created", "5"), ("Names shown to the group", "0")]),
+   control=["Group size, length and place", "Your group fee for 90853", "Who is in each group"],
+   faqs=[("Can group members see each other in the portal?", "No. The portal never shows who else is in a group."), ("Does it bill insurance?", "Yes, with code 90853 for each patient who attended, where their plan covers group therapy. Insurance tools are simulated in the demo."), ("How big can a group be?", "From 2 to 15 patients.")],
+   related=["for-group.html", "notes.html", "insurance.html"]),
 ]
 FMAP = {f["slug"]: f for f in FEATURES}
 EXTRA = {"insurance.html": ("shield", "Insurance billing", "Coverage checks, claims, payments"), "compare.html": ("tag", "How our price compares", "Real monthly totals"),
-         "for-couples.html": ("heart", "Couples and family", "Built around two-partner cases"), "for-telehealth.html": ("video", "Telehealth only", "Every session remote"),
+         "for-couples.html": ("heart", "Couples and family", "Built around two-partner cases"), "for-group.html": ("users", "Group practices", "Several clinicians, one account"), "for-telehealth.html": ("video", "Telehealth only", "Every session remote"),
          "patients.html": ("user", "Patient app", "This week's exercise and a tracker")}
 def rel_card(slug):
     i, t, d = (FMAP[slug]["icon"], FMAP[slug]["name"], FMAP[slug]["short"]) if slug in FMAP else EXTRA[slug]
@@ -702,7 +751,7 @@ for f in FEATURES:
 # ---------- therapists
 page("therapists.html", "For therapists", "Everything a therapist uses: notes, check-ins, scheduling, video, insurance and payments, in one record.",
      chero("For therapists", "Everything you use in a week, in one place.", "Here's what's included. Anything marked coming soon is planned but not built yet.", buttons=False)
-     + section("Pick a feature", "Each one has its own page.", "", '<div class="aud-row aud-3">' + "".join(rel_card(x) for x in ["notes.html", "scheduling.html", "video.html", "insurance.html", "payments.html", "outcomes.html"]) + '</div>', "alt")
+     + section("Pick a feature", "Each one has its own page.", "", '<div class="aud-row aud-3">' + "".join(rel_card(x) for x in ["notes.html", "automations.html", "scheduling.html", "video.html", "insurance.html", "payments.html", "outcomes.html", "group-therapy.html", "activity-library.html"]) + '</div>', "alt")
      + '<div class="inner">'
      + block("settings", "Your settings, always", "Every default can be changed by you, per patient or for your whole practice.",
         ["Homework and reminder style", "AI on or off per patient", "Note format and length", "Session lengths and booking rules", "Which check-ins each patient gets", "Export all your data any time"])
@@ -714,7 +763,7 @@ GENERAL_FAQ = [("Is it ready to use with real patients?", "Not yet. It's in deve
                ("Is it HIPAA compliant?", "Not yet, and we won't say it is until it is. Our Privacy page lists exactly what's left: signed BAAs with every provider, a risk assessment and written policies."),
                ("Who's building it?", "Gavriel Rubin, a student at Yeshiva University, advised by licensed therapists who run their own practices."),
                ("Can I leave?", "Yes, month to month, and you can export all your data whenever you want.")]
-PRICE_FAQ = [("How much does it cost?", "Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. Every feature is on every plan."),
+PRICE_FAQ = [("How much does it cost?", "Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. Every feature is on those plans. If you only want AI notes and keep your current EHR, the Notes plan is $29."),
              ("Are there extra fees?", "No per-claim fees, no AI add-on and no charge per reminder. Only the card processor's usual fee on patient payments."),
              ("Is there a free trial?", "Yes, 30 days, no card needed."),
              ("Group practice?", "Talk to us and we'll set a price together.")]
@@ -894,6 +943,7 @@ page("index.html", "Practice software that keeps going after the session",
      + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
         ("couples", "heart", "Couples and family", "Two partners in one case, each with their own privacy."), ("new", "grad", "Pre-licensed", "Start small with a plan sized for a growing caseload."), ("tele", "video", "Telehealth only", "Video, booking and payments, all online.")]) + '</div>', "alt")
+     + section("Watch", "A one-minute tour.", "Automations, check-ins, group sessions and the patient side, in the demo with made-up patients. No sound; captions are on screen.", '<div class="tour"><video controls preload="none" playsinline muted poster="media/demo-tour.jpg" width="1280" height="720"><source src="media/demo-tour.mp4" type="video/mp4">Your browser can\'t play this video. <a href="app.html">Open the demo instead.</a></video></div>')
      + section("Take a look", "See each part up close.", "Click a tab to switch.", tabs(), "alt")
      + section("Everything in one place", "One login instead of five.", "Each part shares the same patient record, so nothing is typed twice.", '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p><em>Explore →</em></a>' for h, i, t, d in [
         ("notes.html", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("scheduling.html", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),
