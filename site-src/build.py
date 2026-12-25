@@ -751,7 +751,7 @@ FEATURES = [
  dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="403 exercises and worksheets", img="programs",
    h1="Homework that's ready when you are.", lede="403 exercises and worksheets, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
    items=[("book", "222 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "181 worksheets", "Fill-in worksheets the patient completes and can share with you."),
-          ("list", "Sorted by condition", "Marriage and couples (106), drug use and recovery (54), anxiety, depression and ADHD (39 each), PTSD (31), alcohol (25) and more."),
+          ("list", "Sorted by condition", "Marriage and couples, family and parenting, anxiety, depression, PTSD and trauma, grief and loss, anger, ADHD, sleep, self-esteem, alcohol, drug use and recovery, emotion skills and CBT skills."),
           ("arrow", "Programs", "Multi-week programs that open one week at a time."),
           ("user", "A 7-day tracker", "Patients tick off the days they practiced. No streaks to break."),
           ("bell", "Private reminders", "Reminders just say \u201cTime for your practice\u201d."),
