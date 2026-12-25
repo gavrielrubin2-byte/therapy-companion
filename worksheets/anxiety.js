@@ -1,4 +1,4 @@
-/* Anxiety worksheets and exercises (generalized anxiety, panic, social anxiety, health worry). Original Therapy Companion wording. */
+/* Anxiety worksheets and exercises (generalized anxiety, panic, social anxiety, health worry). Original Counseling Companion wording. */
 WS_ADD("Anxiety", [
 ["What my anxiety is like", "Psychoeducation", "Adults", "Describe your anxiety in body, thoughts and actions.", 15, ["Write what you feel in your body, what you think, and what you do when anxious.", "Note the situations it shows up in most."], ["In my body:", "In my thoughts:", "What I do:", "Where it shows up:"], ""],
 ["Panic attack record", "CBT", "Adults", "Learn the pattern of panic attacks.", 10, ["After each attack, note where you were, the first sensation, what you feared would happen, and how long it lasted.", "Look for patterns."], ["Where and when:", "First sensation:", "What I feared would happen:", "How long it lasted:", "What actually happened:"], ""],

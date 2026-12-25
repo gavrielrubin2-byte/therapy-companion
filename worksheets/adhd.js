@@ -1,4 +1,4 @@
-/* ADHD worksheets and exercises. Original Therapy Companion wording. */
+/* ADHD worksheets and exercises. Original Counseling Companion wording. */
 WS_ADD("ADHD", [
 ["How ADHD shows up for me", "Psychoeducation", "Adults", "Map your ADHD challenges and strengths.", 20, ["Mark areas: attention, starting tasks, time, organization, restlessness, impulsivity, emotions.", "List your strengths too: creativity, energy, crisis focus.", "Choose two challenges to work on."], ["Biggest challenges:", "My strengths:", "Two to work on:"], ""],
 ["Where my time goes", "Skills training", "Adults", "See how your time is actually spent.", 15, ["Track your day in 30-minute blocks for two days.", "Compare with what you planned.", "Note time drains."], ["Planned vs. actual:", "Biggest time drains:", "One change:"], ""],

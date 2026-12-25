@@ -1,4 +1,4 @@
-/* Drug use and alcohol worksheets and exercises. Original Therapy Companion wording. */
+/* Drug use and alcohol worksheets and exercises. Original Counseling Companion wording. */
 WS_ADD("Drug use & recovery", [
 ["Opioid overdose safety plan", "Harm reduction", "Adults", "Know how to reduce overdose risk and respond to an overdose.", 15, ["Learn the signs of overdose: slow or no breathing, blue lips, can't be woken.", "Write where naloxone is kept and who knows how to use it.", "Plan: never use alone, call 911, give naloxone."], ["Where my naloxone is:", "Who knows how to use it:", "My plan if I see an overdose:"], "Low tolerance after a break raises overdose risk. Most states let people buy naloxone at a pharmacy without a prescription."],
 ["What I'm getting from using", "Motivational interviewing", "Adults", "Understand what the drug does for you so you can replace it.", 20, ["List what using gives you: relief, energy, sleep, numbness, belonging.", "For each, list a healthier way to get part of it."], ["What using gives me:", "Healthier ways to get it:"], ""],

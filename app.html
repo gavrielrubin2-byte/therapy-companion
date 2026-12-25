@@ -1,9 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Therapy Companion Live Demo</title>
-<meta name="description" content="Therapy Companion: a counseling portal for therapists and their patients. Session summaries, progress notes in SOAP, DAP, PIE, BIRP and GIRP, video visits, billing and between-session care. Live demo with fictional data.">
+<title>Counseling Companion Live Demo</title>
+<meta name="description" content="Counseling Companion: a counseling portal for therapists and their patients. Session summaries, progress notes in SOAP, DAP, PIE, BIRP and GIRP, video visits, billing and between-session care. Live demo with fictional data.">
 <link rel="canonical" href="https://gavrielrubin2-byte.github.io/therapy-companion/app.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Therapy Companion: live demo">
+<meta property="og:title" content="Counseling Companion: live demo">
 <meta property="og:description" content="A counseling portal for therapists and their patients. Try the live demo with fictional data.">
 <meta property="og:url" content="https://gavrielrubin2-byte.github.io/therapy-companion/app.html">
 <meta property="og:image" content="https://gavrielrubin2-byte.github.io/therapy-companion/icon.png">
@@ -796,7 +796,7 @@ function cWorksheets() {
       ${sel("ws-kind", "Type", "kind", ["Exercise", "Worksheet"])}${sel("ws-cat", "Condition or topic", "cat", pick("category"))}${sel("ws-ap", "Treatment approach", "ap", pick("approach"))}${sel("ws-aud", "For", "aud", pick("audience"))}
       <div><label for="ws-to">Assign to</label><select id="ws-to"><option value="both">Both partners</option><option value="A">${esc(S.people.A.name)}</option><option value="B">${esc(S.people.B.name)}</option></select></div></div>
       <div class="btn-row">${btn("Search", "ws-search", "", "btn secondary")}${Object.values(f).some(Boolean) ? btn("Clear", "ws-clear", "", "btn quiet") : ""}${btn(view.wsNew ? "Cancel new activity" : "Create your own", "ws-new", "", "btn quiet")}</div>
-      <p class="hint">Written for Therapy Companion from widely used techniques, plus some adapted from free public-domain U.S. government (SAMHSA) handouts, credited on each one. They support your care; they aren't a diagnosis or treatment on their own. Not yet reviewed by a licensed clinician.</p></section>
+      <p class="hint">Written for Counseling Companion from widely used techniques, plus some adapted from free public-domain U.S. government (SAMHSA) handouts, credited on each one. They support your care; they aren't a diagnosis or treatment on their own. Not yet reviewed by a licensed clinician.</p></section>
     ${view.wsNew ? `<section class="card"><h2 style="margin-top:0">Create your own activity</h2><p class="muted">Only your practice sees it. Write it in your own words.</p>
       <div class="grid"><div><label for="nw-title">Title</label><input id="nw-title" type="text" maxlength="80"></div><div><label for="nw-kind">Type</label><select id="nw-kind"><option>Exercise</option><option>Worksheet</option></select></div>
       <div><label for="nw-cat">Condition or topic</label><input id="nw-cat" type="text" maxlength="40" placeholder="e.g. Marriage & couples"></div><div><label for="nw-often">How often (exercises)</label><input id="nw-often" type="text" maxlength="40" placeholder="e.g. Daily"></div></div>
@@ -807,7 +807,7 @@ function cWorksheets() {
     <p class="muted">${list.length} shown${list.length > shown.length ? ` (first ${shown.length})` : ""}</p>
     ${shown.map((w) => `<section class="card"><h2 style="margin:0">${esc(w.title)}</h2><div class="row" style="margin-top:4px;flex-wrap:wrap">${badge(w.kind, w.kind === "Exercise" ? "ok" : "")}${badge(w.category)}${w.approach ? badge(w.approach) : ""}${w.audience ? badge(w.audience) : ""}${w.often ? badge(w.often, "warn") : ""}${w.minutes ? badge(w.minutes + " min") : ""}</div>
       <p>${esc(w.purpose)}</p>${w.note ? `<p class="hint">For you: ${esc(w.note)}</p>` : ""}
-      ${view.wsOpen === w.id ? `<h3>${w.kind === "Exercise" ? "What to do" : "Instructions"}</h3><ol class="steps">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>${w.kind === "Exercise" ? "Weekly check-in" : "Questions"}</h3><ul>${w.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${w.source !== "Therapy Companion" ? `<p class="hint">Source: ${esc(w.source)}</p>` : ""}` : ""}
+      ${view.wsOpen === w.id ? `<h3>${w.kind === "Exercise" ? "What to do" : "Instructions"}</h3><ol class="steps">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>${w.kind === "Exercise" ? "Weekly check-in" : "Questions"}</h3><ul>${w.questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${w.source !== "Counseling Companion" ? `<p class="hint">Source: ${esc(w.source)}</p>` : ""}` : ""}
       <div class="btn-row">${btn("Assign", "ws-assign", `data-id="${w.id}"`)}${btn(view.wsOpen === w.id ? "Hide preview" : "Preview", "ws-open", `data-id="${w.id}"`, "btn secondary")}${btn("Print", "ws-print", `data-id="${w.id}"`, "btn quiet")}${btn("Download", "ws-download", `data-id="${w.id}"`, "btn quiet")}</div></section>`).join("") || '<p class="muted">Nothing matches.</p>'}
     ${list.length > shown.length ? `<div class="btn-row">${btn("Show more", "ws-more", "", "btn secondary")}</div>` : ""}`;
 }
@@ -823,7 +823,7 @@ function worksheetDoc(w, answers, who) {
     ${w.often ? `<p><strong>How often:</strong> ${e(w.often)}</p>` : ""}<p>${e(w.purpose)}</p><h2>${w.kind === "Exercise" ? "What to do" : "Instructions"}</h2><ol>${w.steps.map((x) => `<li>${e(x)}</li>`).join("")}</ol>
     <h2>Your answers</h2>${(w.questions || w.reflection).map((q, i) => `<p class="q">${e(q)}</p><div class="a">${e(answers?.[i])}</div>`).join("")}
     <p class="q">Anything else you noticed?</p><div class="a">${e(answers?.extra)}</div>
-    ${w.source && w.source !== "Therapy Companion" ? `<p class="meta">Source: ${e(w.source)}</p>` : ""}<footer>Therapy Companion activity. Keep it private: it may contain personal information.</footer></body></html>`;
+    ${w.source && w.source !== "Counseling Companion" ? `<p class="meta">Source: ${e(w.source)}</p>` : ""}<footer>Counseling Companion activity. Keep it private: it may contain personal information.</footer></body></html>`;
 }
 function printDoc(html) {
   const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0"; document.body.appendChild(f);
@@ -842,7 +842,7 @@ function pAssignment() {
   const vis = mine?.visibility ?? "counselor";
   return `<div class="page-head"><p><button type="button" class="linkish" data-act="nav" data-tab="activities">← Activities</button></p><h1>${esc(a.title)}</h1>
       <div class="row">${badge("Assigned by your counselor", "ok")}${a.often ? badge(a.often, "warn") : ""}${a.minutes ? badge(a.minutes + " min") : ""}${badge(nameOf(a.assignee))}${a.due ? badge("Due " + fmtDate(a.due), "warn") : ""}${badge(mine?.status === "completed" ? "Completed" : mine ? "In progress" : "Not started", mine?.status === "completed" ? "ok" : mine ? "info" : "")}</div></div>${flash()}
-    <section class="card"><h2 style="margin-top:0">Why this activity</h2><p>${esc(a.purpose)}</p><h2>${a.kind === "Exercise" ? "What to do" : "Instructions"}</h2><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${a.source && a.source !== "Therapy Companion" ? `<p class="hint">Source: ${esc(a.source)}</p>` : ""}</section>
+    <section class="card"><h2 style="margin-top:0">Why this activity</h2><p>${esc(a.purpose)}</p><h2>${a.kind === "Exercise" ? "What to do" : "Instructions"}</h2><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>${a.source && a.source !== "Counseling Companion" ? `<p class="hint">Source: ${esc(a.source)}</p>` : ""}</section>
     ${a.kind === "Exercise" && typeof exerciseCard === "function" ? exerciseCard(a, me) : ""}
     <section class="card"><h2 style="margin-top:0">Your reflection</h2>
       ${a.reflection.map((q, i) => `<label for="ans-${i}">${esc(q)}</label><textarea id="ans-${i}" rows="3">${esc(mine?.answers?.[i] ?? "")}</textarea>`).join("")}
@@ -1279,7 +1279,7 @@ const CONN = {
   claims: [["builtin", "Built-in claims filing"], ["Office Ally", "Office Ally"], ["Availity", "Availity"], ["Claim.MD", "Claim.MD"]],
 };
 const conn = () => (B_().conn ??= { mode: "builtin", accounting: "none", payments: "builtin", claims: "builtin", synced: [], log: [] });
-const claimsVia = () => conn().mode === "thirdparty" && conn().claims !== "builtin" ? conn().claims : "Therapy Companion's claims service";
+const claimsVia = () => conn().mode === "thirdparty" && conn().claims !== "builtin" ? conn().claims : "Counseling Companion's claims service";
 function unsynced() { const c = conn(), b = B_(); return [...b.invoices.map((i) => ["inv", i.id]), ...b.payments.map((p) => ["pay", p.id])].filter(([, id]) => !c.synced.includes(id)); }
 const patientCode = (w) => "Patient " + ({ A: "1001", B: "1002" }[w] || "0000");
 function qbCsv() {
@@ -1293,8 +1293,8 @@ function connCard() {
   const c = conn(), third = c.mode === "thirdparty", wait = unsynced();
   const sel = (k, label) => `<label for="cn-${k}">${label}</label><select id="cn-${k}">${CONN[k].map(([v, l]) => `<option value="${v}" ${c[k] === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div class="card" id="billing-connections"><h2 style="margin-top:0">Billing connections</h2>
-    <p class="muted">Choose how patients and insurance get billed: let Therapy Companion do it all, or send the work to services you already use.</p>
-    <label class="choice"><input type="radio" name="cn-mode" value="builtin" data-act="conn-mode" ${!third ? "checked" : ""}><span><strong>Bill by itself</strong><span class="hint">Invoices, card payments, AutoPay, superbills and insurance claims all run inside Therapy Companion.</span></span></label>
+    <p class="muted">Choose how patients and insurance get billed: let Counseling Companion do it all, or send the work to services you already use.</p>
+    <label class="choice"><input type="radio" name="cn-mode" value="builtin" data-act="conn-mode" ${!third ? "checked" : ""}><span><strong>Bill by itself</strong><span class="hint">Invoices, card payments, AutoPay, superbills and insurance claims all run inside Counseling Companion.</span></span></label>
     <label class="choice"><input type="radio" name="cn-mode" value="thirdparty" data-act="conn-mode" ${third ? "checked" : ""}><span><strong>Connect third-party services</strong><span class="hint">Keep your books in QuickBooks or Xero, take payments through Stripe or Square, and file claims through a clearinghouse.</span></span></label>
     ${third ? sel("accounting", "Accounting") + sel("payments", "Card payments") + sel("claims", "Insurance claims (clearinghouse)") : ""}
     <div class="btn-row">${btn(third ? "Connect and save" : "Save", "conn-save")}</div>
@@ -1476,7 +1476,7 @@ function billingAct(a, el) {
       const c = conn(); c.mode = document.querySelector("input[name=cn-mode]:checked")?.value || "builtin";
       if (c.mode === "thirdparty") ["accounting", "payments", "claims"].forEach((k) => { const el2 = document.getElementById("cn-" + k); if (el2) c[k] = el2.value; });
       c.log.unshift({ at: iso(Date.now()), text: c.mode === "builtin" ? "Switched to built-in billing." : `Connected: ${[c.accounting !== "none" && c.accounting, c.payments !== "builtin" && c.payments, c.claims !== "builtin" && c.claims].filter(Boolean).join(", ") || "built-in services"} (simulated).` });
-      log("billing.connections_saved"); say("ok", c.mode === "builtin" ? "Therapy Companion will handle all billing itself." : "Connections saved (simulated). Nothing actually connected in this demo."); return true;
+      log("billing.connections_saved"); say("ok", c.mode === "builtin" ? "Counseling Companion will handle all billing itself." : "Connections saved (simulated). Nothing actually connected in this demo."); return true;
     }
     case "conn-mode": conn().mode = el.value; return "keep";
     case "conn-sync": {
@@ -1937,9 +1937,9 @@ const PLANS = [
   { name: "Full", price: "$119", per: "/month", for: "For a full caseload", items: ["Up to 50 patients a week", "Everything included: AI notes and transcription, video, insurance claims, payments, reminders, portal"] },
 ];
 function pricingPage() {
-  return `<header class="topbar"><div class="topbar-inner"><span class="brand">Therapy Companion</span></div></header>
+  return `<header class="topbar"><div class="topbar-inner"><span class="brand">Counseling Companion</span></div></header>
   <main class="shell" style="padding-bottom:40px">
-    <div class="page-head"><p><button type="button" class="linkish" data-act="pricing">← Back to the demo</button></p><h1>Pricing</h1><p>Planned pricing. Therapy Companion is still being built, so prices may change before launch.</p></div>
+    <div class="page-head"><p><button type="button" class="linkish" data-act="pricing">← Back to the demo</button></p><h1>Pricing</h1><p>Planned pricing. Counseling Companion is still being built, so prices may change before launch.</p></div>
     <div class="grid">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
@@ -2621,7 +2621,7 @@ function privacyPage() {
       <li>The patient assistant doesn't take sides, doesn't diagnose, and sends important topics back to you instead of handling them itself.</li></ul></section>
     <section class="card"><h2 style="margin-top:0">Your data</h2><p class="muted">In this demo, everything stays in this browser. The real service is being built with encryption in transit and at rest, business associate agreements with every vendor that touches patient data, and the activity log you can already see under More. We'll publish the details before launch.</p>
       <p class="muted">No lock-in: you can take everything with you at any time.</p>
-      <a class="btn secondary" download="therapy-companion-export.json" href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify({ exported: iso(Date.now()), note: "Demo export: fictional data", sessions: S.sessions, summaries: S.summaries, notes: T_().savedNotes, plan: C_().plan, billing: B_() }, null, 1))}">Export all my data (JSON)</a></section>`;
+      <a class="btn secondary" download="counseling-companion-export.json" href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify({ exported: iso(Date.now()), note: "Demo export: fictional data", sessions: S.sessions, summaries: S.summaries, notes: T_().savedNotes, plan: C_().plan, billing: B_() }, null, 1))}">Export all my data (JSON)</a></section>`;
 }
 
 /* ---------- treatment-plan goals and audit-ready notes */

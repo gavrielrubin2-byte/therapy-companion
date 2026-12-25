@@ -1,4 +1,4 @@
-/* Therapy Companion: between-session features.
+/* Counseling Companion: between-session features.
    1. Exercise reminders and progress   2. Couple space   3. Help me right now
    4. Guided audio                        5. More check-ins (PCL-5, AUDIT-C)   7. Programs
    Loaded after the main script; uses its helpers (S, C_, view, esc, btn, badge, say, notify, log, uid, iso, day, fmtDate, nameOf...).
@@ -178,7 +178,7 @@ function companionAct(a, el) {
       if (i >= 0) l.splice(i, 1); else { l.push(t); log("practice.logged"); } say("ok", i >= 0 ? "Removed today's check-off." : "Nice work. Logged for today."); return "keep"; }
     case "rm-save": { (c.remind ??= {})[me] = { on: document.getElementById("rm-on").checked, time: document.getElementById("rm-time").value || "19:00" }; log("reminder.saved");
       say("ok", c.remind[me].on ? `Reminder set for ${c.remind[me].time} every day.` : "Reminder turned off."); return "keep"; }
-    case "rm-test": notify(me, "care", "Time for your practice. Open Therapy Companion to see it."); say("ok", "Test reminder sent to your notifications (simulated)."); return "keep";
+    case "rm-test": notify(me, "care", "Time for your practice. Open Counseling Companion to see it."); say("ok", "Test reminder sent to your notifications (simulated)."); return "keep";
     case "cq-answer": { const x = cspace().items.find((i) => i.id === el.dataset.id), t = document.getElementById("cq-" + x.id).value.trim(); if (!t) { say("danger", "Write an answer first."); return "keep"; }
       x.ans[me] = { text: t, at: iso(Date.now()) }; const other = me === "A" ? "B" : "A"; if (!x.ans[other]) notify(other, "care", `${nameOf(me)} answered today's couple question.`);
       log("couple.answered"); say("ok", "Saved."); return "keep"; }

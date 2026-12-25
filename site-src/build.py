@@ -4,7 +4,7 @@ Change BRAND (and DOMAIN) here, run `python3 site-src/build.py`, and every page 
 The portal itself lives in app.html; every "Sign in" button points there."""
 import html, pathlib
 
-BRAND = "Therapy Companion"          # swap in the new name here once it is chosen
+BRAND = "Counseling Companion"          # swap in the new name here once it is chosen
 EMAIL = "TherapyCompanion1@gmail.com"
 PHONE = "(551) 286-4066"
 PORTAL = "app.html"

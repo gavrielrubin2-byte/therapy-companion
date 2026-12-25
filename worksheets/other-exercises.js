@@ -1,4 +1,4 @@
-/* Practice exercises for anger, grief, sleep, self-esteem, emotion skills and parenting. Original Therapy Companion wording. */
+/* Practice exercises for anger, grief, sleep, self-esteem, emotion skills and parenting. Original Counseling Companion wording. */
 WS_EX("Anger", [
 ["Count, breathe, then speak", "CBT", "Adults", "Put space between anger and words.", 1, "Every time anger rises", ["When you feel anger rise, stop.", "Breathe out slowly while counting to ten.", "Then decide what to say."], ""],
 ["Rate your anger three times a day", "CBT", "Adults", "Catch anger before it gets high.", 1, "3 times daily", ["At morning, midday and evening, rate anger (0-10).", "If it's above 5, use a calming skill right away."], ""],

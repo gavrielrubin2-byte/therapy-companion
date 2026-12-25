@@ -1,5 +1,5 @@
-/* Therapy Companion worksheet library.
-   Original wording written for Therapy Companion, based on widely used, non-proprietary therapy techniques
+/* Counseling Companion worksheet library.
+   Original wording written for Counseling Companion, based on widely used, non-proprietary therapy techniques
    (for example thought records, behavioral activation, relapse-prevention planning and communication skills).
    Not copied from any published worksheet. Not a diagnosis or treatment on its own: counselors choose what to assign.
    Format: [category, title, purpose, minutes, steps[], questions[]] */
@@ -145,14 +145,14 @@ window.WORKSHEETS = (() => {
   const CHECKIN = ["What did you notice when you did it?", "What got in the way, if anything?"];
   return W.map(([category, title, purpose, minutes, steps, questions], i) => { const cat = RENAME[category] || category;
     const often = TO_EXERCISE[title];
-    return { id: "ws" + (i + 1), kind: often ? "Exercise" : "Worksheet", often, ...(often ? { questions: CHECKIN } : {}), category: cat, approach: APPROACH[cat] || "Skills", audience: cat === "Marriage & couples" ? "Couples" : cat === "Family & parenting" ? "Families" : "Adults", title, purpose, minutes, steps, questions: often ? CHECKIN : questions, source: "Therapy Companion" }; });
+    return { id: "ws" + (i + 1), kind: often ? "Exercise" : "Worksheet", often, ...(often ? { questions: CHECKIN } : {}), category: cat, approach: APPROACH[cat] || "Skills", audience: cat === "Marriage & couples" ? "Couples" : cat === "Family & parenting" ? "Families" : "Adults", title, purpose, minutes, steps, questions: often ? CHECKIN : questions, source: "Counseling Companion" }; });
 })();
 /* More sets (worksheets/*.js).
    WS_ADD(category, rows, source?): fill-in worksheets. Row: [title, approach, audience, purpose, minutes, steps[], questions[], counselorNote]
    WS_EX(category, rows): practice exercises to do during the week. Row: [title, approach, audience, purpose, minutesEachTime, howOften, steps[], counselorNote]
    Exercises get a short check-in instead of long questions. */
 window.WS_ADD = (category, rows, source) => rows.forEach(([title, approach, audience, purpose, minutes, steps, questions, note]) =>
-  window.WORKSHEETS.push({ id: "ws" + (window.WORKSHEETS.length + 1), kind: "Worksheet", category, approach, audience, title, purpose, minutes, steps, questions, note, source: source || "Therapy Companion" }));
+  window.WORKSHEETS.push({ id: "ws" + (window.WORKSHEETS.length + 1), kind: "Worksheet", category, approach, audience, title, purpose, minutes, steps, questions, note, source: source || "Counseling Companion" }));
 window.WS_EX = (category, rows) => rows.forEach(([title, approach, audience, purpose, minutes, often, steps, note]) =>
   window.WORKSHEETS.push({ id: "ws" + (window.WORKSHEETS.length + 1), kind: "Exercise", category, approach, audience, title, purpose, minutes, often, steps,
-    questions: ["What did you notice when you did it?", "What got in the way, if anything?"], note, source: "Therapy Companion" }));
+    questions: ["What did you notice when you did it?", "What got in the way, if anything?"], note, source: "Counseling Companion" }));

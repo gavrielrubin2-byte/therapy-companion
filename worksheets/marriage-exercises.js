@@ -1,4 +1,4 @@
-/* Marriage & couples practice exercises: things to do during the week. Original Therapy Companion wording. */
+/* Marriage & couples practice exercises: things to do during the week. Original Counseling Companion wording. */
 WS_EX("Marriage & couples", [
 ["Five minutes of listening without interrupting", "Couples communication", "Couples", "Practice listening fully while your partner talks.", 10, "Daily", ["Set a timer for 5 minutes.", "Your partner talks about anything on their mind.", "You listen without interrupting, advising or correcting. Nod and stay curious.", "When the timer ends, say back one thing you heard. Then switch."], "Simple starting exercise for couples who interrupt or talk over each other."],
 ["Six-second kiss", "Couples communication", "Couples", "Turn a routine goodbye or hello into a real moment of connection.", 1, "Twice a day", ["When one of you leaves or comes home, share a kiss that lasts at least six seconds.", "Put down phones and keys first."], ""],

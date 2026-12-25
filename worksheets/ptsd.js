@@ -1,4 +1,4 @@
-/* PTSD & trauma worksheets and exercises. Original Therapy Companion wording.
+/* PTSD & trauma worksheets and exercises. Original Counseling Companion wording.
    Written for coping and stabilization; trauma processing belongs in session with a trained clinician. */
 WS_ADD("PTSD & trauma", [
 ["How trauma shows up in me", "Psychoeducation", "Adults", "Recognize common trauma reactions in your own life.", 20, ["Read the four groups of reactions: unwanted memories, avoidance, changes in thoughts and mood, and feeling on edge.", "Mark the ones you notice.", "Remember these are common reactions, not signs of weakness."], ["Unwanted memories or dreams:", "What I avoid:", "Changes in thoughts and mood:", "Feeling on edge (sleep, startle, irritability):"], ""],
