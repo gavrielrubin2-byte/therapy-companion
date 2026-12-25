@@ -16,7 +16,7 @@ NAV = [("therapists.html", "For therapists"), ("patients.html", "For patients"),
 MOVED = {"features.html": "therapists.html", "clinical.html": "therapists.html#notes", "operations.html": "therapists.html#schedule",
          "telehealth.html": "therapists.html#video", "insurance.html": "therapists.html#billing", "between-sessions.html": "patients.html",
          "couples.html": "patients.html#couples", "practices.html": "early-access.html", "founding.html": "early-access.html",
-         "migration.html": "pricing.html#switch", "compare.html": "pricing.html#compare", "policy-tracker.html": "policy-watch.html",
+         "migration.html": "switching.html", "compare.html": "pricing.html#compare", "policy-tracker.html": "policy-watch.html",
          "security.html": "privacy.html", "contact.html": "about.html#contact"}
 
 CSS = """
@@ -126,7 +126,7 @@ def header(active):
 
 def footer():
     # Only links the top menu doesn't already have.
-    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("pricing.html#switch", "Switching from another system"),
+    links = [("patients.html#couples", "Couples therapy"), ("pricing.html#compare", "How our price compares"), ("switching.html", "Switching from another system"),
              ("policy-watch.html", "Policy Watch (free)"), ("privacy.html", "Privacy and safety"), ("about.html#contact", "Contact us")]
     return f"""<footer class="site-footer"><div class="inner">
   <a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a>
@@ -274,8 +274,7 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>$59, $89 or $119</td><td>None. Card processor fee only.</td></tr>'
         + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
         + '</tbody></table></div><p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
-     + section("Switching", "Moving over from another system.", "Our import tool isn't built yet, so for now we move your records with you by hand. Nothing goes live until you've checked it.",
-        '<ol class="checks" id="switch" style="max-width:760px"><li>Download an export from your current system (we\'ll show you how).</li><li>We match patients, appointments and documents into your account.</li><li>You look everything over.</li><li>You decide when patients get their invitation.</li></ol>')
+     + section("Switching", "Coming from another system?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
         ("What if I go over my weekly number?", "Nothing is blocked and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
@@ -284,6 +283,30 @@ page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, eve
         ("Group practice, or more than 50 patients a week?", "Talk to us and we'll set a price together."),
         ("Can I cancel?", "Yes, any time, and you can export everything.")]), "alt")
      + cta())
+
+# ---------- switching
+SOURCES = [
+  ("SimplePractice", "A full data export (Settings, then Data export) arrives as a ZIP of folders: records, notes, billing and stored documents, mostly as PDFs. Client details come separately as a CSV report.", "https://support.simplepractice.com/hc/en-us/articles/42705938010381-Transferring-client-data-FAQs"),
+  ("TherapyNotes", "They recommend requesting a data export before you cancel. Notes can also be downloaded as PDFs. Ask their support what the export includes for your account.", "https://support.therapynotes.com/hc/en-us/articles/30661442725787-Account-Termination-Account-Abandonment"),
+  ("Jane", "The patient list exports to CSV from Reports. A full chart export is requested by the account owner from Jane support. Psychotherapy notes export per patient as CSV or PDF.", "https://jane.app/guide/batch-chart-export-for-practitioners"),
+  ("Headway", "Headway's charts are shared between every Headway provider who sees the patient, and we found no public guide to exporting them. Ask Headway support for your patients' records before you leave.", "https://help.headway.co/hc/en-us/articles/13042026808212"),
+  ("TheraPlatform", "Has an Export Data feature for client data and notes, including to CSV, meant for switching or closing a practice.", "https://theraplatform.zendesk.com/hc/en-us/articles/360013393952-Export-Data"),
+  ("Practice Better", "Each client's file can be saved as an archive from the client list. For every client at once, ask their support for a bulk export.", "https://help.practicebetter.io/hc/en-us/articles/234807887-Exporting-Client-Records-From-Practice-Better"),
+]
+page("switching.html", "Switching to Counseling Companion", "How moving from SimplePractice, TherapyNotes, Jane, Headway, TheraPlatform or Practice Better works: what each lets you export, what comes over, and what stays a PDF.",
+     chero("Switching", "Bring your practice with you.", "Every major system lets you take your records when you leave. Here's what each one gives you, and what we do with it.", buttons=False)
+     + '<div class="inner">'
+     + block("moves", "What comes over", "How much is structured depends on what your old system exports.",
+        ["Patient names, contact details and insurance (from a CSV)", "Upcoming appointments, re-entered or imported from a list", "Past notes, attached to each patient as PDFs", "Intake forms, consents and other documents as files", "Balances you enter as starting amounts", "Your note templates, rebuilt with you"])
+     + block("stays", "What doesn't come over", "Being upfront saves surprises.",
+        ["Past notes don't become editable notes; they stay as read-only PDFs", "Claims still open in the old system are best finished there", "Saved cards can't be moved; patients add a card again", "Patient portal logins; patients get a new invitation", "Telehealth links; new ones are made automatically"])
+     + block("steps", "How it works", "Our import tool isn't built yet, so during early access we do this with you by hand.",
+        ["1. We sign a Business Associate Agreement before any record moves", "2. You request the export from your old system (guides below)", "3. You upload it to us securely, never by email", "4. We match it into your account", "5. You check every patient before going live", "6. You choose when patients are invited", "Self-serve import tool (soon)"])
+     + '</div>'
+     + section("Where to start", "Exporting from your current system.", "From each company's own help pages, checked December 2026. Menus change, so follow their current steps.",
+        '<div class="card-grid">' + "".join(f'<div class="card"><h3>{e(n)}</h3><p>{e(d)}</p><p style="margin-top:10px"><a href="{u}" target="_blank" rel="noopener">{"Their notes help page" if n == "Headway" else "Their export guide"}</a></p></div>' for n, d, u in SOURCES) + '</div>'
+        + '<p class="hint" style="margin-top:18px">Anything else, including a spreadsheet or paper charts, works too. Keep your old account open until you have checked your export, and keep records for as long as your state requires. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
+     + cta("Thinking about switching? Tell us what you use now.", "We'll tell you honestly what will come over from your system."))
 
 # ---------- policy watch
 page("policy-watch.html", "Policy Watch", "A free list of federal rules and bills that affect therapists, such as telehealth, Medicare payment, parity and privacy, each linked to the official text and updated daily.",
