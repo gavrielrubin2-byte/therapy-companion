@@ -449,6 +449,9 @@ COSTS = [
     ("Jane", "$59 (20 appointments a month), $79 or $99", "AI scribe, group video and insurance billing cost extra", "https://jane.app/pricing"),
     ("TheraNest (Ensora Health)", "$29, $59 or $89", "AI scribe +$35/mo", "https://ensorahealth.com/pricing/theranest-mental-health/"),
     ("IntakeQ / PracticeQ", "$59.90 or $84.90", "Extra fees for added clinicians; caps on appointments and texts on some plans", "https://intakeq.com/pricing"),
+    ("Sessions Health", "$39", "AI Assist +$35/mo; telehealth +$10/mo; 25\u00a2 per e-claim; 15\u00a2 per eligibility check", "https://www.sessionshealth.com/pricing"),
+    ("TherapyStack", "$25 or $35", "Insurance billing on the $35 plan; claims $1 each for the first 5 a month, then 20\u00a2; group video +$15/mo", "https://therapystack.com/pricing"),
+    ("Upheal", "$1 per session, or $99", "AI Assistant Pro +$39/mo on the per-session plan; AI notes only, without the EHR, $39", "https://www.upheal.io/pricing"),
 ]
 TYPICAL = [  # one therapist, 25 sessions a week (about 100 a month), AI notes on, insurance billed for every session
     ("SimplePractice", "$79 Essential + $35 AI notes + 100 claims × $1.79", "$293"),
@@ -456,8 +459,11 @@ TYPICAL = [  # one therapist, 25 sessions a week (about 100 a month), AI notes o
     ("TheraNest", "$59 + $35 AI scribe, before any billing costs", "$94 or more"),
     ("Jane", "$79, plus AI scribe and insurance billing add-ons", "$79 plus add-ons"),
     ("IntakeQ / PracticeQ", "$84.90, plus any extra-clinician or usage fees", "$84.90 or more"),
+    ("Sessions Health", "$39 + $35 AI Assist + 100 e-claims \u00d7 25\u00a2 + 100 eligibility checks \u00d7 15\u00a2", "$114"),
+    ("Upheal", "$99 EHR Pro (AI included), plus any insurance billing costs", "$99 or more"),
+    ("TherapyStack", "$35 Plus + 5 claims \u00d7 $1 + 95 claims \u00d7 20\u00a2, with no AI notes", "$59, without AI notes"),
 ]
-COMPARE_SEC = section("How we compare", "Published prices from the five platforms therapists mention most.", "Taken from each company's pricing page or recent independent pricing guides in December 2026, for one clinician, without promotions. Prices change, so check the links.",
+COMPARE_SEC = section("How we compare", "Published prices from eight platforms therapists mention most.", "Taken from each company's pricing page or recent independent pricing guides in December 2026, for one clinician, without promotions. Prices change, so check the links.",
         '<div class="table-wrap" id="compare"><table class="compare-table"><thead><tr><th>Platform</th><th>Monthly price</th><th>Extra charges</th></tr></thead><tbody>'
         + f'<tr style="background:var(--sage-soft)"><td><strong>{e(BRAND)}</strong></td><td>$59, $89 or $119</td><td>None. Card processor fee only.</td></tr>'
         + "".join(f'<tr><td><a href="{u}" target="_blank" rel="noopener">{e(n)}</a></td><td>{e(p)}</td><td>{e(x)}</td></tr>' for n, p, x, u in COSTS)
@@ -470,13 +476,13 @@ COMPARE_SEC = section("How we compare", "Published prices from the five platform
         + '<div class="trio" style="margin-top:22px"><div><h3>No per-claim fees</h3><p>Send 10 claims or 200. The price stays the same.</p></div><div><h3>No AI add-on</h3><p>AI note drafts come with every plan, for the patients you choose.</p></div><div><h3>No per-text fees</h3><p>Reminders and eligibility checks are included.</p></div></div>'
         + '<p class="hint">TherapyPortal is the patient portal that comes with TherapyNotes. Trademarks belong to their owners; we are not affiliated with these companies.</p>', "alt")
 
-page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ side by side.",
+page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, every feature included, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal side by side.",
      chero("Pricing", "Choose by caseload. Everything is included.", "Planned prices, which may change before launch. Early-access therapists keep their price for as long as they stay.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
      + '<p class="muted" style="margin-top:22px"><strong>On every plan:</strong> patient portal, scheduling and reminders, video/phone/chat, AI notes (your choice per patient), the 403-activity library and programs, couples tools, check-ins with charts, insurance claims, card payments and secure messages.</p></div>'
      + section("Keep your current EHR?", "The Notes plan: $29 a month.", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. No scheduling or insurance tools, and no weekly limit.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice.", calculator())
-     + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, worked out from their own published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
+     + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal, worked out from their published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
      + section("Switching", "Coming from another EHR?", "We move your records with you, and nothing goes live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
      + section("Fine print", "In plain words.", "", faq([
         ("Is there a free trial?", "Yes, 30 days, no card needed."),
@@ -881,7 +887,7 @@ page("insurance.html", "Insurance billing", "Check coverage, send claims from si
         ("Do I have to take insurance?", "No. Private-pay practices can turn insurance off and use card payments and superbills instead.")]), "alt")
      + cta("Spending your evenings on claims? Let's talk.", "Tell us how you bill today, and we'll show you what changes."))
 
-page("compare.html", "How our price compares", "Counseling Companion's price next to SimplePractice, TherapyNotes, Jane, TheraNest and IntakeQ, including what a typical month actually costs.",
+page("compare.html", "How our price compares", "Counseling Companion's price next to SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal, including what a typical month actually costs.",
      chero("How we compare", "What you'd actually pay each month.", "The price on a pricing page is rarely the price on the bill. Here's the full picture, from each company's own published fees.", buttons=False)
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice.", calculator(), "alt")
      + COMPARE_SEC + cta("Want the simple version? One price, everything included.", "Every plan includes AI notes, claims, reminders and video."))
@@ -1006,6 +1012,7 @@ page("index.html", "Practice software that keeps going after the session",
      chero("Counseling software for therapists and the people they help",
            "Your patients spend one hour with you and 167 without you.",
            f"{BRAND} handles the running of your practice, and gives patients something real to work on between appointments, with couples built in from the start.", img="counselor-home")
+     + section("Watch", "A one-minute tour.", "Automations, check-ins, group sessions and the patient side, in the demo with made-up patients. Captions are on screen, with calm background music.", '<div class="tour"><video controls preload="none" playsinline poster="media/demo-tour.jpg" width="1280" height="720"><source src="media/demo-tour.mp4" type="video/mp4">Your browser can\'t play this video. <a href="app.html">Open the demo instead.</a></video></div>')
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
        '<div><strong>One price, nothing extra</strong><p>AI notes, video, claims and reminders come with every plan. No add-ons.</p></div>'
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
@@ -1014,7 +1021,6 @@ page("index.html", "Practice software that keeps going after the session",
      + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
         ("couples", "heart", "Couples and family", "Two partners in one case, each with their own privacy."), ("new", "grad", "Pre-licensed", "Start small with a plan sized for a growing caseload."), ("tele", "video", "Telehealth only", "Video, booking and payments, all online.")]) + '</div>', "alt")
-     + section("Watch", "A one-minute tour.", "Automations, check-ins, group sessions and the patient side, in the demo with made-up patients. Captions are on screen, with calm background music.", '<div class="tour"><video controls preload="none" playsinline poster="media/demo-tour.jpg" width="1280" height="720"><source src="media/demo-tour.mp4" type="video/mp4">Your browser can\'t play this video. <a href="app.html">Open the demo instead.</a></video></div>')
      + section("Take a look", "See each part up close.", "Click a tab to switch.", tabs(), "alt")
      + section("Everything in one place", "One login instead of five.", "Each part shares the same patient record, so nothing is typed twice.", '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p><em>Explore →</em></a>' for h, i, t, d in [
         ("notes.html", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("scheduling.html", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),

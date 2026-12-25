@@ -1930,9 +1930,9 @@ const PLANS = [
 ];
 function pricingPage() {
   return `<header class="topbar"><div class="topbar-inner"><span class="brand">Counseling Companion</span></div></header>
-  <main class="shell" style="padding-bottom:40px">
+  <main class="shell" style="padding-bottom:40px;max-width:1180px">
     <div class="page-head"><p><button type="button" class="linkish" data-act="pricing">← Back to the demo</button></p><h1>Pricing</h1><p>Planned pricing. Counseling Companion is still being built, so prices may change before launch.</p></div>
-    <div class="grid">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
     <section class="card"><h2 style="margin-top:0">Light, Standard and Full include everything</h2><p style="margin:0">Patient portal, scheduling and calendar sync, text and email reminders, video sessions, AI progress notes and transcription, check-in scales, insurance eligibility checks and claims, card payments and AutoPay, QuickBooks and Square links, e-signatures and secure messaging. The plans differ only in how many patients you see. No add-ons, no setup fees, no per-claim or per-note charges.</p></section>
