@@ -1952,8 +1952,9 @@ const PLANS = [
 // The same feature list as the website's pricing page (js/features.js).
 function featureListHtml() {
   const F = window.CC_FEATURES; if (!F) return "";
-  const tag = (st) => st === "tested" ? '<span class="badge ok">tested with sample data</span>' : '<span class="badge">coming soon</span>';
-  return `<div class="notice warn" style="margin:10px 0"><strong>Not live yet.</strong> ${esc(F.notLive)}</div>` + F.groups.map((g) => `<h3>${esc(g.title)}</h3><ul>${g.items.map((x) => `<li>${esc(x)} ${tag(g.status)}</li>`).join("")}</ul>`).join("");
+  const tag = (st) => st === "tested" ? '<span class="badge ok">works with sample data</span>' : '<span class="badge">coming soon</span>';
+  return `<p class="muted"><strong>${esc(F.notLive)}</strong></p>` + F.summary.map((x) => `<p style="margin:6px 0">${tag(x.status)} ${esc(x.text[0].toUpperCase() + x.text.slice(1))}</p>`).join("")
+    + `<details style="margin-top:8px"><summary>See the full list</summary>${F.groups.map((g) => `<h3>${esc(g.title)}</h3><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details>`;
 }
 function pricingPage() {
   return `<header class="topbar"><div class="topbar-inner"><span class="brand">Counseling Companion</span></div></header>
