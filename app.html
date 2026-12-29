@@ -1020,7 +1020,7 @@ function gfeTable(g) {
     <p class="hint">This is an estimate, not a contract. The number of sessions depends on your needs and can change. If you're billed $400 or more above this estimate, you can dispute the bill. Learn more at cms.gov/nosurprises or call 1-800-985-3059.</p>`;
 }
 const money = (n) => "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2);
-const CLAIM_BADGE = { Prepared: "", Submitted: "info", Received: "info", Accepted: "info", Paid: "ok", Deductible: "warn", Denied: "danger" };
+const CLAIM_BADGE = { Prepared: "", Submitted: "info", Received: "info", Accepted: "info", Paid: "ok", Deductible: "warn", Denied: "danger", Appealed: "info" };
 
 function seedBilling() {
   return {
@@ -1222,13 +1222,15 @@ function cBilling() {
           : c.status === "Prepared" ? btn("Submit", "claim-submit", `data-id="${c.id}"`)
           : ["Submitted", "Received"].includes(c.status) ? btn("Check status (demo)", "claim-advance", `data-id="${c.id}"`, "btn secondary")
           : c.status === "Accepted" ? btn("Payment report: paid (demo)", "claim-paid", `data-id="${c.id}"`, "btn secondary") + btn("Payment report: denied (demo)", "claim-deny", `data-id="${c.id}"`, "btn quiet")
-          : c.status === "Denied" ? btn("Correct and resubmit", "claim-correct", `data-id="${c.id}"`, "btn secondary") + btn("Bill patient full fee", "bill-self", `data-id="${it.id}"`, "btn quiet") : "";
+          : c.status === "Denied" ? btn(view.appealClaim === c.id ? "Hide appeal" : "Draft appeal", "appeal-open", `data-id="${c.id}"`) + btn("Correct and resubmit", "claim-correct", `data-id="${c.id}"`, "btn secondary") + btn("Bill patient full fee", "bill-self", `data-id="${it.id}"`, "btn quiet")
+          : c.status === "Appealed" ? btn(view.appealClaim === c.id ? "Hide appeal" : "View appeal", "appeal-open", `data-id="${c.id}"`, "btn quiet") + btn("Insurer reply: approved (demo)", "appeal-won", `data-id="${c.id}"`, "btn secondary") + btn("Insurer reply: denial kept (demo)", "appeal-lost", `data-id="${c.id}"`, "btn quiet") : "";
         return `<tr><td><strong>${c.id}</strong></td><td>${fmtDate(it.date)}</td><td>${esc(nameOf(it.client))}</td><td>${esc(c.payer)}</td><td>${money(it.fee)}<br><small class="muted">${esc(codeLabel(it))} · ${esc(c.dx)}</small></td>
           <td>${badge(c.status, CLAIM_BADGE[c.status])}<br><small class="muted">${esc(last.note)}</small></td><td>${["Paid", "Deductible"].includes(c.status) ? money(it.insPaid) : "—"}</td><td>${c.clientResp != null ? money(c.clientResp) : "—"}</td>
-          <td><div class="btn-row" style="margin:0">${acts}${c.superseded ? "" : btn(view.recClaim === c.id ? "Hide records" : "Records for insurer", "ins-rec", `data-id="${c.id}"`, "btn quiet")}</div></td></tr>${view.recClaim === c.id ? insRecordPanel(c) : ""}`; }).join("")}
+          <td><div class="btn-row" style="margin:0">${acts}${c.superseded ? "" : btn(view.recClaim === c.id ? "Hide records" : "Records for insurer", "ins-rec", `data-id="${c.id}"`, "btn quiet")}</div></td></tr>${view.recClaim === c.id ? insRecordPanel(c) : ""}${view.appealClaim === c.id ? appealPanel(c) : ""}`; }).join("")}
       </tbody></table></div>` : '<p class="muted">No claims yet.</p>'}
-      <p class="hint">Statuses update the way they do in SimplePractice: Prepared → Submitted → Received → Accepted → Paid, Denied or Deductible. The "(demo)" buttons stand in for the insurer's replies.</p></div>` : ""}
+      <p class="hint">Claims move from Prepared → Submitted → Received → Accepted → Paid, Denied or Deductible. A denied claim can be appealed. The "(demo)" buttons stand in for the insurer's replies.</p></div>` : ""}
 
+    ${net ? authCard() : ""}
     <h2>Patients</h2>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Billing type</th><th>Insurance</th><th>Card / AutoPay</th><th>Balance</th><th>Sliding scale and estimate</th><th></th></tr></thead><tbody>
       ${["A", "B"].map((w) => { const c = bc(w), last = [...new Set(b.items.filter((it) => svc(it) && it.client === w).map((it) => monthKey(it.date)))].sort().pop(); return `<tr><td><strong>${esc(nameOf(w))}</strong>${b.couplePayer === w ? "<br><small class='muted'>pays for joint sessions</small>" : ""}</td>
@@ -1446,7 +1448,8 @@ function billingAct(a, el) {
       const errs = scrub(it); if (errs.length) { say("danger", "Can't create the claim yet: " + errs.join(" ")); return true; }
       const ins = bc(it.client).ins, n = b.seq.claim++;
       b.claims.push({ id: "CLM-" + n, n, itemId: it.id, payer: ins.payer, memberId: ins.memberId, dx: it.dx, status: "Prepared", clientResp: null, history: [{ status: "Prepared", at: iso(Date.now()), note: "Claim created. Review, then submit." }] });
-      log("billing.claim_created"); say("ok", `Claim CLM-${n} created in Prepared status. Click Submit to send it.`); return true;
+      const authNote = authAttach(b.claims.at(-1), it);
+      log("billing.claim_created"); say("ok", `Claim CLM-${n} created in Prepared status. Click Submit to send it.${authNote}`); return true;
     }
     case "claim-submit": { const c = b.claims.find((x) => x.id === el.dataset.id); claimStep(c, "Submitted", `Sent through ${claimsVia()}.`); log("billing.claim_submitted"); notify(itemById(c.itemId).client, "billing", "Your counselor sent a claim to your insurance."); say("ok", `${c.id} submitted.`); return true; }
     case "claim-advance": { const c = b.claims.find((x) => x.id === el.dataset.id); if (c.status === "Submitted") claimStep(c, "Received", "The insurer received the claim."); else claimStep(c, "Accepted", "Accepted for processing. Payer claim # " + Math.floor(1e8 + Math.random() * 9e8) + "."); say("ok", `${c.id}: ${c.status}.`); return true; }
@@ -2469,7 +2472,7 @@ function noteText(fmt, s, sum) {
   const ga = T_().practice.goals ? goalsAddressed(s) : [], len = T_().practice.length && s.minutes ? `Session length: ${s.minutes} minutes${s.minutes >= 53 ? ` (extended session${s.type === "individual" ? ", 90837" : ""}). Extended session time: ${s.extReason || "[add the reason the extra time was clinically needed]"}` : ""}.\n` : "";
   const tail = ga.length ? "\n\nTreatment plan goals addressed:\n" + ga.map((g) => `- ${g.goal.text} (worked on: ${g.hits.join(", ")})`).join("\n") : "";
   return `${f.name} note · ${S.couple} · ${s.date}\n${len}AI draft for clinician review. Not a clinical finding until you review and save it.\n\n` +
-    f.parts.map(([, label], i) => `${label}:\n` + (parts[i].length ? S.noteShape === "narrative" ? parts[i].map((x) => x.text + (x.basis === "interpretation" ? " [interpretation: verify]" : "")).join(" ") : parts[i].map((x) => `- ${x.text}${x.basis === "interpretation" ? " (interpretation: verify)" : ""}`).join("\n") : `- [${NOTE_GAPS[label] || "Nothing in the notes for this section."}]`)).join("\n\n") + tail;
+    f.parts.map(([, label], i) => `${label}:\n` + (parts[i].length ? S.noteShape === "narrative" ? parts[i].map((x) => x.text + (x.basis === "interpretation" ? " [interpretation: verify]" : "")).join(" ") : parts[i].map((x) => `- ${x.text}${x.basis === "interpretation" ? " (interpretation: verify)" : ""}`).join("\n") : `- [${NOTE_GAPS[label] || "Nothing in the notes for this section."}]`)).join("\n\n") + tail + teleNoteText(s);
 }
 function noteFormatCard(s, sum) {
   const fmt = S.noteFormat || "soap", f = NOTE_FORMATS[fmt], parts = noteParts(fmt, s, sum), saved = T_().savedNotes[s.id + ":" + fmt];
@@ -2970,7 +2973,7 @@ function toolsAct(a, el) {
       T_().waiting = T_().waiting.filter((w) => w.who !== view.who); T_().waiting.push({ who: view.who, appt: ap.id, at: iso(Date.now()) }); log("waiting_room.checked_in");
       notify("c", "care", `${nameOf(view.who)} is in the waiting room.`); say("ok", "You're checked in. Your counselor will bring you in shortly."); return true;
     }
-    case "admit": view.callFormat = nextVisit(el.dataset.who === "both" ? "A" : el.dataset.who)?.format; T_().waiting = el.dataset.who === "both" ? [] : T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
+    case "admit": teleStart(el.dataset.who); view.callFormat = nextVisit(el.dataset.who === "both" ? "A" : el.dataset.who)?.format; T_().waiting = el.dataset.who === "both" ? [] : T_().waiting.filter((w) => w.who !== el.dataset.who); view.callWith = el.dataset.who; T_().callChat = []; log("video.started"); view = { ...view, page: "call", flash: null }; return true;
     case "room-save": { const r = room(); r.name = document.getElementById("room-name").value.trim() || r.name; r.welcome = document.getElementById("room-welcome").value.trim(); log("waiting_room.customized"); say("ok", "Waiting room saved. Sign in as a patient to see it."); return true; }
     case "dev-test": if (view.devTest) { view.devTest = false; stopStream("cam"); return "render"; }
       view.devTest = true; navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then((st) => { media.cam = st; render(); }, () => render()); return "render";
@@ -2991,7 +2994,7 @@ function toolsAct(a, el) {
       return true;
     }
     case "call-tool": view.callTool = view.callTool === el.dataset.v ? null : el.dataset.v; return "render";
-    case "end-call": stopStream("cam"); stopStream("screen"); log("video.ended"); view = { ...view, page: view.who === "c" && latestSession() ? "apps" : "apps", callTool: null };
+    case "end-call": teleEnd(); stopStream("cam"); stopStream("screen"); log("video.ended"); view = { ...view, page: view.who === "c" && latestSession() ? "apps" : "apps", callTool: null };
       say("ok", view.who === "c" ? "Visit ended. Open the session to draft your progress note." : "Visit ended. Thanks for joining."); return "render";
     case "cbt-save": {
       const t = { id: uid(), who: view.who, at: iso(Date.now()), share: document.getElementById("cbt-share").checked, before: +document.getElementById("cbt-before").value || 0, after: +document.getElementById("cbt-after").value || 0 };
@@ -3060,18 +3063,18 @@ function reportsPage() {
 function waitingPage() {
   const staff = view.who === "c", q = T_().waiting, r = room();
   if (staff) return toolHead("Waiting room", "Patients who checked in for a video visit. Bring them in one at a time, or together for a joint session.") +
-    `<section class="card"><ul class="list">${q.map((w) => `<li class="row between"><span><strong>${esc(nameOf(w.who))}</strong><br><small class="muted">Checked in ${esc(fmtDT(w.at))}</small></span>${btn("Start visit", "admit", `data-who="${w.who}"`)}</li>`).join("") || '<li class="muted">Nobody is waiting. Sign in as Jordan or Sam and check in to see it work.</li>'}</ul>
+    `<section class="card"><ul class="list">${q.map((w) => `<li class="row between"><span><strong>${esc(nameOf(w.who))}</strong><br><small class="muted">Checked in ${esc(fmtDT(w.at))}</small>${teleLine(w)}</span>${btn("Start visit", "admit", `data-who="${w.who}"`)}</li>`).join("") || '<li class="muted">Nobody is waiting. Sign in as Jordan or Sam and check in to see it work.</li>'}</ul>
       ${q.length > 1 ? `<div class="btn-row">${btn(`Start joint visit with all ${q.length}`, "admit", 'data-who="both"')}</div>` : ""}</section>
     <section class="card"><h2 style="margin-top:0">Your waiting room</h2><p class="muted">What patients see while they wait.</p>
       <label for="room-name">Room name</label><input type="text" id="room-name" value="${esc(r.name)}">
       <label for="room-welcome">Welcome message</label><textarea id="room-welcome" rows="3">${esc(r.welcome)}</textarea>
-      <div class="btn-row">${btn("Save waiting room", "room-save")}</div></section>
+      <div class="btn-row">${btn("Save waiting room", "room-save")}</div></section>${teleSettingsCard()}
     <p class="hint">Patients join from your room link in any browser, with no app or account to install. Joint sessions put both partners and you in one call, each from their own device.</p>`;
   const ap = nextVisit(view.who), waiting = q.some((w) => w.who === view.who);
   return toolHead(r.name, "") +
     `<section class="card tint"><p style="margin:0">${esc(r.welcome)}</p><p class="hint">${esc(S.people.c.name)}</p></section>
     <section class="card">${ap ? `<p><strong>${esc(fmtDT(ap.when))}</strong> · ${ap.attendees === "both" ? "Joint" : "Individual"} · ${esc(ap.format)} with ${esc(S.people.c.name)}</p>` : '<p class="muted">No upcoming visit. You can still try the room.</p>'}
-      ${waiting ? `<p class="notice info">You're checked in. ${esc(S.people.c.name)} will bring you in shortly.</p>${btn("Join now (demo shortcut)", "join-call")}` : btn("Check in", "check-in", ap ? "" : "disabled", "btn big")}</section>
+      ${waiting ? `<p class="notice info">You're checked in. ${esc(S.people.c.name)} will bring you in shortly.</p>${btn("Join now (demo shortcut)", "join-call")}` : teleCheckin(ap)}</section>
     <section class="card"><h2 style="margin-top:0">Check your setup</h2><p class="muted">Takes 20 seconds. Nothing is recorded.</p>${deviceCheck()}</section>`;
 }
 const CALL_TOOLS = [["notes", "Notepad"], ["timer", "Timer"], ["calm", "Breathing"], ["cards", "Cards"], ["board", "Whiteboard"]];
@@ -3100,7 +3103,7 @@ function callPage() {
       ${ct === "calm" ? `<div class="breath-wrap"><div class="breath on"></div><p class="breath-label" id="breath-label" aria-live="polite">Breathe in</p></div>` : ""}
       ${ct === "cards" ? `<p style="font-family:var(--serif);font-size:1.2rem">${T_().cards.drawn.length ? esc(CARDS[T_().cards.drawn.at(-1)]) : "Draw a card to begin."}</p>${btn("Draw a card", "card-draw", "", "btn secondary")}` : ""}
       ${ct === "board" ? `<canvas id="wb" width="1000" height="600" style="width:100%;aspect-ratio:5/3;background:#fff;border:1px solid var(--border);border-radius:12px;touch-action:none;margin-top:10px" aria-label="Whiteboard drawing area"></canvas>` : ""}</section>
-    ` + chatCard;
+    ` + chatCard + teleIssueCard();
 }
 
 /* live tools: wired after each render because their elements are recreated */

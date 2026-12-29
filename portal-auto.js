@@ -153,6 +153,7 @@ function todoTile() {
 function autoAct(a, el) {
   if (a.startsWith("demo-plan") || a.startsWith("demo-busy")) return usageAct(a, el);
   if (a.startsWith("ins-rec")) return insRecAct(a, el);
+  if (/^(auth-|appeal-|tele-)/.test(a)) return careAct(a, el);
   const A = A_();
   const readBuilder = () => {
     const v = view.autoNew; v.name = document.getElementById("an-name").value; v.trigger = document.getElementById("an-trigger").value;
@@ -302,3 +303,186 @@ TOOL_GROUPS.push(["Practice", [
 PLANS.unshift({ name: "Notes", price: "$29", per: "/month", for: "Keep your current EHR", items: ["AI notes and transcription for every patient", "Insert notes into your EHR with our browser extension", "No scheduling or insurance tools", "Unlimited sessions"] });
 // Changing the trigger or an action type redraws the form so the right fields show.
 document.addEventListener("change", (e) => { if (e.target.id === "demo-plan") { usageAct("demo-plan", e.target); save(); render(); return; } if (view.autoNew && (e.target.id === "an-trigger" || e.target.id?.startsWith("an-type-"))) { autoAct("auto-trigger", e.target); render(); } });
+
+/* ---------- prior authorizations, appeals of denied claims, telehealth check-in (simulated in the demo) */
+const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+const licensedStates = () => (T_().practice.licensedStates ??= ["NJ"]);
+const AUTHS = () => (B_().auths ??= []);
+const dateOnly = (d) => String(d).slice(0, 10);
+const authUsed = (au) => B_().claims.filter((c) => !c.superseded && c.authId === au.id).length;
+function authStatus(au) {
+  const left = au.visits - authUsed(au), days = Math.ceil((new Date(au.end + "T23:59:59") - Date.now()) / DAY);
+  if (days < 0) return { left, level: "danger", text: `Ended ${fmtDate(au.end)}` };
+  if (left <= 0) return { left, level: "danger", text: "No sessions left" };
+  if (left <= 2 || days <= 14) return { left, level: "warn", text: `${left} left · ends in ${days} day${days === 1 ? "" : "s"}` };
+  return { left, level: "ok", text: `${left} of ${au.visits} left · ends ${fmtDate(au.end)}` };
+}
+// Attach an approval to a new claim. Running low or out only warns; the claim is still created.
+function authAttach(c, it) {
+  const d = dateOnly(it.date), mine = AUTHS().filter((au) => au.client === it.client);
+  if (!mine.length) return "";
+  const au = mine.find((x) => x.start <= d && d <= x.end && authStatus(x).left > 0);
+  if (!au) return " Heads-up: no approval covers this date, or all its sessions are used. If this insurer needs one, the claim may be denied.";
+  c.authId = au.id; c.authNo = au.number;
+  const left = authStatus(au).left;
+  if (left <= 2) notify("c", "billing", `${nameOf(it.client)}: ${left} approved session${left === 1 ? "" : "s"} left. Ask the insurer for more.`);
+  return ` Approval ${au.number} added (${left} left).`;
+}
+function authCard() {
+  const list = AUTHS(), add = view.authNew, payer = (w) => bc(w).ins?.payer || "";
+  return `<h2>Prior authorizations</h2><div class="card">
+    <p class="muted">Some insurers have to approve sessions ahead of time, and then cover only a set number by an end date. Record each approval here. New claims for that patient carry the approval number, and you'll get a heads-up when sessions or time run low. Nothing is ever blocked.</p>
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Patient</th><th>Insurer</th><th>Approval number</th><th>Dates</th><th>Used</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((au) => { const st = authStatus(au); return `<tr><td>${esc(nameOf(au.client))}</td><td>${esc(au.payer)}</td><td>${esc(au.number)}</td><td>${fmtDate(au.start)} to ${fmtDate(au.end)}</td><td>${authUsed(au)} of ${au.visits}</td><td>${badge(st.text, st.level)}</td><td>${btn("Remove", "auth-del", `data-id="${au.id}"`, "linkish")}</td></tr>`; }).join("")}
+    </tbody></table></div>` : '<p class="muted">No approvals recorded.</p>'}
+    ${add ? `<div class="cols">
+        <div><label for="au-who">Patient</label><select id="au-who">${["A", "B"].map((w) => `<option value="${w}">${esc(nameOf(w))}</option>`).join("")}</select></div>
+        <div><label for="au-payer">Insurer</label><input id="au-payer" type="text" value="${esc(payer("A"))}"></div>
+        <div><label for="au-no">Approval number</label><input id="au-no" type="text" placeholder="From the insurer's letter or portal"></div>
+        <div><label for="au-visits">Sessions approved</label><input id="au-visits" type="number" min="1" max="500" value="12"></div>
+        <div><label for="au-start">First date</label><input id="au-start" type="date" value="${day(-7)}"></div>
+        <div><label for="au-end">Last date</label><input id="au-end" type="date" value="${day(83)}"></div></div>
+      <div class="btn-row">${btn("Save approval", "auth-save")}${btn("Cancel", "auth-cancel", "", "btn quiet")}</div>` : `<div class="btn-row">${btn("Add an approval", "auth-new", "", "btn secondary")}</div>`}</div>`;
+}
+
+// Common denial codes, in plain words.
+const DENIAL_PLAIN = {
+  "CO-11": "The diagnosis doesn't match the service billed.", "CO-16": "The claim was missing information or had an error.",
+  "CO-29": "The claim was filed after the insurer's deadline.", "CO-50": "The insurer decided the service wasn't medically necessary as billed.",
+  "CO-97": "The insurer says this service is included in another one it already paid.", "CO-197": "The insurer needed a prior authorization that was missing from the claim.",
+  "PR-204": "The patient's plan doesn't cover this service.",
+};
+function denialOf(c) {
+  const h = [...c.history].reverse().find((x) => x.status === "Denied") || { at: iso(Date.now()), note: "" };
+  const code = (h.note.match(/\b(CO|PR|OA|PI)-\d{1,3}\b/) || [])[0] || null, days = B_().appealDays || 180;
+  const due = new Date(new Date(h.at).getTime() + days * DAY), left = Math.ceil((due - Date.now()) / DAY);
+  return { code, reason: code ? DENIAL_PLAIN[code] || "See the code on the payment report." : "See the reason on the payment report.", due: due.toISOString().slice(0, 10), left, days };
+}
+function appealDraft(c) {
+  const it = itemById(c.itemId), d = denialOf(c), p = B_().provider;
+  return [`Re: Request for review of a denied claim`,
+    `Patient: ${nameOf(it.client)} · Member ID: ${c.memberId} · Claim: ${c.id} · Date of service: ${dateOnly(it.date)} · ${codeLabel(it).split(" · ")[0]} · Diagnosis: ${c.dx}`,
+    c.authNo ? `Prior authorization: ${c.authNo}` : null, "",
+    `To the claims review team,`, "",
+    `I'm asking you to review the decision to deny this claim. The payment report gave this reason: ${d.reason}${d.code ? ` (${d.code})` : ""}`, "",
+    `[In your own words: why this session was needed and billed correctly. For example, the symptoms being treated, the treatment plan goal this session worked on, and how the session length was documented.]`, "",
+    `I've attached the signed progress note for this session. Please contact me if you need anything else.`, "",
+    `Sincerely,`, `${p.name} · NPI ${p.npi}`, `${S.practice.name}`].filter((x) => x !== null).join("\n");
+}
+function appealPanel(c) {
+  const d = denialOf(c), ap = c.appeal;
+  return `<tr><td colspan="8"><div class="card tint" style="margin:6px 0">
+    <h3 style="margin-top:0">Appeal for ${c.id}</h3>
+    <p><strong>Why it was denied:</strong> ${esc(d.reason)}${d.code ? ` <small class="muted">(${esc(d.code)})</small>` : ""}</p>
+    <p>${badge(ap?.status === "sent" ? "Appeal sent " + fmtDate(ap.sentAt) : `Appeal by ${fmtDate(d.due)} · ${d.left} days left`, d.left < 30 && !ap ? "warn" : "info")}
+      <label style="display:inline" for="ap-days"> Insurer's appeal window:</label> <input id="ap-days" type="number" min="30" max="365" value="${d.days}" style="max-width:80px"> days ${btn("Save", "appeal-days", "", "btn quiet")}</p>
+    ${ap?.status === "sent" ? `<pre style="white-space:pre-wrap">${esc(ap.letter)}</pre>` : `
+    <p class="hint">A starting letter. Replace the part in [brackets] with your own reasons. The app never writes a clinical justification for you. Then sign it and send it to the insurer with the signed progress note.</p>
+    <label for="ap-text-${c.id}">Letter</label><textarea id="ap-text-${c.id}" rows="16">${esc(ap?.letter || appealDraft(c))}</textarea>
+    <div class="btn-row">${btn("Sign and mark as sent", "appeal-send", `data-id="${c.id}"`)}${btn("Download", "appeal-dl", `data-id="${c.id}"`, "btn secondary")}${btn("Copy", "appeal-copy", `data-id="${c.id}"`, "btn quiet")}</div>`}
+  </div></td></tr>`;
+}
+
+// Telehealth: the patient confirms where they are, that they're somewhere private, and a backup phone number.
+const remoteVisit = (ap) => ap && !/^in person|office/i.test(ap.format || "");
+const teleSigned = (w) => C_().signed[w]?.telehealth;
+function teleCheckin(ap) {
+  if (!remoteVisit(ap)) return btn("Check in", "check-in", ap ? "" : "disabled", "btn big");
+  const last = { ...((T_().teleLast ??= {})[view.who] || {}), ...(view.teleForm || {}) }, doc = DOCS.find((d) => d.id === "telehealth");
+  return `<fieldset><legend>Before your ${esc((ap.format || "video").toLowerCase())} visit</legend>
+    <label for="tc-state">Which state are you in right now?</label>
+    <select id="tc-state">${US_STATES.map((s) => `<option ${s === (last.state || "NJ") ? "selected" : ""}>${s}</option>`).join("")}</select>
+    <p class="hint">Your counselor needs to know this because they can only see you in states where they're licensed.</p>
+    <label class="choice"><input type="checkbox" id="tc-private" ${last.private ? "checked" : ""}><span>I'm somewhere private where I won't be overheard.</span></label>
+    <label for="tc-phone">Phone number to reach you if the connection drops</label><input id="tc-phone" type="tel" value="${esc(last.phone || "")}" placeholder="(555) 010-0000">
+    ${teleSigned(view.who) ? `<p class="hint">Consent to video sessions signed ${fmtDate(teleSigned(view.who).at)}.</p>` : `<details><summary>${esc(doc.title)}</summary><p>${esc(doc.body)}</p></details>
+    <label class="choice"><input type="checkbox" id="tc-consent" ${last.consent ? "checked" : ""}><span>I've read and agree to the consent to video sessions.</span></label>`}
+    <div class="btn-row">${btn("Check in", "tele-checkin", "", "btn big")}</div></fieldset>`;
+}
+function teleLine(w) {
+  const t = w.tele; if (!t) return "";
+  const ok = licensedStates().includes(t.state);
+  return `<br><small>In ${esc(t.state)} · private place confirmed · backup phone ${esc(t.phone)}</small>${ok ? "" : `<br><span class="notice warn" style="display:inline-block;margin:4px 0">${esc(nameOf(w.who))} is in ${esc(t.state)}, which isn't in your list of states where you're licensed. Check that state's rules before you start.</span>`}`;
+}
+function teleSettingsCard() {
+  return `<section class="card"><h2 style="margin-top:0">Telehealth check-in</h2>
+    <p class="muted">Before a video or phone visit, patients confirm which state they're in, that they're somewhere private, and a number to call if the connection drops. You'll see a warning if the state isn't one you're licensed in.</p>
+    <label for="tc-lic">States where you're licensed (2-letter codes, separated by commas)</label><input id="tc-lic" type="text" value="${esc(licensedStates().join(", "))}">
+    <div class="btn-row">${btn("Save states", "tele-states", "", "btn secondary")}</div></section>`;
+}
+function teleStart(who) {
+  const ws = T_().waiting.filter((w) => who === "both" || w.who === who);
+  view.callTele = { with: who, start: iso(Date.now()), checks: ws.filter((w) => w.tele).map((w) => ({ who: w.who, state: w.tele.state, consentAt: w.tele.consentAt })) };
+}
+function teleIssueCard() {
+  if (view.who !== "c" || !view.callTele) return "";
+  return `<section class="card"><label for="tc-issues">Tech problems during this visit (goes into the note)</label><input id="tc-issues" type="text" value="${esc(view.callTele.issues || "")}" placeholder="For example: video froze once, finished by phone"></section>`;
+}
+function teleEnd() {
+  const t = view.callTele; if (view.who !== "c" || !t) return;
+  t.issues = (document.getElementById("tc-issues")?.value || t.issues || "").trim();
+  (T_().teleLog ??= []).push({ ...t, date: day(0), end: iso(Date.now()), format: view.callFormat || "Video" });
+  view.callTele = null;
+}
+// Lines for the progress note. The backup phone number never goes in the note.
+function teleNoteText(s) {
+  const who = s.type === "individual" ? [s.subject] : ["A", "B"];
+  const t = [...(T_().teleLog || [])].reverse().find((x) => x.date === s.date && (x.with === "both" || who.includes(x.with)));
+  if (!t) return "";
+  const hm = (d) => new Date(d).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return "\n\nTelehealth:\n" + [
+    t.format.startsWith("Phone") ? "- Session held by phone (audio only)." : "- Session held by live, two-way video.",
+    ...t.checks.map((c) => `- ${nameOf(c.who)} was in ${c.state} at the start and confirmed a private location. Consent to telehealth on file since ${fmtDate(c.consentAt)}.`),
+    t.checks.length ? null : "- No telehealth check-in on file. Record where the patient was and that consent was confirmed.",
+    `- Started ${hm(t.start)}, ended ${hm(t.end)}.`, `- Technical problems: ${(t.issues || "none noted").replace(/[.\s]+$/, "")}.`].filter(Boolean).join("\n");
+}
+
+function careAct(a, el) {
+  const b = B_(), v = (id) => document.getElementById(id)?.value.trim();
+  switch (a) {
+    case "auth-new": view.authNew = true; return "render";
+    case "auth-cancel": view.authNew = false; return "render";
+    case "auth-save": {
+      const au = { id: uid(), client: v("au-who"), payer: v("au-payer"), number: v("au-no"), visits: +v("au-visits"), start: v("au-start"), end: v("au-end") };
+      if (!au.number) { say("danger", "Enter the approval number from the insurer."); return "render"; }
+      if (!(au.visits >= 1 && au.visits <= 500)) { say("danger", "Enter how many sessions were approved (1 to 500)."); return "render"; }
+      if (!au.start || !au.end || au.end < au.start) { say("danger", "Enter a first date and a last date on or after it."); return "render"; }
+      AUTHS().push(au); view.authNew = false; log("billing.prior_auth_added"); say("ok", "Approval saved. New claims for this patient will carry the number."); return true;
+    }
+    case "auth-del": b.auths = AUTHS().filter((x) => x.id !== el.dataset.id); say("ok", "Approval removed."); return true;
+    case "appeal-open": view.appealClaim = view.appealClaim === el.dataset.id ? null : el.dataset.id; return "render";
+    case "appeal-days": { const d = +v("ap-days"); if (d >= 30 && d <= 365) { b.appealDays = d; say("ok", "Appeal window saved."); } else say("danger", "Use 30 to 365 days."); return true; }
+    case "appeal-send": {
+      const c = b.claims.find((x) => x.id === el.dataset.id), t = v("ap-text-" + c.id);
+      if (!t) { say("danger", "The letter is empty."); return "render"; }
+      if (/\[[^\]]{3,}\]/.test(t)) { say("danger", "Replace the part in [brackets] with your own words before sending."); return "render"; }
+      c.appeal = { letter: t, status: "sent", sentAt: iso(Date.now()), signedBy: S.people.c.name };
+      claimStep(c, "Appealed", "You sent an appeal. Waiting for the insurer to decide."); log("billing.claim_appealed"); say("ok", `Appeal for ${c.id} marked as sent.`); return true;
+    }
+    case "appeal-dl": { const c = b.claims.find((x) => x.id === el.dataset.id), u = URL.createObjectURL(new Blob([v("ap-text-" + c.id)], { type: "text/plain" }));
+      const l = document.createElement("a"); l.href = u; l.download = `appeal-${c.id}.txt`; l.click(); URL.revokeObjectURL(u); return "keep"; }
+    case "appeal-copy": navigator.clipboard?.writeText(v("ap-text-" + el.dataset.id)); say("ok", "Copied."); return "render";
+    case "appeal-won": { const c = b.claims.find((x) => x.id === el.dataset.id); c.appeal.status = "approved"; claimStep(c, "Accepted", "The insurer approved the appeal."); postPaymentReport(c, false); say("ok", `${c.id}: appeal approved.`); return true; }
+    case "appeal-lost": { const c = b.claims.find((x) => x.id === el.dataset.id); c.appeal.status = "upheld"; claimStep(c, "Denied", "The insurer kept the denial. You can bill the patient if your agreement allows it, or write it off."); say("ok", `${c.id}: denial kept.`); return true; }
+    case "tele-states": {
+      const list = (v("tc-lic") || "").toUpperCase().split(/[\s,]+/).filter((x) => US_STATES.includes(x));
+      T_().practice.licensedStates = [...new Set(list)]; say("ok", list.length ? `Saved: ${list.join(", ")}.` : "No valid states entered. Use 2-letter codes such as NJ."); return true;
+    }
+    case "tele-checkin": {
+      const ap = nextVisit(view.who); if (!ap) return false;
+      const state = v("tc-state"), phone = v("tc-phone");
+      view.teleForm = { state, phone, private: document.getElementById("tc-private").checked, consent: !!document.getElementById("tc-consent")?.checked }; // kept if we ask again
+      if (!view.teleForm.private) { say("danger", "Please find somewhere private where you won't be overheard. If you can't, tell your counselor when the visit starts."); return "render"; }
+      if (phone.replace(/\D/g, "").length < 10) { say("danger", "Enter a phone number your counselor can call if the connection drops."); return "render"; }
+      if (!teleSigned(view.who)) {
+        if (!document.getElementById("tc-consent")?.checked) { say("danger", "Please read and agree to the consent to video sessions first."); return "render"; }
+        (C_().signed[view.who] ??= {}).telehealth = { name: nameOf(view.who), at: iso(Date.now()) }; log("form.signed");
+      }
+      T_().teleLast[view.who] = { state, phone }; view.teleForm = null;
+      const tele = { state, phone, private: true, consentAt: teleSigned(view.who).at };
+      T_().waiting = T_().waiting.filter((w) => w.who !== view.who); T_().waiting.push({ who: view.who, appt: ap.id, at: iso(Date.now()), tele });
+      log("waiting_room.checked_in"); notify("c", "care", `${nameOf(view.who)} is in the waiting room.`); say("ok", "You're checked in. Your counselor will bring you in shortly."); return true;
+    }
+  }
+  return null;
+}
