@@ -505,31 +505,41 @@ const draftOrApproved = (sid) => S.summaries.filter((m) => m.sessionId === sid &
 const statusBadge = (s) => s.status === "draft" ? badge("Notes draft", "warn") : s.status === "summary_draft" ? badge("AI draft awaiting review", "ai") : badge("Summary approved", "ok");
 
 function cHome() {
-  const upcoming = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date());
+  /* Kept short on purpose: only what needs the counselor today. Everything else is one click away in the menu. */
+  const upcoming = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date()).sort((x, y) => x.when.localeCompare(y.when));
   const drafts = S.sessions.filter((s) => s.status !== "summary_approved");
   const proposals = S.proposals.filter((p) => p.status === "proposed");
   const done = S.assignments.flatMap((a) => ["A", "B"].filter((w) => S.subs[a.id]?.[w]?.status === "completed").map((w) => ({ a, w })));
-  return `<div class="intro"><p><strong>Welcome to the live demo.</strong> You're the counselor. Try the full loop: open the session below, record it (simulated) or generate a summary, approve and share it, then assign an activity. Then sign out (More ▾) and sign in as <strong>Jordan</strong> to complete it as the patient.</p></div>
-    <div class="page-head row between"><div><h1>Good day, ${esc(S.people.c.name)}</h1><p>Your practice at a glance</p></div>${`<div class="btn-row" style="margin-top:0">${btn("🎙 Start summary recording", "goto-record", "", "btn big")}${btn("＋ Start New Session Summary", "new-session", "", "btn secondary")}</div>`}</div>
+  const unread = unreadMsgs("c"), unsignedN = ["A", "B"].reduce((t, w) => t + unsigned(w).length, 0);
+  const alerts = C_().results.filter((r) => r.m === "phq9" && r.ans[8] > 0).length + ["A", "B"].filter((w) => C_().intake[w] && !["No", undefined].includes(C_().intake[w].answers.safe)).length;
+  const topics = S.topics.filter((t) => t.status === "open"), safetyTopic = topics.some((t) => t.safety);
+  const requests = S.requests.filter((r) => r.status === "open").length, waiting = T_().waiting.length;
+  const tasks = typeof A_ === "function" ? A_().tasks.filter((t) => !t.done) : [];
+  const toFile = (syncBilling(), S.billing.items.filter((it) => S.billing.clients[it.client].type === "insurance" && !claimFor(it) && !S.billing.invoices.some((i) => i.itemId === it.id)).length);
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  // [count, text, action attributes, urgent]
+  const todo = [
+    [waiting, `${n(waiting, "patient is", "patients are")} in the waiting room`, 'data-act="tool" data-id="waiting"', true],
+    [alerts, `${n(alerts, "check-in answer needs", "check-in answers need")} follow-up`, 'data-act="nav" data-tab="more" data-page="outcomes"', true],
+    [safetyTopic ? 1 : 0, "A patient chat mentions a possible safety concern", 'data-act="open-session" data-id="s1"', true],
+    [drafts.length, `${n(drafts.length, "session summary", "session summaries")} to review and approve`, 'data-act="nav" data-tab="summaries"'],
+    [proposals.length, `${n(proposals.length, "suggested activity", "suggested activities")} to review`, 'data-act="nav" data-tab="activities"'],
+    [unread, n(unread, "unread message", "unread messages"), 'data-act="nav" data-tab="more" data-page="messages"'],
+    [requests, n(requests, "appointment request", "appointment requests"), 'data-act="nav" data-tab="contact" data-page="requests"'],
+    [safetyTopic ? 0 : topics.length, `${n(topics.length, "topic", "topics")} from patient chats to bring up`, 'data-act="open-session" data-id="s1"'],
+    [unsignedN, `${n(unsignedN, "form", "forms")} not signed yet`, 'data-act="nav" data-tab="more" data-page="messages"'],
+    [tasks.length, n(tasks.length, "item on your to-do list", "items on your to-do list"), 'data-act="tool" data-id="todo"'],
+    [toFile, `${n(toFile, "insurance claim", "insurance claims")} ready to file`, 'data-act="nav" data-tab="more" data-page="billing"'],
+  ].filter(([k]) => k > 0);
+  const key = S.demoPlan || "standard", near = typeof planUsageCard === "function" && typeof PLAN_LIMIT !== "undefined" && seenThisWeek() >= Math.ceil(PLAN_LIMIT[key][1] * 0.8);
+  return `${S.ui?.hideIntro ? "" : `<div class="intro row between"><p style="margin:0"><strong>Demo with fictional patients.</strong> Start with the first item below, then sign in as Jordan (More ▾) to see the patient side.</p>${btn("Hide", "hide-intro", "", "btn secondary")}</div>`}
+    <div class="page-head row between"><div><h1>Good day, ${esc(S.people.c.name)}</h1><p>${upcoming[0] ? `Next appointment: ${fmtDT(upcoming[0].when)}` : "No upcoming appointments"}</p></div>${btn("＋ New session summary", "new-session", "", "btn big")}</div>
     ${flash()}
-    ${typeof planUsageCard === "function" ? planUsageCard() : ""}
-    <div class="grid">
-      <button type="button" class="tile as-button" data-act="nav" data-tab="sessions"><strong>${upcoming.length} upcoming appointments</strong><span>next: ${upcoming[0] ? fmtDT(upcoming[0].when) : "none"}</span></button>
-      <button type="button" class="tile as-button" data-act="nav" data-tab="summaries"><strong>${drafts.length} sessions</strong><span>not yet approved</span></button>
-      <button type="button" class="tile as-button" data-act="nav" data-tab="activities"><strong>${proposals.length} proposed activities</strong><span>awaiting your review</span></button>
-      ${counselorCareTile()}
-      ${typeof todoTile === "function" ? todoTile() : ""}
-      <button type="button" class="tile as-button" data-act="tool" data-id="waiting"><strong>Waiting room ${T_().waiting.length ? badge(T_().waiting.length + " waiting", "warn") : ""}</strong><span>Start a video visit when a patient checks in</span></button>
-      <button type="button" class="tile as-button" data-act="tool" data-id="prep"><strong>Prep for next session</strong><span>${(() => { const n = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date()).sort((x, y) => x.when.localeCompare(y.when))[0]; return n ? "Next: " + fmtDT(n.when) : "Plan, goals, homework and scores"; })()}</span></button>
-      <button type="button" class="tile as-button" data-act="tool" data-id="apps"><strong>Tools</strong><span>Progress notes, transcript, whiteboard, timer, fax and more</span></button>
-      <button type="button" class="tile as-button" data-act="nav" data-tab="more" data-page="billing"><strong>Billing</strong><span>${(syncBilling(), S.billing.items.filter((it) => S.billing.clients[it.client].type === "insurance" && !claimFor(it) && !S.billing.invoices.some((i) => i.itemId === it.id)).length)} ready to file · ${money(balanceOf("A") + balanceOf("B"))} owed</span></button>
-      <button type="button" class="tile as-button" data-act="nav" data-tab="contact" data-page="requests"><strong>${S.requests.filter((r) => r.status === "open").length} appointment requests</strong><span>open</span></button>
-      <button type="button" class="tile as-button" data-act="open-session" data-id="s1"><strong>${S.topics.filter((t) => t.status === "open").length} topics from patient chats</strong><span>${S.topics.some((t) => t.status === "open" && t.safety) ? "includes a possible safety concern" : "to mention next session"}</span></button>
-    </div>
-    <h2>Session documentation in progress</h2>
-    <div class="card">${drafts.length ? `<ul class="list">${drafts.map((s) => `<li class="row between"><button type="button" class="linkish" data-act="open-session" data-id="${s.id}">${esc(S.couple)} · ${fmtDate(s.date)} · ${s.type === "joint" ? "joint" : "individual (" + esc(nameOf(s.subject)) + ")"}</button>${statusBadge(s)}</li>`).join("")}</ul>` : `<p class="muted">All caught up.</p>`}</div>
-    <h2>Recently completed activities</h2>
-    <div class="card">${done.length ? `<ul class="list">${done.map(({ a, w }) => `<li>${esc(a.title)} · ${esc(nameOf(w))} ${badge("Assignment completed", "ok")}</li>`).join("")}</ul>` : `<p class="muted">None yet.</p>`}</div>`;
+    ${near ? planUsageCard() : ""}
+    <h2>Needs you</h2>
+    <div class="card">${todo.length ? `<ul class="list">${todo.map(([, t, at, urgent]) => `<li class="row between"><button type="button" class="linkish" ${at}>${esc(t)}</button>${urgent ? badge("Look at this first", "danger") : ""}</li>`).join("")}</ul>` : `<p class="muted" style="margin:0">All caught up.</p>`}</div>
+    ${done.length ? `<h2>Recently completed by patients</h2><div class="card"><ul class="list">${done.slice(0, 5).map(({ a, w }) => `<li>${esc(a.title)} · ${esc(nameOf(w))} ${badge("Completed", "ok")}</li>`).join("")}</ul></div>` : ""}
+    <p class="muted">Also in the menu: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
 }
 
 function cSessions() {
@@ -2177,6 +2187,7 @@ async function act(el) {
     case "menu": view.menu = !view.menu; render(); return;
     case "nav": go(el.dataset.tab, el.dataset.page || null); return;
     case "new-session": go("sessions", "new"); return;
+    case "hide-intro": S.ui = { ...(S.ui || {}), hideIntro: true }; save(); render(); return;
     case "goto-record": go("summaries"); document.getElementById("record-new")?.scrollIntoView({ behavior: "smooth" }); return;
     case "quick-rec": {
       const t = document.getElementById("qr-type").value;
