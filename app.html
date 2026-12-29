@@ -517,19 +517,19 @@ function cHome() {
   const tasks = typeof A_ === "function" ? A_().tasks.filter((t) => !t.done) : [];
   const toFile = (syncBilling(), S.billing.items.filter((it) => S.billing.clients[it.client].type === "insurance" && !claimFor(it) && !S.billing.invoices.some((i) => i.itemId === it.id)).length);
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-  // [count, text, action attributes, urgent]
+  // [count, text, action attributes, urgent, hint]. Only items with something waiting become boxes (at most 6).
   const todo = [
-    [waiting, `${n(waiting, "patient is", "patients are")} in the waiting room`, 'data-act="tool" data-id="waiting"', true],
-    [alerts, `${n(alerts, "check-in answer needs", "check-in answers need")} follow-up`, 'data-act="nav" data-tab="more" data-page="outcomes"', true],
-    [safetyTopic ? 1 : 0, "A patient chat mentions a possible safety concern", 'data-act="open-session" data-id="s1"', true],
-    [drafts.length, `${n(drafts.length, "session summary", "session summaries")} to review and approve`, 'data-act="nav" data-tab="summaries"'],
-    [proposals.length, `${n(proposals.length, "suggested activity", "suggested activities")} to review`, 'data-act="nav" data-tab="activities"'],
-    [unread, n(unread, "unread message", "unread messages"), 'data-act="nav" data-tab="more" data-page="messages"'],
-    [requests, n(requests, "appointment request", "appointment requests"), 'data-act="nav" data-tab="contact" data-page="requests"'],
-    [safetyTopic ? 0 : topics.length, `${n(topics.length, "topic", "topics")} from patient chats to bring up`, 'data-act="open-session" data-id="s1"'],
-    [unsignedN, `${n(unsignedN, "form", "forms")} not signed yet`, 'data-act="nav" data-tab="more" data-page="messages"'],
-    [tasks.length, n(tasks.length, "item on your to-do list", "items on your to-do list"), 'data-act="tool" data-id="todo"'],
-    [toFile, `${n(toFile, "insurance claim", "insurance claims")} ready to file`, 'data-act="nav" data-tab="more" data-page="billing"'],
+    [waiting, `${n(waiting, "patient is", "patients are")} in the waiting room`, 'data-act="tool" data-id="waiting"', true, "Start the video visit"],
+    [alerts, `${n(alerts, "check-in answer needs", "check-in answers need")} follow-up`, 'data-act="nav" data-tab="more" data-page="outcomes"', true, "See the answers in Outcomes"],
+    [safetyTopic ? 1 : 0, "A patient chat mentions a possible safety concern", 'data-act="open-session" data-id="s1"', true, "Read it before the next session"],
+    [drafts.length, `${n(drafts.length, "session summary", "session summaries")} to approve`, 'data-act="nav" data-tab="summaries"', false, "Read, edit and share"],
+    [proposals.length, `${n(proposals.length, "suggested activity", "suggested activities")} to review`, 'data-act="nav" data-tab="activities"', false, "Approve or change them"],
+    [unread, n(unread, "unread message", "unread messages"), 'data-act="nav" data-tab="more" data-page="messages"', false, "Open Messages"],
+    [requests, n(requests, "appointment request", "appointment requests"), 'data-act="nav" data-tab="contact" data-page="requests"', false, "Accept or suggest a time"],
+    [safetyTopic ? 0 : topics.length, `${n(topics.length, "topic", "topics")} from patient chats`, 'data-act="open-session" data-id="s1"', false, "To bring up next session"],
+    [unsignedN, `${n(unsignedN, "form", "forms")} not signed yet`, 'data-act="nav" data-tab="more" data-page="messages"', false, "Waiting on patients"],
+    [tasks.length, n(tasks.length, "item on your to-do list", "items on your to-do list"), 'data-act="tool" data-id="todo"', false, "Open your to-do list"],
+    [toFile, `${n(toFile, "insurance claim", "insurance claims")} ready to file`, 'data-act="nav" data-tab="more" data-page="billing"', false, "Review and send in Billing"],
   ].filter(([k]) => k > 0);
   const key = S.demoPlan || "standard", near = typeof planUsageCard === "function" && typeof PLAN_LIMIT !== "undefined" && seenThisWeek() >= Math.ceil(PLAN_LIMIT[key][1] * 0.8);
   return `${S.ui?.hideIntro ? "" : `<div class="intro row between"><p style="margin:0"><strong>Demo with fictional patients.</strong> Start with the first item below, then sign in as Jordan (More ▾) to see the patient side.</p>${btn("Hide", "hide-intro", "", "btn secondary")}</div>`}
@@ -537,7 +537,9 @@ function cHome() {
     ${flash()}
     ${near ? planUsageCard() : ""}
     <h2>Needs you</h2>
-    <div class="card">${todo.length ? `<ul class="list">${todo.map(([, t, at, urgent]) => `<li class="row between"><button type="button" class="linkish" ${at}>${esc(t)}</button>${urgent ? badge("Look at this first", "danger") : ""}</li>`).join("")}</ul>` : `<p class="muted" style="margin:0">All caught up.</p>`}</div>
+    ${todo.length ? `<div class="grid">${todo.slice(0, 6).map(([, t, at, urgent, hint]) => `<button type="button" class="tile as-button" ${at}><strong>${esc(t)}</strong><span>${urgent ? badge("Look at this first", "danger") + " " : ""}${esc(hint)}</span></button>`).join("")}</div>
+      ${todo.length > 6 ? `<p class="muted">Also waiting: ${todo.slice(6).map(([, t, at]) => `<button type="button" class="linkish" ${at}>${esc(t)}</button>`).join(" · ")}</p>` : ""}`
+    : `<div class="card"><p class="muted" style="margin:0">All caught up.</p></div>`}
     ${done.length ? `<h2>Recently completed by patients</h2><div class="card"><ul class="list">${done.slice(0, 5).map(({ a, w }) => `<li>${esc(a.title)} · ${esc(nameOf(w))} ${badge("Completed", "ok")}</li>`).join("")}</ul></div>` : ""}
     <p class="muted">Also in the menu: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
 }
