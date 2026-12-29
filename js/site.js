@@ -135,9 +135,9 @@ document.querySelectorAll("[data-calc]").forEach(c => {
     const plan = n <= 20 ? ["Light", 59] : n <= 35 ? ["Standard", 89] : n <= 50 ? ["Full", 119] : ["Group", 0];
     out("n").textContent = n; out("ins").textContent = Math.round(ins * 100) + "%";
     out("them").textContent = money(them) + (more ? "+" : ""); out("how").textContent = how.join(" + ") + " a month" + (notes.length ? ". " + notes.join("; ").replace(/^./, (x) => x.toUpperCase()) + "." : "");
-    out("us").textContent = money(plan[1]); out("plan").textContent = `${plan[0]} plan. AI notes, claims and reminders included.`;
+    out("us").textContent = money(plan[1]); out("plan").textContent = `${plan[0]} plan. Same features on every plan; AI notes, claims and reminders are coming soon.`;
     const save = (them - plan[1]) * 12, el = out("save");
-    el.textContent = save > 0 ? `You'd save about ${money(save)}${more ? "+" : ""} a year` : save < 0 ? `About ${money(-save)} a year more, with everything included` : "About the same";
+    el.textContent = save > 0 ? `You'd save about ${money(save)}${more ? "+" : ""} a year` : save < 0 ? `About ${money(-save)} a year more` : "About the same";
     const box = el.parentElement; box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
   };
   c.querySelectorAll("input, select").forEach(i => i.addEventListener("input", calc)); calc();
