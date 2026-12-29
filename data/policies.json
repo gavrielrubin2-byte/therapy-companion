@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T21:32:54.313Z",
+ "updated": "2026-12-29T18:54:17.922Z",
  "since": "2025-01-01",
  "sources": [
   "Federal Register",
@@ -68,6 +68,25 @@
    "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
+   "id": "us-119-s5988",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 5988",
+   "title": "Connecting Community Behavioral Health Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-16",
+   "status": "Read twice and referred to the Committee on Finance.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5988",
+   "categories": [
+    "Mental health access"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
+  },
+  {
    "id": "us-119-s5993",
    "source": "Congress.gov",
    "jurisdiction": "US",
@@ -82,25 +101,6 @@
    "categories": [
     "Mental health access",
     "Veterans"
-   ],
-   "licenses": [],
-   "impact": "low",
-   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
-  },
-  {
-   "id": "us-119-s5988",
-   "source": "Congress.gov",
-   "jurisdiction": "US",
-   "kind": "Bill",
-   "number": "S. 5988",
-   "title": "Connecting Community Behavioral Health Act",
-   "summary": "",
-   "agency": "U.S. Congress",
-   "date": "2026-12-16",
-   "status": "Read twice and referred to the Committee on Finance.",
-   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5988",
-   "categories": [
-    "Mental health access"
    ],
    "licenses": [],
    "impact": "low",
