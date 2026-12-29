@@ -1,4 +1,4 @@
-/* Counseling Companion demo: Marketing section and the optional Marketing add-on.
+/* Counseling Companion demo: Marketing section and the Marketing service (separate from the plans, coming soon).
    Runs in your browser with made-up data. Nothing is posted, sent or charged. The real server does the same steps.
    Prices: Marketing on its own $20/month; $15/month with any main plan. Main plans are unchanged. */
 
@@ -94,8 +94,8 @@ const mkSteps = (k) => [...MK_SETUP.common, ...MK_SETUP[MK_PLATFORMS[k][1]]];
 
 /* ---------- pages */
 const MK_TABS = [["overview", "Overview"], ["today", "Your marketing today"], ["plan", "Monthly plan"], ["posts", "Post calendar"], ["outreach", "Referrals & outreach"], ["platforms", "Platform setup"], ["inquiries", "Inquiries"], ["profile", "Your public page"], ["templates", "Templates"], ["progress", "Progress"]];
-const mkNeed = () => `<section class="card tint"><h2 style="margin-top:0">Part of the Marketing add-on</h2><p>${mkPriceLine()} Enter a purchase code on the Overview tab to unlock it.</p>${btn("Go to Overview", "mk-tab", 'data-tab2="overview"')}</section>`;
-const mkPriceLine = () => mkMainPlan() ? `<strong>$15/month</strong> with your main plan <span class="badge ok">You save $5</span> (it's $20/month on its own).` : `<strong>$20/month</strong> on its own. It's <strong>$15/month</strong> with any main plan.`;
+const mkNeed = () => `<section class="card tint"><h2 style="margin-top:0">Part of the Marketing service</h2><p>${mkPriceLine()} Enter a purchase code on the Overview tab to unlock it.</p>${btn("Go to Overview", "mk-tab", 'data-tab2="overview"')}</section>`;
+const mkPriceLine = () => `Marketing service (separate from the plans, coming soon): ` + (mkMainPlan() ? `<strong>$15 a month</strong> because you have a plan <span class="badge ok">$5 less</span> ($20 a month on its own).` : `<strong>$20 a month</strong> on its own, $15 a month if you have a plan.`);
 
 function marketingPage() {
   const m = MK(), t = m.tab;
@@ -105,8 +105,8 @@ function marketingPage() {
 }
 function mkOverview() {
   const m = MK(), on = mkOn();
-  return `<section class="card ${on ? "" : "tint"}"><div class="row between"><h2 style="margin:0">Marketing add-on</h2>${on ? '<span class="badge ok">On</span>' : '<span class="badge">Off</span>'}</div>
-    <p>${mkPriceLine()} Optional. The main plans ($29, $59, $89, $119) don't change.</p>
+  return `<section class="card ${on ? "" : "tint"}"><div class="row between"><h2 style="margin:0">Marketing service</h2>${on ? '<span class="badge ok">On</span>' : '<span class="badge">Off</span>'}</div>
+    <p>${mkPriceLine()} It is not part of any plan, and the plans ($29, $59, $89, $119) don't change.</p>
     <ul><li>More post drafts: 12 a month instead of 4</li><li>More outreach drafts: 30 a month instead of 5</li><li>Guided setup on up to 6 platforms you approve and own (instead of 1)</li><li>A scored check of the marketing you already do, with a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
     ${on ? `<p>On until <strong>${mkDay(m.addon.until)}</strong>${m.addon.cancelled ? " (cancelled: it turns off then)" : ""}. A new code adds more time.</p>` : ""}
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:220px">Purchase code<input id="mk-code" placeholder="CCMK-XXXX-XXXX-XXXX" autocomplete="off"></label>${btn("Unlock", "mk-redeem")}</div>
@@ -143,7 +143,7 @@ function mkToday() {
 function mkPlan() {
   const m = MK(), tasks = m.tasks.filter((x) => x.month === mkMonth());
   return `<section class="card"><h2 style="margin-top:0">How the plan works</h2><ol>${MK_METHOD.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-    <p class="muted">${mkOn() ? "With the add-on, the plan is built from your weak spots." : "Without the add-on you get the basic checklist below. The add-on builds the plan from a scored check of your own marketing."} Reminders go on your to-do list two days before each due date.</p>
+    <p class="muted">${mkOn() ? "With the Marketing service, the plan is built from your weak spots." : "Without the Marketing service you get the basic checklist below. The service builds the plan from a scored check of your own marketing."} Reminders go on your to-do list two days before each due date.</p>
     <div class="btn-row">${btn(tasks.length ? "Rebuild this month's plan" : "Make this month's plan", "mk-plan")}</div></section>
     ${tasks.length ? `<section class="card"><h2 style="margin-top:0">${new Date(mkMonth() + "-02").toLocaleDateString(undefined, { month: "long", year: "numeric" })}: ${tasks.filter((x) => x.done).length} of ${tasks.length} done</h2><ul class="list">${tasks.map((x) => `<li style="padding:8px 0"><label class="row" style="gap:8px;align-items:start"><input type="checkbox" data-act="mk-task" data-id="${x.id}" ${x.done ? "checked" : ""}><span><strong>${esc(x.title)}</strong> · due ${mkDay(x.due)}<br><span class="muted">${esc(x.action)}</span></span></label></li>`).join("")}</ul></section>` : ""}`;
 }
@@ -219,9 +219,9 @@ autoAct = function (a, el) {
       if (tier === "bundle" && !mkMainPlan()) { say("danger", "This is a $15/month code for practices with a main plan. Without a main plan the price is $20/month."); return "render"; }
       const days = Math.round(((tier === "bundle" ? 15 : 20) / mkRate()) * 30);
       m.usedCodes.push(code); m.addon = { until: Math.max(m.addon?.until || 0, Date.now()) + days * 864e5, cancelled: false };
-      log("addon.redeemed"); say("ok", `Marketing add-on unlocked: ${days} days added. (Demo: no payment taken.)`); return true;
+      log("addon.redeemed"); say("ok", `Marketing service unlocked: ${days} days added. (Demo: no payment taken.)`); return true;
     }
-    case "mk-cancel": if (el.dataset.now) { m.addon.until = Date.now() - 1; say("ok", "The add-on is off. Your drafts and history stay."); } else { m.addon.cancelled = true; say("ok", `It stays on until ${mkDay(m.addon.until)}, then turns off.`); } return true;
+    case "mk-cancel": if (el.dataset.now) { m.addon.until = Date.now() - 1; say("ok", "The Marketing service is off. Your drafts and history stay."); } else { m.addon.cancelled = true; say("ok", `It stays on until ${mkDay(m.addon.until)}, then turns off.`); } return true;
     case "mk-audit": {
       const answers = { platforms: Object.keys(MK_PLATFORMS).filter((k) => ck("mk-on-" + k)).map((k) => ({ platform: k, url: /^https?:\/\//.test(v("mk-url-" + k)) ? v("mk-url-" + k) : "", perMonth: +v("mk-pm-" + k) || 0 })),
         niche: v("mk-niche"), area: v("mk-area"), goal: v("mk-goal"), hours: +v("mk-hours"), referralContacts: +v("mk-refs"), replyHours: +v("mk-reply"), inPerson: ck("mk-inperson"), consult: ck("mk-consult"), tracks: ck("mk-tracks"), profileText: v("mk-text") };
@@ -240,7 +240,7 @@ autoAct = function (a, el) {
     case "mk-task": { const t = m.tasks.find((x) => x.id === el.dataset.id); t.done = !t.done; return true; }
     case "mk-gen": {
       const mo = mkMonth(), used = m.posts.filter((p) => p.month === mo && p.kind === "post").length, want = mkLim().posts - used;
-      if (want <= 0) { say("info", `You've used this month's ${mkLim().posts} drafts.${mkOn() ? "" : " The Marketing add-on gives 12 a month."} You can still write your own.`); return "render"; }
+      if (want <= 0) { say("info", `You've used this month's ${mkLim().posts} drafts.${mkOn() ? "" : " The Marketing service gives 12 a month."} You can still write your own.`); return "render"; }
       const plats = Object.keys(m.platforms).filter((k) => MK_PLATFORMS[k][1] === "social" || MK_PLATFORMS[k][1] === "email"), use = plats.length ? plats : ["linkedin"], pr = m.profile;
       for (let n = 0; n < want; n++) { const [topic, body] = MK_TOPICS[(used + n) % MK_TOPICS.length];
         m.posts.push({ id: uid(), month: mo, kind: "post", platform: use[n % use.length], status: "draft", when: new Date(mo + "-01").getTime() + (3 + Math.floor((n * 27) / want)) * 864e5,
@@ -261,11 +261,11 @@ autoAct = function (a, el) {
     case "mk-contact": { if (!v("mk-cn").trim()) { say("danger", "Enter their name."); return "render"; } m.contacts.push({ id: uid(), name: v("mk-cn").trim(), org: v("mk-co").trim(), email: v("mk-ce").trim(), last: null }); return true; }
     case "mk-outreach": {
       const c = m.contacts.find((x) => x.id === el.dataset.id), used = m.posts.filter((p) => p.month === mkMonth() && p.kind === "outreach").length;
-      if (used >= mkLim().outreach) { say("info", `You've used this month's ${mkLim().outreach} outreach drafts.${mkOn() ? "" : " The add-on gives 30 a month."}`); return "render"; }
+      if (used >= mkLim().outreach) { say("info", `You've used this month's ${mkLim().outreach} outreach drafts.${mkOn() ? "" : " The Marketing service gives 30 a month."}`); return "render"; }
       m.posts.push({ id: uid(), month: mkMonth(), kind: "outreach", platform: "email", status: "draft", when: Date.now(), body: (m.tpl?.referral_intro ?? MK_TEMPLATES.referral_intro[1]).replace("[their name]", c.name).replace("[your niche]", m.profile.niche || "[your niche]").replace("[your area]", m.profile.area || "[your area]") });
       c.last = Date.now(); say("ok", "Draft made. Edit, approve, then send it from your own email."); return true;
     }
-    case "mk-plat": { if (Object.keys(m.platforms).length >= mkLim().platforms) { say("info", `Guided setup covers ${mkLim().platforms} platform${mkLim().platforms === 1 ? "" : "s"} on your plan.${mkOn() ? "" : " The add-on covers 6."}`); return "render"; } m.platforms[el.dataset.id] = { done: [] }; return true; }
+    case "mk-plat": { if (Object.keys(m.platforms).length >= mkLim().platforms) { say("info", `Guided setup covers ${mkLim().platforms} platform${mkLim().platforms === 1 ? "" : "s"} on your plan.${mkOn() ? "" : " The Marketing service covers 6."}`); return "render"; } m.platforms[el.dataset.id] = { done: [] }; return true; }
     case "mk-step": { const p = m.platforms[el.dataset.id], i = +el.dataset.i; p.done = p.done.includes(i) ? p.done.filter((x) => x !== i) : [...p.done, i]; return true; }
     case "mk-inq": return null; // handled on change below
     case "mk-addinq": { if (!v("mk-in").trim()) { say("danger", "Enter a name."); return "render"; } m.inquiries.unshift({ id: uid(), name: v("mk-in").trim(), contact: v("mk-ic").trim(), reason: v("mk-ir").trim(), source: v("mk-is"), status: "new", at: Date.now() }); return true; }
@@ -283,12 +283,12 @@ autoAct = function (a, el) {
 document.addEventListener("change", (e) => { const el = e.target; if (el.dataset?.act === "mk-inq") { const i = MK().inquiries.find((x) => x.id === el.dataset.id); i.status = el.value; save(); render(); } });
 
 Object.assign(TOOL_PAGES, { marketing: marketingPage });
-TOOL_GROUPS.push(["Marketing", [["marketing", "Marketing", "Post drafts, outreach, inquiry tracker, your public page. Optional add-on: $20/month, or $15/month with a plan.", "c"]]]);
+TOOL_GROUPS.push(["Marketing", [["marketing", "Marketing", "Post drafts, outreach, inquiry tracker, your public page. Marketing service, separate from the plans (coming soon): $20 a month on its own, $15 if you have a plan.", "c"]]]);
 
-// Pricing page card for the add-on.
+// Pricing page card for the Marketing service.
 function marketingPriceCard() {
-  return `<section class="card"><div class="row between"><h2 style="margin-top:0">Marketing (optional)</h2><span class="badge ok">Save $5 with a plan</span></div>
-    <p style="margin:0 0 6px"><strong style="font-size:1.6rem;font-family:var(--serif)">$20</strong>/month on its own · <strong style="font-size:1.6rem;font-family:var(--serif)">$15</strong>/month with any main plan</p>
+  return `<section class="card"><div class="row between"><h2 style="margin-top:0">Marketing service <span class="badge">coming soon</span></h2><span class="badge ok">$5 less if you have a plan</span></div>
+    <p style="margin:0 0 6px"><strong style="font-size:1.6rem;font-family:var(--serif)">$20</strong>/month on its own · <strong style="font-size:1.6rem;font-family:var(--serif)">$15</strong>/month if you have a plan</p><p class="muted" style="margin:0 0 6px">Separate from the plans. Not part of any plan.</p>
     <ul><li>More post drafts (12 a month) and outreach drafts (30 a month), from templates; AI optional</li><li>Guided setup on up to 6 platforms you approve and own</li><li>A scored check of your current marketing, a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
     <p class="hint" style="margin:0">Buy it on its own (marketing-only account, no patient records; upgrade any time) or add it to a plan. You approve everything; nothing is posted for you. Unlocked with a purchase code; online checkout is planned.</p></section>`;
 }
