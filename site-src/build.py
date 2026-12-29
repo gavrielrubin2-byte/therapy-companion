@@ -404,6 +404,7 @@ def support():
 
 # ---------- cost calculator (idea from Alma's provider savings calculator; our own build and wording)
 # ---------- one feature list, shared with the portal (js/features.js)
+MK_LINE = "Marketing service (separate from the plans, coming soon): $20 a month on its own, $15 a month if you have a plan."
 import json as _json, pathlib as _pl
 _FT = (_pl.Path(__file__).resolve().parent.parent / "js" / "features.js").read_text()
 FEAT = _json.loads(_FT[_FT.index("{"):_FT.rindex("}") + 1])
@@ -498,7 +499,7 @@ COMPARE_SEC = section("How we compare", "Published prices from eight platforms t
 page("pricing.html", "Pricing", "Light $59, Standard $89, Full $119 a month, all with the same features, with the published prices of SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal side by side.",
      chero("Pricing", "All three plans include all the same features.", "You only pay for your caseload. Planned prices, which may change before launch. Nothing is live for real patients yet.", buttons=False)
      + '<div class="inner"><div class="card-grid">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
-     + f'<p style="margin-top:22px"><strong>{e(SAME)}</strong></p><h3 style="margin-top:18px">On every plan</h3>' + feature_list() + '</div>'
+     + f'<p style="margin-top:22px"><strong>{e(SAME)}</strong></p><h3 style="margin-top:18px">On every plan</h3>' + feature_list() + f'<h3 style="margin-top:22px">Separate from the plans</h3><p><strong>{e(MK_LINE)}</strong> Post and outreach drafts you approve, a scored check of your marketing, a monthly plan and setup help. <a href="marketing.html">What it includes</a></p></div>'
      + section("Keep your current EHR?", "The Notes plan: $29 a month (coming soon).", "AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. It does not include everything: no scheduling or insurance tools. No weekly limit. Coming soon: AI notes aren't running yet.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice. All three plans include all the same features; you only pay for your caseload. The slider counts patients a week, assuming one session per patient per week.", calculator())
      + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal, worked out from their published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
@@ -979,8 +980,38 @@ page("privacy.html", "Privacy and safety", "How patient information is protected
         ("mic", "No recording without a choice", "AI transcription is off unless the therapist turns it on for a patient who agrees."),
         ("steth", "AI never diagnoses", "AI text is labeled as a draft and is never a clinical finding."),
         ("share", "Journals are never shared automatically", "The patient decides, every time.")], "no"))
+     + section("In plain words", "Consent, confidentiality and where information goes.", "", '<div class="prose">'
+        '<p><strong>Consent.</strong> Patients sign intake and consent forms in the portal and can see what they signed. Recording, transcription and every AI feature start off. A therapist turns each one on, per patient, only with that patient\'s consent.</p>'
+        '<p><strong>Confidentiality.</strong> Patient details are stored scrambled (encrypted). Each person sees only what their role allows. Therapists sign in with a password and a 6-digit code. Psychotherapy notes are kept apart from the record and left out of sharing and exports unless the therapist chooses.</p>'
+        '<p><strong>Where it goes.</strong> Information goes only where a feature needs it: insurance claims to the clearinghouse, payments to the card processor, and AI drafts to the AI service, if the therapist turned AI on. Session audio is not kept. You can export or delete a patient\'s record.</p>'
+        '<p><strong>AI training.</strong> We don\'t use patient information to train AI, and we only plan to use AI services whose terms say they don\'t train on it.</p>'
+        '<p class="hint">This describes how the product is built. It is still in development: see the HIPAA status below before any real patient information is used.</p></div>')
      + section("Honest status", "Where we are on HIPAA.", "We don't claim HIPAA compliance yet. This is the list we finish before any real patient data.",
         '<ol class="pv-steps">' + "".join(f'<li class="st-{k.split()[0]}"><span class="dot"></span><span class="txt">{e(t)}</span><span class="pill">{e(k)}</span></li>' for t, k in STATUS) + '</ol>', "alt")
+     + cta())
+
+# ---------- marketing: a separate service, outside the plans
+MK_ITEMS = [("tag", "Post drafts to approve", "12 a month, from our own templates, for the platforms you choose. AI drafting is optional and off by default."),
+  ("users", "Referral and outreach drafts", "30 a month. Introductions to local professionals that you edit, approve and send yourself."),
+  ("list", "A scored check of your marketing", "Tell us where you are now and paste your profile text. You get a score and a concrete fix for each weak spot."),
+  ("bell", "A monthly plan with due dates", "Built from your weak spots, with reminders on your to-do list and a re-check each month."),
+  ("key", "Guided setup on new platforms", "Step-by-step checklists for up to 6 platforms. You create and own every account; we never hold logins."),
+  ("eye", "Progress you can see", "Plan steps done, posts published, and inquiries by source, so you can tell whether a paid listing is working.")]
+page("marketing.html", "Marketing service", "A separate marketing service for therapists, coming soon: $20 a month on its own, $15 a month if you have a plan. You approve everything.",
+     chero("Marketing service", "Help getting found, without doing it all yourself.", MK_LINE + " It is not part of any plan. You approve everything, and nothing is posted or sent for you.", buttons=False)
+     + section("Price", "Two prices, one service.", "The same marketing service either way. It is separate from the plans, and the plans don't change.",
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">'
+        '<div class="card" style="margin:0;padding:24px"><h3 style="margin-top:0">On its own <span class="soon">coming soon</span></h3><p style="font-size:2rem;margin:0"><strong>$20</strong>/month</p><p>A marketing-only account, with no patient records or clinical tools. If you later start a plan, the service drops to $15.</p><a class="btn" href="early-access.html?type=marketing">Ask about marketing only</a></div>'
+        '<div class="card tint" style="margin:0;padding:24px"><h3 style="margin-top:0">If you have a plan <span class="soon">coming soon</span></h3><p style="font-size:2rem;margin:0"><strong>$15</strong>/month <span class="badge">$5 less</span></p><p>For anyone on Notes ($29), Light ($59), Standard ($89) or Full ($119). $15 while your plan is active; $20 if the plan ends.</p><a class="btn secondary" href="early-access.html">Get early access</a></div></div>'
+        '<p class="hint" style="margin-top:12px">Coming soon. Nothing is charged on this website, and there is no online checkout yet.</p>')
+     + section("What's in it", "Six kinds of help.", "All coming soon. You can try each one in the demo with made-up data.", tiles(MK_ITEMS), "alt")
+     + section("On every plan", "Some basics come with the plans.", "These are part of the plans, not the marketing service. Coming soon, like the rest of the plans.", '<ul class="checks"><li>Inquiry tracker with counts by where people found you <span class="soon">coming soon</span></li><li>Referral contact list and editable letter, email, text and inquiry-reply templates <span class="soon">coming soon</span></li><li>An optional public page with consult requests, open times and a waitlist, shown only if you opt in <span class="soon">coming soon</span></li><li>An instant reply to new inquiries that says the form isn\'t monitored for emergencies <span class="soon">coming soon</span></li><li>A basic monthly checklist, 4 post drafts and 5 outreach drafts a month, and setup help for 1 platform <span class="soon">coming soon</span></li></ul>')
+     + section("Rules we follow", "Your license comes first.", "", tiles([
+        ("tag", "No testimonials", "Drafts with client reviews or quotes can't be approved, because most licensing boards don't allow them."),
+        ("steth", "No promised results", "Wording that guarantees an outcome is blocked."),
+        ("eye", "No patient information", "Anything about a real patient, even without a name, is blocked."),
+        ("share", "Nothing sent for you", "We never post to your accounts, send email in your name, or cold-email anyone. No per-referral fees, and you're never listed without opting in.")], "no"), "alt")
+     + section("Honest status", "Where this stands.", "Coming soon. The marketing tools work in the demo with made-up data. Checkout and the live public page aren't built yet.", '<div class="btn-row"><a class="btn" href="app.html">Try it in the demo</a><a class="btn secondary" href="pricing.html">See the plans</a></div>')
      + cta())
 
 # ---------- about + contact
@@ -993,10 +1024,10 @@ page("about.html", "About and contact", f"Why {BRAND} exists, who is building it
      + "<h2>Who's behind it</h2>"
      + "<p>Gavriel builds the product. He is advised by several licensed therapists who own and run their own practices and employ other therapists. They run the business side every day, so they know what scheduling, billing and paperwork cost in time and money. They review what we build and tell us when something won't work in a real practice.</p>"
      + "<h2>What we're trying to do</h2>"
-     + "<p>Build one place that runs a practice and helps patients between sessions, at one price that covers everything. No per-claim fees, no AI add-on and no charge for each text reminder. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p>"
+     + "<p>Build one place that runs a practice and helps patients between sessions, at one price that covers the whole practice. No per-claim fees, no AI add-on and no charge for each text reminder. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p>"
      + "<h2>Where we are, honestly</h2>"
      + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
-     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees.</li></ul></div></section>"
+     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees. The only add-on is optional Marketing help.</li></ul></div></section>"
      + section("Get in touch", "Questions, or want a walkthrough?", "", '<div class="btn-row"><a class="btn" href="contact.html">Contact us</a><a class="btn secondary" href="early-access.html">Get early access</a></div>', "alt"))
 
 # ---------- contact
@@ -1017,7 +1048,8 @@ page("contact.html", "Contact us", "Email, call or send a message to the Counsel
 
 # ---------- early access
 TYPES = [("solo", "Solo private practice", "Just me"), ("new", "Pre-licensed or new graduate", "Still building hours"), ("couples", "Couples and family", "Mostly two-partner cases"),
-         ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote")]
+         ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote"),
+         ("marketing", "Marketing service only", "Coming soon: $20/month, no patient records")]
 page("early-access.html", "Early access", "Be one of the first therapists to use Counseling Companion and help decide what we build next.",
      chero("Early access", "Be one of the first therapists to use it.", "Early-access therapists talk with us regularly about what to build next. A person reads every request.", buttons=False)
      + f"""<section class="site-section" style="padding-top:10px"><div class="inner"><div class="split" style="align-items:start">
