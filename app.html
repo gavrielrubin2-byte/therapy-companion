@@ -1945,6 +1945,7 @@ function signInPage() {
 
 /* ============================================================== pricing (planned; may change before launch) */
 const PLANS = [
+  { name: "Small", price: "$29", per: "/month", for: "For a small caseload", items: ["Up to 10 patients a week", "The same features as every plan (see the list below)"] },
   { name: "Light", price: "$59", per: "/month", for: "For part-time therapists", items: ["Up to 20 patients a week", "The same features as every plan (see the list below)"] },
   { name: "Standard", price: "$89", per: "/month", for: "For most therapists", badge: "Most popular", items: ["Up to 35 patients a week", "The same features as every plan (see the list below)"] },
   { name: "Full", price: "$119", per: "/month", for: "For a full caseload", items: ["Up to 50 patients a week", "The same features as every plan (see the list below)"] },
@@ -1963,7 +1964,7 @@ function pricingPage() {
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
-    <section class="card"><h2 style="margin-top:0">All three plans include all the same features</h2><p>Light, Standard and Full: nothing is locked behind a higher plan. You only pay for your caseload: up to 20 patients a week for $59, 35 for $89, 50 for $119. The $29 Notes plan is AI notes only, with no scheduling or insurance tools (coming soon).</p>${featureListHtml()}</section>
+    <section class="card"><h2 style="margin-top:0">All four plans include all the same features</h2><p>Small, Light, Standard and Full: nothing is locked behind a higher plan. You only pay for your caseload: up to 10 patients a week for $29, 20 for $59, 35 for $89, 50 for $119. The separate $29 Notes plan is AI notes only, with no scheduling or insurance tools (coming soon).</p>${featureListHtml()}</section>
     ${typeof marketingPriceCard === "function" ? marketingPriceCard() : ""}
     <section class="card"><h2 style="margin-top:0">Group practice, or more than 50 a week?</h2><p style="margin:0">Every plan is for one therapist. If you have several therapists or see more than 50 patients a week, contact us directly and we'll work out a price together.</p></section>
     <section class="card"><h2 style="margin-top:0">Every plan</h2><ul>

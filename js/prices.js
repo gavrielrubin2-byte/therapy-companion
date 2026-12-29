@@ -50,7 +50,7 @@
         if (u.claims) { o.total += u.claims * 0.30 + u.checks * 0.15; o.how.push(`${Math.round(u.claims)} claims and ${Math.round(u.checks)} eligibility checks`); } return o; } },
   ];
   const usage = (patients, insShare, ai) => { const sessions = patients * 52 / 12; return { patients, sessions, claims: sessions * insShare, checks: patients * insShare, ai }; };
-  const ours = (patients) => patients <= 20 ? ["Light", 59] : patients <= 35 ? ["Standard", 89] : patients <= 50 ? ["Full", 119] : ["Group", 0];
+  const ours = (patients) => patients <= 10 ? ["Small", 29] : patients <= 20 ? ["Light", 59] : patients <= 35 ? ["Standard", 89] : patients <= 50 ? ["Full", 119] : ["Group", 0];
   const api = { checked: "2026-12-29", vendors: V, usage, ours };
   if (typeof window !== "undefined") window.CC_PRICES = api;
   if (typeof module !== "undefined") module.exports = api;

@@ -265,7 +265,7 @@ function insRecAct(a, el) {
 }
 
 /* ---------- plan usage: a "near your limit" heads-up for the therapist. Never blocks anything. */
-const PLAN_LIMIT = { light: ["Light", 20], standard: ["Standard", 35], full: ["Full", 50] };
+const PLAN_LIMIT = { small: ["Small", 10], light: ["Light", 20], standard: ["Standard", 35], full: ["Full", 50] };
 function weekStart(d = new Date()) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function seenThisWeek() {
   const a = weekStart(), b = new Date(+a + 7 * 864e5);
@@ -281,7 +281,7 @@ function planUsageCard() {
   return `<div class="card ${near ? "tint" : ""}" role="${near ? "status" : "region"}" aria-label="Plan usage this week">
     <div class="row between"><strong>${name} plan · ${seen} of ${limit} patients this week</strong>${near ? badge(seen > limit ? "Over the limit" : seen === limit ? "At the limit" : "Near your limit", "warn") : ""}</div>
     <div style="height:8px;border-radius:4px;background:var(--line,#ddd);margin:8px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${near ? "var(--warn,#b7791f)" : "var(--accent,#4a6b57)"}"></div></div>
-    ${near ? `<p style="margin:0">${msg}${key !== "full" ? ` If this keeps happening, the ${PLAN_LIMIT[key === "light" ? "standard" : "full"][0]} plan fits better.` : ""}</p>` : `<small class="muted">You'll see a heads-up here at ${Math.ceil(limit * 0.8)} patients. Going over never blocks a session or adds a charge.</small>`}
+    ${near ? `<p style="margin:0">${msg}${key !== "full" ? ` If this keeps happening, the ${PLAN_LIMIT[{ small: "light", light: "standard", standard: "full" }[key]][0]} plan fits better.` : ""}</p>` : `<small class="muted">You'll see a heads-up here at ${Math.ceil(limit * 0.8)} patients. Going over never blocks a session or adds a charge.</small>`}
     <div class="btn-row" style="margin-top:8px"><label for="demo-plan" class="sr-only">Demo plan</label><select id="demo-plan" data-act="demo-plan" style="width:auto;margin:0">${Object.entries(PLAN_LIMIT).map(([k, [n]]) => `<option value="${k}" ${k === key ? "selected" : ""}>${n} plan</option>`).join("")}</select>${btn("Simulate a busy week", "demo-busy", "", "btn quiet")}${S.demoExtraSeen ? btn("Reset", "demo-busy-reset", "", "btn quiet") : ""}</div>
     <small class="muted">Demo: choose a plan and add pretend sessions to see the heads-up.</small></div>`;
 }
@@ -300,7 +300,7 @@ TOOL_GROUPS.push(["Practice", [
   ["groups", "Group sessions", "2 to 15 patients, attendance and a bill per patient.", "c"],
   ["notes-export", "Send notes to another EHR", "For the Notes plan: insert signed notes into the EHR you already use.", "c"],
 ]]);
-PLANS.unshift({ name: "Notes", price: "$29", per: "/month", for: "Keep your current EHR (coming soon)", items: ["AI notes and transcription for every patient (coming soon)", "Insert notes into your EHR with our browser extension (coming soon)", "Does not include everything: no scheduling or insurance tools", "Unlimited sessions"] });
+PLANS.push({ name: "Notes", price: "$29", per: "/month", for: "Keep your current EHR (coming soon)", items: ["AI notes and transcription for every patient (coming soon)", "Insert notes into your EHR with our browser extension (coming soon)", "Does not include everything: no scheduling or insurance tools", "Unlimited sessions"] });
 // Changing the trigger or an action type redraws the form so the right fields show.
 document.addEventListener("change", (e) => { if (e.target.id === "demo-plan") { usageAct("demo-plan", e.target); save(); render(); return; } if (view.autoNew && (e.target.id === "an-trigger" || e.target.id?.startsWith("an-type-"))) { autoAct("auto-trigger", e.target); render(); } });
 

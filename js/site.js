@@ -124,7 +124,7 @@ document.querySelectorAll("[data-calc]").forEach(c => {
     const n = +$("#c-n").value, ins = +$("#c-ins").value / 100, ai = $("#c-ai").checked, from = $("#c-from").value;
     const P = window.CC_PRICES, v = P && P.vendors.find((x) => x.key === from); if (!v) return;
     const o = v.cost(P.usage(n, ins, ai)), them = o.total, more = !!o.more, how = o.how, notes = o.notes;
-    const plan = n <= 20 ? ["Light", 59] : n <= 35 ? ["Standard", 89] : n <= 50 ? ["Full", 119] : ["Group", 0];
+    const plan = n <= 10 ? ["Small", 29] : n <= 20 ? ["Light", 59] : n <= 35 ? ["Standard", 89] : n <= 50 ? ["Full", 119] : ["Group", 0];
     out("n").textContent = n; out("ins").textContent = Math.round(ins * 100) + "%";
     out("them").textContent = money(them) + (more ? "+" : ""); out("how").textContent = how.join(" + ") + " a month" + (notes.length ? ". " + notes.join("; ").replace(/^./, (x) => x.toUpperCase()) + "." : "");
     out("us").textContent = money(plan[1]); out("plan").textContent = `${plan[0]} plan. Same features on every plan; AI notes, claims and reminders are coming soon.`;
