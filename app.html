@@ -485,7 +485,7 @@ const say = (kind, text) => { view.flash = [kind, text]; };
 
 function shell(content) {
   const staff = view.who === "c";
-  const more = staff ? [["apps", "Tools & video visits"], ["prep", "Prep for next session"], ["reports", "Practice reports"], ["privacy", "Practice settings"], ["billing", "Billing & insurance"], ["forms", "Forms & intake"], ["sharing", "Sharing & automation"], ["settings", "Settings"], ["audit", "Activity log"]]
+  const more = staff ? [["apps", "Tools & video visits"], ["prep", "Prep for next session"], ["marketing", "Marketing"], ["reports", "Practice reports"], ["privacy", "Practice settings"], ["billing", "Billing & insurance"], ["forms", "Forms & intake"], ["sharing", "Sharing & automation"], ["settings", "Settings"], ["audit", "Activity log"]]
     : [["apps", "Tools & video visits"], ["billing", "Billing & payments"], ["forms", "Forms & documents"], ["assistant", "AI relationship assistant"], ["settings", "Settings"], ["help", "Help & safety"]].filter(([k]) => k !== "assistant" || S.tools?.practice?.assistant !== false);
   const tabs = [["home", "Home"], ["sessions", "Sessions"], ["summaries", "Patient Summaries"], ["activities", "Activities"], ["contact", unreadMsgs(view.who) ? `Messages (${unreadMsgs(view.who)})` : "Messages"]];
   return `<header class="topbar"><div class="topbar-inner">
@@ -541,7 +541,7 @@ function cHome() {
       ${todo.length > 6 ? `<p class="muted">Also waiting: ${todo.slice(6).map(([, t, at]) => `<button type="button" class="linkish" ${at}>${esc(t)}</button>`).join(" · ")}</p>` : ""}`
     : `<div class="card"><p class="muted" style="margin:0">All caught up.</p></div>`}
     ${done.length ? `<h2>Recently completed by patients</h2><div class="card"><ul class="list">${done.slice(0, 5).map(({ a, w }) => `<li>${esc(a.title)} · ${esc(nameOf(w))} ${badge("Completed", "ok")}</li>`).join("")}</ul></div>` : ""}
-    <p class="muted">Also in the menu: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
+    <p class="muted">Also in the menu: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["Marketing", 'data-act="nav" data-tab="more" data-page="marketing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
 }
 
 function cSessions() {
@@ -1956,10 +1956,11 @@ function pricingPage() {
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${PLANS.map((p) => `<section class="card${p.badge ? " tint" : ""}" style="margin:0"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2>${p.badge ? badge(p.badge, "ok") : ""}</div>
       <p style="margin:8px 0 0"><strong style="font-size:2rem;font-family:var(--serif)">${esc(p.price)}</strong>${esc(p.per)}</p><p class="muted" style="margin-top:4px">${esc(p.for)}</p>
       <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}</div>
+    ${typeof marketingPriceCard === "function" ? marketingPriceCard() : ""}
     <section class="card"><h2 style="margin-top:0">Light, Standard and Full include everything</h2><p style="margin:0">Patient portal, scheduling and calendar sync, text and email reminders, video sessions, AI progress notes and transcription, check-in scales, insurance eligibility checks and claims, card payments and AutoPay, QuickBooks and Square links, e-signatures and secure messaging. The plans differ only in how many patients you see. No add-ons, no setup fees, no per-claim or per-note charges.</p></section>
     <section class="card"><h2 style="margin-top:0">Group practice, or more than 50 a week?</h2><p style="margin:0">Every plan is for one therapist. If you have several therapists or see more than 50 patients a week, contact us directly and we'll work out a price together.</p></section>
     <section class="card"><h2 style="margin-top:0">Every plan</h2><ul>
-      <li>The price you see is the price you pay. The only other cost is the card fee on patient payments (2.9% + 30¢), which goes to the card processor, not to us.</li>
+      <li>The price you see is the price you pay. No surprise fees. The only add-on is the optional Marketing help ($20/month, or $15/month with a plan). The card fee on patient payments (2.9% + 30¢) goes to the card processor, not to us.</li>
       <li>You'll see a heads-up on your home page when you reach 80% of your weekly limit.</li>
       <li>Going over your limit never blocks a session and never adds a charge. If you're over for 2 weeks in a row, we'll suggest the next plan and you decide.</li>
       <li>30-day free trial, no card needed. Month to month; cancel any time.</li>
@@ -1992,6 +1993,8 @@ function render() {
   if (c && view.page === "session") view.tab = view.tab === "summaries" ? "summaries" : view.tab;
   const sub = (SUBNAV[c ? "c" : "p"][view.tab] || []), subBar = sub.length ? `<nav class="row" aria-label="Section" style="flex-wrap:wrap;gap:6px;margin:14px 0 0">${sub.map(([p, l]) => { const on = (view.page || null) === p || (p === null && !sub.some(([q]) => q && q === view.page));
     return `<button type="button" class="btn ${on ? "" : "secondary"}" data-act="nav" data-tab="${view.tab}" ${p ? `data-page="${p}"` : ""} ${on ? 'aria-current="page"' : ""}>${esc(typeof l === "function" ? l() : l)}</button>`; }).join("")}</nav>` : "";
+  // A marketing-only account sees only the marketing tools (demo switch on Marketing > Overview).
+  if (c && S.mkt?.accountType === "marketing") { document.getElementById("app").innerHTML = shell(`<section class="card tint"><strong>Marketing-only account ($20/month).</strong> Patient records and clinical tools aren't included. <button type="button" class="linkish" data-act="mk-acct">Upgrade to a main plan</button> (then Marketing is $15/month).</section>` + marketingPage()); afterRender(); return; }
   document.getElementById("app").innerHTML = shell(subBar + (view.tab === "more" && TOOL_PAGES[view.page] ? TOOL_PAGES[view.page] : pages[view.tab] || pages.home)());
   afterRender();
 }
@@ -3192,5 +3195,6 @@ updatePill();
 </script>
 <script src="companion.js"></script>
 <script src="portal-auto.js"></script>
+<script src="portal-marketing.js"></script>
 
 </body></html>
