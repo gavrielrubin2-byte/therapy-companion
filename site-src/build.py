@@ -516,7 +516,8 @@ page("pricing.html", "Pricing", "Small $29, Light $59, Standard $89, Full $119 a
         ("What if I go over my weekly number?", "You get a heads-up on your home page at 80% of your weekly number. Going over blocks nothing and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
         ("Is there a yearly price?", "Yes: pay for the year and get two months free."),
         ("Any other fees?", "Only the card processor's fee on patient payments (about 2.9% + 30¢), which goes to the processor, once card payments are switched on (coming soon)."),
-        ("Group practice, or more than 50 patients a week?", "Talk to us and we'll set a price together."),
+        ("Group practice?", "One bill, paid by the owner, with each clinician on the plan that fits their own caseload. For example, two clinicians on Standard and one on Light come to $237 a month. Group billing is coming soon."),
+        ("More than 50 patients a week on your own?", "Talk to us and we'll set a price together."),
         ("Can I cancel?", "Yes, any time, and you can export everything.")]), "alt")
      + cta())
 
@@ -597,8 +598,8 @@ PT = [
           ("Records moved", "Week 1", "We bring over each clinician's patients from your old system, after a signed BAA."),
           ("Patients invited", "When you're ready", "Each clinician chooses when their patients get the new portal link."),
           ("First claims sent", "Week 2", "Billing staff send everyone's claims from one list.")], [("Clinicians set up", "6 of 6"), ("Patients moved", "212")]),
-   plan="Priced together with you", plan_why="Group pricing depends on how many clinicians you have. Tell us your team size and we'll quote a price, with early-access pricing locked in.",
-   faqs=[("Can clinicians see each other's patients?", "Only if you allow it. By default each clinician sees their own caseload, and the owner decides who else has access."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own note style?", "Yes. Set a practice default, and let each clinician change it for their own patients.")]),
+   plan="One bill, paid by the owner", plan_why="Each clinician is on the plan that fits their own caseload: Small $29 (up to 10 patients a week), Light $59 (20), Standard $89 (35) or Full $119 (50). Every plan has the same features. For example, two clinicians on Standard and one on Light come to $237 a month. Group billing is coming soon.",
+   faqs=[("Can clinicians see each other's patients?", "No. Each clinician sees only their own patients and records. The owner sees each clinician's totals, like sessions and amounts billed, but never patient records."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own note style?", "Yes. Set a practice default, and let each clinician change it for their own patients.")]),
  dict(slug="for-couples.html", kind="chat",  key="couples", icon="heart", name="Couples and family", short="Built around two-partner cases",
    h1="Built for two people in one case.", lede="Most practice software treats a couple as one patient with a plus-one. Here both partners have their own record, their own privacy and their own homework. Couples tools are coming soon; the demo shows them with made-up data.",
    pains=[("One chart for two people", "Notes, forms and payments all land under one partner's name."), ("Homework only one partner does", "Assigned exercises end up with whoever happens to check email."), ("Privacy is all or nothing", "Hard to give each partner a private space and a shared one at the same time.")],
@@ -880,7 +881,7 @@ GENERAL_FAQ = [("Is it ready to use with real patients?", "Not yet. It's in deve
 PRICE_FAQ = [("How much does it cost?", "Small $29, Light $59, Standard $89 or Full $119 a month, chosen by how many patients you see each week. All four have the same features. If you only want AI notes and keep your current EHR, the Notes plan is $29."),
              ("Are there extra fees?", "No per-claim fees, no AI add-on and no charge per reminder. Only the card processor's usual fee on patient payments."),
              ("Is there a free trial?", "Yes, 30 days, no card needed."),
-             ("Group practice?", "Talk to us and we'll set a price together.")]
+             ("Group practice?", "One bill, paid by the owner, with each clinician on the plan that fits their own caseload. For example, two clinicians on Standard and one on Light come to $237 a month. Group billing is coming soon.")]
 FAQ_GROUPS = [("General", GENERAL_FAQ), ("Pricing", PRICE_FAQ)] + [(f["name"], f["faqs"]) for f in FEATURES] + [(t["name"], t["faqs"]) for t in PT]
 page("faq.html", "Frequently asked questions", "Answers to common questions about Counseling Companion: pricing, privacy, AI notes, insurance, scheduling, video, payments and practice types.",
      chero("FAQs", "Questions, answered.", "Everything therapists ask us most, in one place. Don't see yours? Ask us.", buttons=False)
