@@ -327,7 +327,7 @@ def footer():
 SOON_RE = re.compile(r"\b(AI|video|phone sessions?|reminders?|claims?|eligibility|coverage checks?|Apple Pay|Google Pay|AutoPay|HSA|FSA|superbills?|QuickBooks|Square|"
     r"online booking|book(s|ing)? (online|from|a time)|self-book\w*|intake|e-sign\w*|signatures?|waitlist|couples? (tools|space)|each partner|partners?\b|homework|goals?|takeaways?|"
     r"treatment plans?|programs?|tracker|letters?|fax|waiting room|transcri\w*|insurance|payments?|pay (online|by)|card payments?|cards?, |Help me right now|telehealth|"
-    r"co-sign\w*|supervis\w*|marketing|booking|text(s|ing)?\b|outcome reports?)", re.I)
+    r"marketing|booking|text(s|ing)?\b|outcome reports?)", re.I)
 PILL = '<span class="soon">coming soon</span>'
 def _soon(txt): return bool(SOON_RE.search(re.sub(r"<[^>]+>", " ", txt))) and "coming soon" not in txt.lower()
 def label_soon(body):
@@ -589,8 +589,8 @@ PT = [
           ("list", "Practice-wide defaults", "Set templates, reminders and fees once for everyone. Each clinician can still adjust their own.", "therapists.html"),
           ("shield", "Billing in one place", "Claims, payments and patient balances for every clinician, in one list.", "insurance.html"),
           ("cal", "One shared calendar (soon)", "See every clinician's schedule and open slots in one view.", "scheduling.html"),
-          ("chart", "Practice reports (soon)", "Sessions, collections and caseloads by clinician.", "outcomes.html"),
-          ("grad", "Supervision and co-signing (soon)", "Supervisors review and co-sign notes for pre-licensed clinicians.", "notes.html")],
+          ("chart", "Practice reports", "Each month: sessions, patients seen, and money billed and received, by clinician. Counts only, no patient records.", "outcomes.html"),
+          ("grad", "Supervision and co-signing", "The owner picks who supervises whom. Notes wait for the supervisor to co-sign them, and the supervisor sees only those notes, never the rest of the chart.", "notes.html")],
    story=("Onboarding a group", "Setting up a 6-clinician practice", "Made-up practice.", [
           ("Owner account created", "Day 1", "You set up the practice: name, address, NPI and tax ID."),
           ("Defaults set once", "Day 1", "Note templates, reminder wording, fees and cancellation rules, for everyone."),
@@ -635,7 +635,7 @@ PT = [
           ("First check-in", "Day 3", "The patient fills in a PHQ-9. You'll see their progress from here on."),
           ("First payment", "Day 3", "The patient pays by card. It goes straight to your account.")], [("Patients this week", "3"), ("Monthly cost", "$59")]),
    plan="Small $29", plan_why="Start on Small (up to 10 patients a week) and move up to Light, Standard or Full as your caseload grows.",
-   faqs=[("Can pre-licensed clinicians use it?", "Yes. Supervision and co-signing tools are coming; until then, notes can be exported for your supervisor."), ("Is the Small plan missing features?", "No. Small, Light, Standard and Full all have the same features. They differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Insurance tools will be included (coming soon). Some insurers need a one-time enrollment first.")]),
+   faqs=[("Can pre-licensed clinicians use it?", "Yes. In a group practice, the owner can set up supervision so your notes wait for your supervisor to co-sign them. A supervisor outside your practice is coming soon; until then, notes can be exported for them."), ("Is the Small plan missing features?", "No. Small, Light, Standard and Full all have the same features. They differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Insurance tools will be included (coming soon). Some insurers need a one-time enrollment first.")]),
  dict(slug="for-telehealth.html", kind="phone",  key="tele", icon="video", name="Telehealth only", short="Every session remote",
    h1="A practice that runs entirely online.", lede="Video, booking, forms, payments and homework, all done remotely, with nothing for patients to install. Coming soon: video, online booking, forms and card payments aren't running yet.",
    pains=[("Patients struggle with apps", "Downloads, accounts and passwords before the first session even starts."), ("Paperwork by email", "Forms attached to emails, printed, signed and scanned back."), ("Disconnected video", "A separate video subscription that doesn't know about your calendar or notes.")],
@@ -693,7 +693,7 @@ FEATURES = [
           ("chart", "Prep before each session", "See last week's homework, check-in scores and anything the patient chose to share, in one view."),
           ("book", "Treatment plans", "Goals and objectives tied to notes and check-in scores."),
           ("arrow", "Keep your current EHR", "On the Notes plan ($29), our browser extension puts signed notes into the note box of the EHR you already use."),
-          ("grad", "Supervisor co-signing (soon)", "Send notes to a supervisor to review and co-sign.")],
+          ("grad", "Supervisor co-signing", "In a group practice, signed notes wait for the supervisor to co-sign or send feedback. Feedback is answered with an addendum.")],
    story=("From session to signed note", "Patient 1042, Tuesday 4 p.m.", "Made-up patient who agreed to AI drafts.", [
           ("Session prep", "3:55 p.m.", "Last week's exercise, this week's PHQ-9 and a shared journal entry, on one screen."),
           ("Session recorded", "4:00 p.m.", "Transcription runs only because this patient agreed and you turned it on."),
@@ -837,7 +837,7 @@ FEATURES = [
 ]
 FMAP = {f["slug"]: f for f in FEATURES}
 # one honest line at the top of each feature page
-PAGE_STATUS = {"notes.html": "Note formats and signing are built and tested with sample data. AI drafts and transcription are coming soon.",
+PAGE_STATUS = {"notes.html": "Note formats, signing, addenda and co-signing in group practices are built and tested with sample data. AI drafts and transcription are coming soon.",
   "scheduling.html": "Appointments, the calendar link and messages are built and tested with sample data. Online booking, intake forms and reminders are coming soon.",
   "video.html": "Live chat sessions and visit documentation are built and tested with sample data. Browser video, the waiting room and phone sessions are coming soon.",
   "payments.html": "Coming soon: card payments, AutoPay and superbills need a payment service connected first. Private-pay billing is built and tested with sample data.",
