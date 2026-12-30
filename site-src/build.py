@@ -325,7 +325,7 @@ def footer():
 
 # Anything describing a feature that isn't running for real gets a "coming soon" tag (cards, tiles, list items, FAQ answers).
 SOON_RE = re.compile(r"\b(AI|video|phone sessions?|reminders?|claims?|eligibility|coverage checks?|Apple Pay|Google Pay|AutoPay|HSA|FSA|superbills?|QuickBooks|Square|"
-    r"online booking|book(s|ing)? (online|from|a time)|self-book\w*|intake|e-sign\w*|signatures?|waitlist|couples? (tools|space)|each partner|partners?\b|homework|goals?|takeaways?|"
+    r"online booking|book(s|ing)? (online|from|a time)|self-book\w*|intake|e-sign\w*|signatures?|waitlist|homework|goals?|takeaways?|"
     r"treatment plans?|programs?|tracker|letters?|fax|waiting room|transcri\w*|insurance|payments?|pay (online|by)|card payments?|cards?, |Help me right now|telehealth|"
     r"marketing|booking|text(s|ing)?\b|outcome reports?)", re.I)
 PILL = '<span class="soon">coming soon</span>'
@@ -480,9 +480,9 @@ page("patients.html", "For patients and couples", "What patients see: this week'
      + block("support", "When it's hard", "Short, practical steps, and crisis numbers that never disappear.",
         ["Help me right now: steps for cravings, panic, triggers, anger and sleep", "988 and 911 always on screen", "Eight guided audio practices with captions", "Breathing, grounding, body scan and urge surfing", "Not monitored in real time; the patient decides if their therapist is told"], "help-now", True)
      + block("privacy", "Their privacy", "Patients decide who sees what, one answer at a time.",
-        ["Journals are private unless the patient shares", "Each answer: only me, me and my therapist, or both partners", "Nothing private in texts, emails or notifications", "A balanced AI helper the therapist can turn off"])
+        ["Journals are private unless the patient shares", "Each journal entry: only me, or me and my therapist", "Nothing private in texts, emails or notifications", "A balanced AI helper the therapist can turn off"])
      + block("couples", "For couples", "Most software treats every case as one person. Here a couple is one case with two people, each with their own privacy.",
-        ["Joint and individual sessions in one case", "A daily question for the two of them", "Each partner sees the other's answer only after answering", "The therapist reads answers only if both partners share", "Relationship check-ins charted side by side", "106 couples activities and two couples programs"], "couple-space", True)
+        ["Joint and individual sessions in one case", "A daily question for the two of them", "Each partner sees the other's answer only after answering", "The therapist sees an answer only if its writer shares it", "Relationship check-ins charted side by side", "106 couples activities and two couples programs"], "couple-space", True)
      + '</div>' + cta("See the patient side in the demo."))
 
 # ---------- pricing (with comparison and switching)
@@ -586,37 +586,37 @@ PT = [
    h1="Run a group practice without running five systems.", lede="One account for your whole team, with each clinician's caseload kept separate and the owner able to see the business.",
    pains=[("Everyone does it differently", "Each clinician has their own templates, reminders and way of tracking homework."), ("Billing is a bottleneck", "One person chasing claims, copays and denials for everybody."), ("No clear picture", "Hard to see who's full, who has open slots and what's waiting to be billed.")],
    helps=[("users", "Roles that fit your team", "Owners, clinicians and admin staff each see only what their role needs.", "privacy.html"),
-          ("list", "Practice-wide defaults", "Set templates, reminders and fees once for everyone. Each clinician can still adjust their own.", "therapists.html"),
+          ("list", "Practice-wide settings", "Set your fees, cancellation rules, note deadline and saved replies, then copy them to every clinician in one step. Each clinician can still change their own.", "therapists.html"),
           ("shield", "Billing in one place", "Claims, payments and patient balances for every clinician, in one list.", "insurance.html"),
-          ("cal", "One shared calendar (soon)", "See every clinician's schedule and open slots in one view.", "scheduling.html"),
+          ("cal", "One shared calendar", "See every clinician's sessions and open slots for the week in one view. Times only: no patient names or numbers, and nothing from anyone's personal calendar.", "scheduling.html"),
           ("chart", "Practice reports", "Each month: sessions, patients seen, and money billed and received, by clinician. Counts only, no patient records.", "outcomes.html"),
           ("grad", "Supervision and co-signing", "The owner picks who supervises whom. Notes wait for the supervisor to co-sign them, and the supervisor sees only those notes, never the rest of the chart.", "notes.html")],
    story=("Onboarding a group", "Setting up a 6-clinician practice", "Made-up practice.", [
           ("Owner account created", "Day 1", "You set up the practice: name, address, NPI and tax ID."),
-          ("Defaults set once", "Day 1", "Note templates, reminder wording, fees and cancellation rules, for everyone."),
+          ("Settings copied to everyone", "Day 2", "Your fees, cancellation rules and saved replies, copied to each clinician."),
           ("Clinicians invited", "Day 2", "Each clinician gets their own login and two-step sign-in."),
           ("Records moved", "Week 1", "We bring over each clinician's patients from your old system, after a signed BAA."),
           ("Patients invited", "When you're ready", "Each clinician chooses when their patients get the new portal link."),
           ("First claims sent", "Week 2", "Billing staff send everyone's claims from one list.")], [("Clinicians set up", "6 of 6"), ("Patients moved", "212")]),
    plan="One bill, paid by the owner", plan_why="Each clinician is on the plan that fits their own caseload: Small $29 (up to 10 patients a week), Light $59 (20), Standard $89 (35) or Full $119 (50). Every plan has the same features. For example, two clinicians on Standard and one on Light come to $237 a month. Group billing is coming soon.",
-   faqs=[("Can clinicians see each other's patients?", "No. Each clinician sees only their own patients and records. The owner sees each clinician's totals, like sessions and amounts billed, but never patient records."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own note style?", "Yes. Set a practice default, and let each clinician change it for their own patients.")]),
+   faqs=[("Can clinicians see each other's patients?", "No. Each clinician sees only their own patients and records. The owner sees each clinician's totals, like sessions and amounts billed, but never patient records."), ("Some features say coming soon. When?", "We're building the group tools with practice owners who advise us. Early-access groups help decide what comes first."), ("Can each clinician keep their own way of working?", "Yes. Each clinician picks their own note format. Practice-wide settings you copy, like fees and cancellation rules, can still be changed by each clinician for their own patients. AI and recording choices are never copied; each clinician decides those.")]),
  dict(slug="for-couples.html", kind="chat",  key="couples", icon="heart", name="Couples and family", short="Built around two-partner cases",
-   h1="Built for two people in one case.", lede="Most practice software treats a couple as one patient with a plus-one. Here both partners have their own record, their own privacy and their own homework. Couples tools are coming soon; the demo shows them with made-up data.",
+   h1="Built for two people in one case.", lede="Most practice software treats a couple as one patient with a plus-one. Here both partners have their own account and their own privacy, and you link them as a couple.",
    pains=[("One chart for two people", "Notes, forms and payments all land under one partner's name."), ("Homework only one partner does", "Assigned exercises end up with whoever happens to check email."), ("Privacy is all or nothing", "Hard to give each partner a private space and a shared one at the same time.")],
    helps=[("heart", "Two partners, one case", "Joint and individual sessions in one case, with each partner's own record.", "for-couples.html"),
-          ("lock", "Separate privacy", "Each partner has a private journal and chooses, answer by answer, what's shared.", "privacy.html"),
-          ("chat", "A daily question", "Both partners answer before either sees the other's, so neither just agrees.", "for-couples.html"),
-          ("chart", "Relationship check-ins", "A short relationship check-in charted over time, side by side for both partners.", "outcomes.html"),
+          ("lock", "Separate privacy", "Each partner sees only their own journal, messages and check-ins. Both see joint sessions and the exercises you mark as shared.", "privacy.html"),
+          ("chat", "A daily question", "You turn it on for a couple. Each partner sees the other's answer only after answering it, so neither just agrees. You see an answer only if the partner who wrote it shares it with you.", "for-couples.html"),
+          ("chart", "Relationship check-ins", "A short relationship check-in, with both partners' scores side by side in the chart.", "outcomes.html"),
           ("book", "Couples exercises", "Exercises and worksheets for communication, conflict and connection, ready to assign.", "activity-library.html"),
           ("card", "Billing that fits", "Sessions are billed with the right code, including the family therapy codes where insurers allow.", "insurance.html")],
    story=("A week for a couple", "Sam and Jordan, week 3", "Made-up couple in couples therapy.", [
           ("Joint session", "Monday", "You meet together. The note is filed under the couple's case."),
           ("Exercise assigned to both", "Monday", "Each partner gets the same listening exercise and their own tracker."),
-          ("Daily question", "Every evening", "Both answer the same question. Answers open only once both are in."),
-          ("Private journal", "Any time", "Sam writes something just for Sam. It stays private unless Sam shares it."),
+          ("Daily question", "Every evening", "Both get the same question. Each sees the other's answer once both have answered."),
+          ("Private journal", "Any time", "Sam writes something just for Sam. Jordan never sees it, and you see it only if Sam shares it with you."),
           ("Check-in completed", "Friday", "Both fill in the short relationship check-in. You see both scores side by side."),
           ("Ready for next session", "Next Monday", "You open the case and see what each partner practiced and chose to share.")], [("Days practiced", "Sam 5 · Jordan 4"), ("Questions answered", "6 of 7")]),
-   plan="Any plan", plan_why="A couple counts as one case. Couples tools will come with every plan (coming soon).",
+   plan="Any plan", plan_why="Couples tools come with every plan. Each partner has their own account.",
    faqs=[("Does it work for individual patients too?", "Yes. Couples tools are built in, but everything else works the same for one patient."), ("Can I see one partner's private journal?", "No. Only what that partner chooses to share."), ("What about families?", "Family cases with more than two people are coming. For now, a case holds two partners.")]),
  dict(slug="for-new-practices.html", kind="timeline",  key="new", icon="grad", name="Pre-licensed and new practices", short="A plan for a smaller caseload",
    h1="Starting out? Start with less overhead.", lede="A full practice platform at a price that makes sense for a smaller caseload, with everything ready the day you open.",
@@ -626,7 +626,7 @@ PT = [
           ("book", "403 ready-made activities", "Exercises and worksheets for common conditions, so you're not writing homework at midnight.", "activity-library.html"),
           ("chart", "Measure progress from day one", "PHQ-9, GAD-7 and other check-ins scored and charted automatically.", "outcomes.html"),
           ("arrow", "Month to month", "No yearly contract. Leave any time and take your data with you.", "pricing.html"),
-          ("grad", "Supervision and co-signing (soon)", "Share notes with your supervisor for review and co-signature.", "notes.html")],
+          ("grad", "Supervision and co-signing", "Invite your supervisor with a one-time code. Each note you sign waits for them to co-sign it, and they see only those notes, with patient numbers, never names.", "notes.html")],
    story=("Opening week", "A new private practice", "Made-up clinician, first week open.", [
           ("Account set up", "Day 1", "Add your license, NPI and fees. We help on a call."),
           ("Booking page live", "Day 1", "Share your booking link. Patients pick from times you open."),
@@ -635,7 +635,7 @@ PT = [
           ("First check-in", "Day 3", "The patient fills in a PHQ-9. You'll see their progress from here on."),
           ("First payment", "Day 3", "The patient pays by card. It goes straight to your account.")], [("Patients this week", "3"), ("Monthly cost", "$59")]),
    plan="Small $29", plan_why="Start on Small (up to 10 patients a week) and move up to Light, Standard or Full as your caseload grows.",
-   faqs=[("Can pre-licensed clinicians use it?", "Yes. In a group practice, the owner can set up supervision so your notes wait for your supervisor to co-sign them. A supervisor outside your practice is coming soon; until then, notes can be exported for them."), ("Is the Small plan missing features?", "No. Small, Light, Standard and Full all have the same features. They differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Insurance tools will be included (coming soon). Some insurers need a one-time enrollment first.")]),
+   faqs=[("Can pre-licensed clinicians use it?", "Yes. Your supervisor can be in your group practice or outside it. Invite an outside supervisor with a one-time code; they get an account that shows only the notes waiting for them to co-sign, with patient numbers, never names or the rest of the chart. They can co-sign or send feedback, and you answer feedback with an addendum. Whether co-signing is required depends on your state and your payers."), ("Is the Small plan missing features?", "No. Small, Light, Standard and Full all have the same features. They differ only by how many patients you see each week."), ("Can I take insurance from the start?", "Insurance tools will be included (coming soon). Some insurers need a one-time enrollment first.")]),
  dict(slug="for-telehealth.html", kind="phone",  key="tele", icon="video", name="Telehealth only", short="Every session remote",
    h1="A practice that runs entirely online.", lede="Video, booking, forms, payments and homework, all done remotely, with nothing for patients to install. Coming soon: video, online booking, forms and card payments aren't running yet.",
    pains=[("Patients struggle with apps", "Downloads, accounts and passwords before the first session even starts."), ("Paperwork by email", "Forms attached to emails, printed, signed and scanned back."), ("Disconnected video", "A separate video subscription that doesn't know about your calendar or notes.")],
@@ -693,7 +693,7 @@ FEATURES = [
           ("chart", "Prep before each session", "See last week's homework, check-in scores and anything the patient chose to share, in one view."),
           ("book", "Treatment plans", "Goals and objectives tied to notes and check-in scores."),
           ("arrow", "Keep your current EHR", "On the Notes plan ($29), our browser extension puts signed notes into the note box of the EHR you already use."),
-          ("grad", "Supervisor co-signing", "In a group practice, signed notes wait for the supervisor to co-sign or send feedback. Feedback is answered with an addendum.")],
+          ("grad", "Supervisor co-signing", "Whether your supervisor is in your group practice or outside it, signed notes wait for them to co-sign or send feedback. Feedback is answered with an addendum.")],
    story=("From session to signed note", "Patient 1042, Tuesday 4 p.m.", "Made-up patient who agreed to AI drafts.", [
           ("Session prep", "3:55 p.m.", "Last week's exercise, this week's PHQ-9 and a shared journal entry, on one screen."),
           ("Session recorded", "4:00 p.m.", "Transcription runs only because this patient agreed and you turned it on."),
@@ -837,7 +837,9 @@ FEATURES = [
 ]
 FMAP = {f["slug"]: f for f in FEATURES}
 # one honest line at the top of each feature page
-PAGE_STATUS = {"notes.html": "Note formats, signing, addenda and co-signing in group practices are built and tested with sample data. AI drafts and transcription are coming soon.",
+PAGE_STATUS = {"notes.html": "Note formats, signing, addenda and co-signing (in a group practice or with an outside supervisor) are built and tested with sample data. AI drafts and transcription are coming soon.",
+  "for-couples.html": "Linked partner accounts, joint sessions, shared homework, the daily question and side-by-side check-ins are built and tested with sample data. Not yet used with real patients.",
+  "for-group.html": "Clinician workspaces, practice reports, supervision, the shared calendar and practice-wide settings are built and tested with sample data. Group billing and insurance claims are coming soon.",
   "scheduling.html": "Appointments, the calendar link and messages are built and tested with sample data. Online booking, intake forms and reminders are coming soon.",
   "video.html": "Live chat sessions and visit documentation are built and tested with sample data. Browser video, the waiting room and phone sessions are coming soon.",
   "payments.html": "Coming soon: card payments, AutoPay and superbills need a payment service connected first. Private-pay billing is built and tested with sample data.",
