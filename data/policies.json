@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-29T18:54:17.922Z",
+ "updated": "2026-12-30T18:30:10.991Z",
  "since": "2025-01-01",
  "sources": [
   "Federal Register",
   "Congress.gov"
  ],
- "count": 27,
+ "count": 28,
  "items": [
   {
    "id": "us-119-hr11615",
@@ -49,22 +49,41 @@
    "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
-   "id": "us-119-s3257",
+   "id": "us-119-hr11475",
    "source": "Congress.gov",
    "jurisdiction": "US",
    "kind": "Bill",
-   "number": "S. 3257",
-   "title": "John A. Hauser Mental Health in Aviation Act",
+   "number": "H.R. 11475",
+   "title": "Cady Housh and Gemesha Thomas Student Suicide Prevention Act of 2026",
    "summary": "",
    "agency": "U.S. Congress",
-   "date": "2026-12-18",
-   "status": "Presented to President.",
-   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3257",
+   "date": "2026-12-16",
+   "status": "Referred to the Committee on Energy and Commerce, and in addition to the Committee on Education and Workforce, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11475",
+   "categories": [
+    "Crisis and suicide prevention"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Affects crisis services and how you connect patients to them."
+  },
+  {
+   "id": "us-119-s5991",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 5991",
+   "title": "Better Mental Health Care for Americans Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-16",
+   "status": "Read twice and referred to the Committee on Finance.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5991",
    "categories": [
     "Mental health access"
    ],
    "licenses": [],
-   "impact": "medium",
+   "impact": "low",
    "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
