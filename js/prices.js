@@ -8,10 +8,10 @@
   const tier = (k, bands) => { let left = k, cost = 0; for (const [upto, each] of bands) { const take = Math.max(0, Math.min(left, upto)); cost += take * each; left -= take; } return cost; };
   const V = [
     { key: "sp", name: "SimplePractice", url: "https://www.simplepractice.com/pricing/compare-plans/",
-      fees: "Essential $79 (Starter $49 has no text reminders). Telehealth included. AI Note Taker $35. Claims $0.39 each. Eligibility $0.15 each.",
+      fees: "Essential $79 (Starter $49 has no text reminders). Telehealth included. AI Note Taker $35. Insurance Navigator claims $1.79 each, the rate on their pricing page, with benefits checks included (a lower $0.39 Insurance Essentials rate is listed on another page). Checked 2026-12-30.",
       cost: (u) => { const o = { total: 79, how: ["$79 Essential"], notes: [] };
         if (u.ai) { o.total += 35; o.how.push("$35 Note Taker"); }
-        if (u.claims) { o.total += u.claims * 0.39 + u.checks * 0.15; o.how.push(`${Math.round(u.claims)} claims and ${Math.round(u.checks)} eligibility checks`); } return o; } },
+        if (u.claims) { o.total += u.claims * 1.79; o.how.push(`${Math.round(u.claims)} claims × $1.79`); } return o; } },
     { key: "tn", name: "TherapyNotes", url: "https://www.therapynotes.com/pricing/",
       fees: "Solo $69, basic telehealth included. TherapyFuel (AI) $40. Claims $0.25 plus $0.09 per ERA. Eligibility $0.14. Text reminders $0.14 each.",
       cost: (u) => { const o = { total: 69 + u.sessions * 0.14, how: ["$69 Solo", `${Math.round(u.sessions)} text reminders × $0.14`], notes: [] };

@@ -1083,7 +1083,7 @@ page("index.html", "Practice software that keeps going after the session",
      "Scheduling, notes, billing and video, plus 525 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
      chero("Counseling software for therapists and the patients they help",
            "Your patients spend one hour with you and 167 without you.",
-           f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start. Nothing is live for real patients yet, and many features are coming soon.", img="counselor-home")
+           f"All features are included, no matter which plan you're on. {BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start. Nothing is live for real patients yet, and many features are coming soon.", img="counselor-home")
      + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
        '<div><strong>One price for your caseload.</strong><p>AI notes, video, claims and reminders will come with every plan, with no per-claim, per-text or AI fees (coming soon). See how it compares in the calculator.</p></div>'
        '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
