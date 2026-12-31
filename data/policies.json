@@ -1,51 +1,29 @@
 {
- "updated": "2026-12-30T18:30:10.991Z",
+ "updated": "2026-12-31T18:50:58.734Z",
  "since": "2025-01-01",
  "sources": [
   "Federal Register",
   "Congress.gov"
  ],
- "count": 28,
+ "count": 25,
  "items": [
   {
-   "id": "us-119-hr11615",
+   "id": "us-119-s3257",
    "source": "Congress.gov",
    "jurisdiction": "US",
    "kind": "Bill",
-   "number": "H.R. 11615",
-   "title": "To support the behavioral needs of students and youth, invest in the school-based behavioral health workforce, and ensure access to mental health and substance use disorder benefits.",
+   "number": "S. 3257",
+   "title": "John A. Hauser Mental Health in Aviation Act",
    "summary": "",
    "agency": "U.S. Congress",
-   "date": "2026-12-24",
-   "status": "Referred to the House Committee on Education and Workforce.",
-   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11615",
-   "categories": [
-    "Substance use",
-    "Workforce and training",
-    "Youth and families",
-    "Mental health access"
-   ],
-   "licenses": [],
-   "impact": "low",
-   "why": "Affects addiction treatment, coverage and funding."
-  },
-  {
-   "id": "us-119-s1924",
-   "source": "Congress.gov",
-   "jurisdiction": "US",
-   "kind": "Bill",
-   "number": "S. 1924",
-   "title": "Improving Mental Health Access for Students Act",
-   "summary": "",
-   "agency": "U.S. Congress",
-   "date": "2026-12-21",
-   "status": "Held at the desk.",
-   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1924",
+   "date": "2026-12-30",
+   "status": "Signed by President.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3257",
    "categories": [
     "Mental health access"
    ],
    "licenses": [],
-   "impact": "low",
+   "impact": "medium",
    "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
@@ -66,6 +44,26 @@
    "licenses": [],
    "impact": "low",
    "why": "Affects crisis services and how you connect patients to them."
+  },
+  {
+   "id": "us-119-s5993",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "S. 5993",
+   "title": "Veterans Mental Health Continuity Act",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-16",
+   "status": "Read twice and referred to the Committee on Veterans' Affairs.",
+   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5993",
+   "categories": [
+    "Mental health access",
+    "Veterans"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
    "id": "us-119-s5991",
@@ -100,26 +98,6 @@
    "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5988",
    "categories": [
     "Mental health access"
-   ],
-   "licenses": [],
-   "impact": "low",
-   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
-  },
-  {
-   "id": "us-119-s5993",
-   "source": "Congress.gov",
-   "jurisdiction": "US",
-   "kind": "Bill",
-   "number": "S. 5993",
-   "title": "Veterans Mental Health Continuity Act",
-   "summary": "",
-   "agency": "U.S. Congress",
-   "date": "2026-12-16",
-   "status": "Read twice and referred to the Committee on Veterans' Affairs.",
-   "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5993",
-   "categories": [
-    "Mental health access",
-    "Veterans"
    ],
    "licenses": [],
    "impact": "low",
@@ -403,46 +381,6 @@
    "licenses": [],
    "impact": "medium",
    "why": "Could change how you store, share or release patient records, especially substance use records."
-  },
-  {
-   "id": "us-119-hr4186",
-   "source": "Congress.gov",
-   "jurisdiction": "US",
-   "kind": "Bill",
-   "number": "H.R. 4186",
-   "title": "Connecting Students with Mental Health Services Act",
-   "summary": "",
-   "agency": "U.S. Congress",
-   "date": "2025-06-26",
-   "status": "Referred to the Committee on Education and Workforce, and in addition to the Committee on Energy and Commerce, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.",
-   "url": "https://www.congress.gov/bill/119th-congress/house-bill/4186",
-   "categories": [
-    "Mental health access"
-   ],
-   "licenses": [],
-   "impact": "low",
-   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
-  },
-  {
-   "id": "us-119-hr3567",
-   "source": "Congress.gov",
-   "jurisdiction": "US",
-   "kind": "Bill",
-   "number": "H.R. 3567",
-   "title": "Put School Counselors Where They’re Needed Act",
-   "summary": "",
-   "agency": "U.S. Congress",
-   "date": "2025-05-21",
-   "status": "Referred to the House Committee on Education and Workforce.",
-   "url": "https://www.congress.gov/bill/119th-congress/house-bill/3567",
-   "categories": [
-    "Youth and families"
-   ],
-   "licenses": [
-    "LPC / LMHC"
-   ],
-   "impact": "low",
-   "why": "Affects care for children, teens, couples and families."
   },
   {
    "id": "fr-2025-08676",
