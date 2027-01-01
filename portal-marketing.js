@@ -45,8 +45,8 @@ function mkAudit(i) {
   const you = w.filter((x) => ["you", "your", "you're"].includes(x)).length, me = w.filter((x) => ["i", "my", "me", "i'm"].includes(x)).length;
   const posts = i.platforms.filter((p) => MK_PLATFORMS[p.platform][1] === "social").reduce((s, p) => s + (+p.perMonth || 0), 0), ad = mkCheck(i.profileText);
   const C = [
-    ["directory", 15, has("directory"), "You're not on a therapist directory", "Create one directory profile (you sign up and own it). Run your profile text through the check below first."],
-    ["google", 10, !i.inPerson || has("google"), "No Google Business Profile for your office", "Set up a Google Business Profile for your office so people nearby find you on maps."],
+    ["directory", 15, has("directory"), "You're not on a therapist directory", "Ask us to set up a directory profile for you on the Platform setup tab."],
+    ["google", 10, !i.inPerson || has("google"), "No Google Business Profile for your office", "Ask us to set up a Google Business Profile for your office on the Platform setup tab, so people nearby find you on maps."],
     ["links", 5, i.platforms.length > 0 && i.platforms.every((p) => p.url), "Some listings have no link", "Add the web address for each listing so you can track where inquiries come from."],
     ["length", 10, w.length >= 150, "Your profile text is short", `Write at least 150 words (yours has ${w.length}): who you help, how you work, and how to reach you.`],
     ["niche", 10, !nic.length || nic.some((x) => w.includes(x)), "Your profile doesn't name your niche", `Name who you focus on (${i.niche || "your niche"}) in the first two sentences.`],
@@ -109,19 +109,19 @@ function mkOverview() {
   const m = MK(), on = mkOn();
   return `<section class="card ${on ? "" : "tint"}"><div class="row between"><h2 style="margin:0">Marketing service</h2>${on ? '<span class="badge ok">On</span>' : '<span class="badge">Off</span>'}</div>
     <p>${mkPriceLine()} It is not part of any plan, and the plans ($29, $59, $89, $119) don't change.</p>
-    <ul><li>More post drafts: 12 a month instead of 4</li><li>More outreach drafts: 30 a month instead of 5</li><li>Guided setup on up to 6 platforms you approve and own (instead of 1)</li><li>A scored check of the marketing you already do, with a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
+    <ul><li>More post drafts: 12 a month instead of 4</li><li>More outreach drafts: 30 a month instead of 5</li><li>We set up to 6 platforms up for you, in your name (instead of 1)</li><li>A scored check of the marketing you already do, with a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
     ${on ? `<p>On until <strong>${mkDay(m.addon.until)}</strong>${m.addon.cancelled ? " (cancelled: it turns off then)" : ""}. A new code adds more time.</p>` : ""}
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:220px">Purchase code<input id="mk-code" placeholder="CCMK-XXXX-XXXX-XXXX" autocomplete="off"></label>${btn("Unlock", "mk-redeem")}</div>
     <p class="hint">Demo codes: <code>CCMK-DEMO-ALON-E020</code> ($20/month code) and <code>CCMK-DEMO-BUND-L015</code> ($15/month code, needs a main plan). Each works once. No payment is taken in the demo.</p>
     ${on && !m.addon.cancelled ? `<div class="btn-row">${btn("Cancel at the end of my time", "mk-cancel", "", "btn secondary")}${btn("Turn off now", "mk-cancel", 'data-now="1"', "btn quiet")}</div>` : ""}</section>
-    <section class="card"><h2 style="margin-top:0">Included with every plan</h2><p style="margin:0">Inquiry tracker with counts by source, referral contact list, editable templates, the advertising-rules check, an opt-in public page with consult requests and waitlist, a basic monthly checklist, 4 post drafts and 5 outreach drafts a month, and guided setup for 1 platform.</p></section>
+    <section class="card"><h2 style="margin-top:0">Included with every plan</h2><p style="margin:0">Inquiry tracker with counts by source, referral contact list, editable templates, the advertising-rules check, an opt-in public page with consult requests and waitlist, a basic monthly checklist, 4 post drafts and 5 outreach drafts a month, and setup done for you on 1 platform.</p></section>
     <section class="card"><h2 style="margin-top:0">Demo account type</h2><p>Switch to see what a <strong>marketing-only</strong> account ($20/month, no main plan) looks like: it has only the marketing tools, no patient records, and can upgrade later.</p>
       <div class="btn-row">${btn(m.accountType === "marketing" ? "Back to a practice account with a main plan" : "Try a marketing-only account", "mk-acct", "", "btn secondary")}</div></section>
-    <section class="card"><h2 style="margin-top:0">Rules we follow</h2><ul><li>Never post to your accounts or send email for you.</li><li>Drafts with testimonials, promised results or anything about a patient can't be approved.</li><li>You're never listed anywhere without opting in. No per-referral fees.</li><li>AI drafting is optional and off by default; templates work without it.</li></ul></section>`;
+    <section class="card"><h2 style="margin-top:0">Rules we follow</h2><ul><li>Never post to your accounts or send email for you.</li><li>Accounts we set up are in your name and email. You own them, we never keep your passwords, and you can remove our access at any time.</li><li>Drafts with testimonials, promised results or anything about a patient can't be approved.</li><li>You're never listed anywhere without opting in. No per-referral fees.</li><li>AI drafting is optional and off by default; templates work without it.</li></ul></section>`;
 }
 function mkToday() {
   if (!mkOn()) return mkNeed();
-  const m = MK(), last = m.intakes[0], i = last?.answers || { platforms: [], inPerson: true };
+  const m = MK(), last = m.intakes[0], su = m.setup, i = last?.answers || (su ? { platforms: Object.entries(su.list).filter(([, x]) => x.stage === 3).map(([k]) => ({ platform: k, url: "", perMonth: 0 })), niche: su.info.niche, area: su.info.area, inPerson: su.info.inPerson, consult: true, profileText: mkDraftProfile(su.info) } : { platforms: [], inPerson: true });
   const plat = Object.entries(MK_PLATFORMS).map(([k, [l]]) => { const p = i.platforms.find((x) => x.platform === k); return `<tr><td><label class="row" style="gap:6px"><input type="checkbox" id="mk-on-${k}" ${p ? "checked" : ""}> ${l}</label></td><td><input id="mk-url-${k}" value="${esc(p?.url || "")}" placeholder="https://..."></td><td><input id="mk-pm-${k}" type="number" min="0" style="width:80px" value="${p?.perMonth || 0}"></td></tr>`; }).join("");
   const a = last?.audit;
   return `<section class="card"><h2 style="margin-top:0">Your marketing today</h2><p class="muted">Answer what's true now. Running it again later is your monthly re-check.</p>
@@ -168,11 +168,52 @@ function mkOutreach() {
     ${sent.map((p) => `<section class="card"><div class="row between"><strong>Introduction</strong><span class="badge">${p.status}</span></div>${p.status === "draft" ? `<textarea id="mk-body-${p.id}" rows="8">${esc(p.body)}</textarea>` : `<pre style="white-space:pre-wrap;font:inherit">${esc(p.body)}</pre>`}
       <div class="btn-row">${p.status === "draft" ? btn("Save", "mk-save", `data-id="${p.id}"`, "btn secondary") + btn("Approve", "mk-approve", `data-id="${p.id}"`) : ""}${p.status === "approved" ? btn("Copy", "mk-copy", `data-id="${p.id}"`, "btn secondary") + btn("I sent it", "mk-done", `data-id="${p.id}"`) : ""}</div></section>`).join("")}`;
 }
+// Setup done for you: the therapist fills in one form, our team builds each account in their name, and each platform's status moves by itself.
+// The therapist only acts when a platform needs the owner for one step (a verification code, accepting an invite, or approving text we wrote).
+const MK_DFY = {
+  directory: ["We write your profile and set up the listing.", "approve", "Read the profile we wrote and approve it."],
+  google: ["We create your Business Profile with your office, hours and booking link.", "code", "Google sends a verification code to your office by mail, text or phone. Type it here when it arrives."],
+  website: ["We build a one-page practice site: who you help, how to book, a crisis note and a privacy page.", "approve", "Look over the page we built and approve it."],
+  linkedin: ["We set up a practice page with your bio, area and booking link.", "invite", "Accept the invite we emailed you, so the page belongs to you."],
+  instagram: ["We set up a professional account with your bio, area and booking link.", "invite", "Accept the invite we emailed you, so the account belongs to you."],
+  facebook: ["We set up a practice page with your bio, area and booking link.", "invite", "Accept the invite we emailed you, so the page belongs to you."],
+  newsletter: ["We set up a newsletter list with consent and unsubscribe links, and a sign-up form.", "approve", "Approve the welcome email."],
+};
+const MK_STAGES = [["We have your details", ""], ["We're setting it up", "info"], ["One step from you", "warn"], ["Live", "ok"]];
+const mkInfo = () => MK().setup?.info || {};
+const mkDraftProfile = (i) => `You might be feeling stuck, worried or worn down. You don't have to sort it out alone.\n\nI'm ${i.name || "[your name]"}${i.license ? ", " + i.license : ""}. I work with ${i.niche || "[who you help]"} in ${i.area || "[your area]"}${i.inPerson ? ", in person and by video" : ", by video"}. ${i.about || ""}\n\nSessions: ${i.fees || "[fees or insurance]"}. I offer a free 15-minute call to see if we're a good fit. Book here: ${i.booking || "[booking link]"}.\n\nIf you're in crisis, call or text 988, or call 911.`;
 function mkPlatforms() {
-  const m = MK(), lim = mkLim(), n = Object.keys(m.platforms).length;
-  return `<section class="card"><h2 style="margin-top:0">Platform setup</h2><p>Step-by-step setup for platforms you choose. You create and own each account; we never hold logins or post. ${n} of ${lim.platforms} in use.</p></section>
-    ${Object.entries(MK_PLATFORMS).map(([k, [l]]) => { const p = m.platforms[k], steps = mkSteps(k); return `<section class="card"><div class="row between"><h3 style="margin:0">${l}</h3>${p ? `<span class="badge ${p.done.length === steps.length ? "ok" : ""}">${p.done.length} of ${steps.length} done</span>` : btn("Set this up", "mk-plat", `data-id="${k}"`, "btn secondary")}</div>
-      ${p ? `<ul class="list">${steps.map((s, i) => `<li style="padding:4px 0"><label class="row" style="gap:8px;align-items:start"><input type="checkbox" data-act="mk-step" data-id="${k}" data-i="${i}" ${p.done.includes(i) ? "checked" : ""}><span>${esc(s)}</span></label></li>`).join("")}</ul>` : ""}</section>`; }).join("")}`;
+  const m = MK(), lim = mkLim(), su = m.setup, i = m.suDraft || su?.info || { name: S.people?.c?.name || "", niche: m.profile.niche, area: m.profile.area, inPerson: true, picks: ["directory", "google"] };
+  if (!su || su.editing) return `<section class="card"><h2 style="margin-top:0">We'll set it up for you <span class="badge">coming soon</span></h2>
+      <p>Tell us about your practice once. Our team sets up each account in your name, with your email, so you own it. We never keep your passwords, and we never post for you. You can remove our access at any time.</p>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <label>Your name<input id="su-name" value="${esc(i.name || "")}" placeholder="e.g. Dr. Avery Demo"></label>
+        <label>License<input id="su-lic" value="${esc(i.license || "")}" placeholder="e.g. LMFT, NJ"></label>
+        <label>Practice name<input id="su-prac" value="${esc(i.practice || "")}" placeholder="e.g. Maple Street Counseling"></label>
+        <label>Who you help<input id="su-niche" value="${esc(i.niche || "")}" placeholder="e.g. couples, teens with anxiety"></label>
+        <label>Your area<input id="su-area" value="${esc(i.area || "")}" placeholder="e.g. Teaneck, NJ"></label>
+        <label>Fees or insurance<input id="su-fees" value="${esc(i.fees || "")}" placeholder="e.g. $150 a session; superbills for out-of-network"></label>
+        <label>Booking link or phone<input id="su-book" value="${esc(i.booking || "")}" placeholder="https://..."></label>
+        <label>Email for the accounts<input id="su-email" type="email" value="${esc(i.email || "")}" placeholder="you@yourpractice.com"></label></div>
+      <label>A few lines about how you work<textarea id="su-about" rows="3" placeholder="e.g. I use a practical, warm approach and we set goals together.">${esc(i.about || "")}</textarea></label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="su-inperson" ${i.inPerson !== false ? "checked" : ""}> I see people in person</label>
+      <h3>Where you want to be found <span class="muted" style="font-weight:normal">(up to ${lim.platforms}${mkOn() ? "" : "; the Marketing service covers up to 6"})</span></h3>
+      <ul class="list">${Object.entries(MK_PLATFORMS).map(([k, [l]]) => `<li style="padding:4px 0"><label class="row" style="gap:8px;align-items:start"><input type="checkbox" id="su-p-${k}" ${(i.picks || []).includes(k) ? "checked" : ""}><span><strong>${l}</strong><br><span class="muted">${esc(MK_DFY[k][0])}</span></span></label></li>`).join("")}</ul>
+      <div class="btn-row">${btn(su ? "Save changes" : "Send to our team", "mk-su-send")}${su ? btn("Cancel", "mk-su-cancel", "", "btn secondary") : ""}</div>
+      <p class="hint">Demo only: nothing is sent and no accounts are made. In the real service a person on our team does this.</p></section>`;
+  const list = Object.entries(su.list), need = list.filter(([, x]) => x.stage === 2), live = list.filter(([, x]) => x.stage === 3);
+  return `<section class="card"><div class="row between"><h2 style="margin:0">We're setting it up for you <span class="badge">coming soon</span></h2><span class="badge ${live.length === list.length ? "ok" : ""}">${live.length} of ${list.length} live</span></div>
+      <p>${need.length ? `<strong>${need.length} thing${need.length === 1 ? "" : "s"} need${need.length === 1 ? "s" : ""} you.</strong> Everything else is on us; this page updates by itself.` : live.length === list.length ? "Everything is live. Accounts are in your name, and you can remove our access at any time." : "Nothing needs you right now. This page updates by itself as we finish each one."}</p>
+      <div class="btn-row">${btn("Change my details", "mk-su-edit", "", "btn secondary")}${live.length < list.length ? btn("Show the next update (demo)", "mk-su-tick", "", "btn quiet") : ""}</div></section>
+    ${list.map(([k, x]) => { const [what, kind, ask] = MK_DFY[k], [st, tone] = MK_STAGES[x.stage];
+      return `<section class="card"><div class="row between"><h3 style="margin:0">${MK_PLATFORMS[k][0]}</h3><span class="badge ${tone}">${st}</span></div>
+        <ol class="mk-steps" aria-label="Progress">${MK_STAGES.map(([t], n) => `<li class="${n < x.stage ? "done" : n === x.stage ? "now" : ""}">${t}</li>`).join("")}</ol>
+        <p class="muted" style="margin:6px 0">${esc(what)}</p>
+        ${x.stage === 2 ? `<div class="notice warn"><strong>Your one step:</strong> ${esc(ask)}</div>
+          ${kind === "approve" && k === "directory" ? `<pre style="white-space:pre-wrap;font:inherit" class="card">${esc(mkDraftProfile(su.info))}</pre>` : ""}
+          <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">${kind === "code" ? `<label>Verification code<input id="su-code-${k}" inputmode="numeric" maxlength="8" placeholder="e.g. 12345"></label>${btn("Submit code", "mk-su-done", `data-id="${k}"`)}`
+            : kind === "invite" ? btn("I accepted the invite", "mk-su-done", `data-id="${k}"`) : btn("Approve", "mk-su-done", `data-id="${k}"`) + btn("Ask for a change", "mk-su-change", `data-id="${k}"`, "btn secondary")}</div>` : ""}
+        ${x.stage === 3 ? `<p style="margin:0">Live at <a href="#" onclick="return false">${esc(MK_PLATFORMS[k][0].toLowerCase().replace(/[^a-z]+/g, "-"))}.example.test</a> <span class="muted">(demo link)</span>. Added to Your marketing today.</p>` : ""}</section>`; }).join("")}`;
 }
 function mkInquiries() {
   const m = MK(), by = {};
@@ -267,8 +308,25 @@ autoAct = function (a, el) {
       m.posts.push({ id: uid(), month: mkMonth(), kind: "outreach", platform: "email", status: "draft", when: Date.now(), body: (m.tpl?.referral_intro ?? MK_TEMPLATES.referral_intro[1]).replace("[their name]", c.name).replace("[your niche]", m.profile.niche || "[your niche]").replace("[your area]", m.profile.area || "[your area]") });
       c.last = Date.now(); say("ok", "Draft made. Edit, approve, then send it from your own email."); return true;
     }
-    case "mk-plat": { if (Object.keys(m.platforms).length >= mkLim().platforms) { say("info", `Guided setup covers ${mkLim().platforms} platform${mkLim().platforms === 1 ? "" : "s"} on your plan.${mkOn() ? "" : " The Marketing service covers 6."}`); return "render"; } m.platforms[el.dataset.id] = { done: [] }; return true; }
-    case "mk-step": { const p = m.platforms[el.dataset.id], i = +el.dataset.i; p.done = p.done.includes(i) ? p.done.filter((x) => x !== i) : [...p.done, i]; return true; }
+    case "mk-su-send": {
+      const picks = Object.keys(MK_PLATFORMS).filter((k) => document.getElementById("su-p-" + k)?.checked);
+      const info = { name: v("su-name").trim(), license: v("su-lic").trim(), practice: v("su-prac").trim(), niche: v("su-niche").trim(), area: v("su-area").trim(), fees: v("su-fees").trim(), booking: v("su-book").trim(), email: v("su-email").trim(), about: v("su-about").trim(), inPerson: document.getElementById("su-inperson").checked, picks };
+      m.suDraft = info; // keep what they typed if we have to ask for a fix
+      if (!picks.length) { say("danger", "Pick at least one place to be found."); return "render"; }
+      if (picks.length > mkLim().platforms) { say("info", `Your plan covers ${mkLim().platforms} platform${mkLim().platforms === 1 ? "" : "s"}.${mkOn() ? "" : " The Marketing service covers up to 6."} Untick some, or turn on the service on the Overview tab.`); return "render"; }
+      if (!info.email) { say("danger", "Add the email the accounts should use. It's how you'll own them."); return "render"; }
+      delete m.suDraft;
+      const old = m.setup?.list || {}; m.setup = { at: m.setup?.at || Date.now(), info, list: Object.fromEntries(picks.map((k) => [k, old[k] || { stage: 0 }])) };
+      if (info.niche) m.profile.niche = info.niche; if (info.area) m.profile.area = info.area;
+      say("ok", "Sent (demo). Our team takes it from here; this page shows each step as it happens."); return true;
+    }
+    case "mk-su-edit": m.setup.editing = true; return true;
+    case "mk-su-cancel": delete m.setup.editing; delete m.suDraft; return true;
+    case "mk-su-tick": Object.values(m.setup.list).forEach((x) => { if (x.stage < 2) x.stage++; }); return true;
+    case "mk-su-done": { const k = el.dataset.id, x = m.setup.list[k];
+      if (MK_DFY[k][1] === "code" && !/^\d{4,8}$/.test(v("su-code-" + k).trim())) { say("danger", "Type the code Google sent you (numbers only)."); return "render"; }
+      x.stage = 3; say("ok", `${MK_PLATFORMS[k][0]} is live (demo).`); return true; }
+    case "mk-su-change": { const x = m.setup.list[el.dataset.id]; x.stage = 1; say("ok", "We'll make the change and let you know here (demo)."); return true; }
     case "mk-inq": return null; // handled on change below
     case "mk-addinq": { if (!v("mk-in").trim()) { say("danger", "Enter a name."); return "render"; } m.inquiries.unshift({ id: uid(), name: v("mk-in").trim(), contact: v("mk-ic").trim(), reason: v("mk-ir").trim(), source: v("mk-is"), status: "new", at: Date.now() }); return true; }
     case "mk-profile": {
@@ -291,6 +349,15 @@ TOOL_GROUPS.push(["Marketing", [["marketing", "Marketing", "Post drafts, outreac
 function marketingPriceCard() {
   return `<section class="card"><div class="row between"><h2 style="margin-top:0">Marketing service <span class="badge">coming soon</span></h2><span class="badge ok">$5 less if you have a plan</span></div>
     <p style="margin:0 0 6px"><strong style="font-size:1.6rem;font-family:var(--serif)">$20</strong>/month on its own · <strong style="font-size:1.6rem;font-family:var(--serif)">$15</strong>/month if you have a plan</p><p class="muted" style="margin:0 0 6px">Separate from the plans. Not part of any plan.</p>
-    <ul><li>More post drafts (12 a month) and outreach drafts (30 a month), from templates; AI optional</li><li>Guided setup on up to 6 platforms you approve and own</li><li>A scored check of your current marketing, a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
+    <ul><li>More post drafts (12 a month) and outreach drafts (30 a month), from templates; AI optional</li><li>We set up to 6 platforms up for you, in your name</li><li>A scored check of your current marketing, a fix for each weak spot, a monthly plan with due dates, and a monthly re-check</li></ul>
     <p class="hint" style="margin:0">Coming soon. Get it on its own (a marketing-only account, no patient records; start a plan any time and it drops to $15) or alongside a plan. You approve everything; nothing is posted for you. In this demo it unlocks with a purchase code; there is no online checkout yet.</p></section>`;
 }
+
+// Progress steps for setup done for you.
+document.head.insertAdjacentHTML("beforeend", `<style>
+.mk-steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 10px 0 4px; flex-wrap: wrap; }
+.mk-steps li { flex: 1; min-width: 120px; font-size: .85rem; padding: 6px 8px; border-radius: 8px; background: #efeae0; color: #5b6760; }
+.mk-steps li.done { background: #dfeadf; color: #2f5d46; }
+.mk-steps li.done::before { content: "✓ "; }
+.mk-steps li.now { background: #2f5d46; color: #fff; font-weight: 600; }
+</style>`);

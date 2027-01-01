@@ -89,6 +89,22 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ib-set { margin-top: 14px; }
 .ib-set summary { cursor: pointer; color: #5b6760; }
 @media (max-width: 860px) { .inbox { grid-template-columns: 1fr; } .ib-rows { max-height: none; } }
+.set-search { max-width: 460px; margin: 4px 0 18px; }
+.set-search input { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem; border: 1px solid #c9c2b4; border-radius: 10px; background: #fff; }
+.set-groups { columns: 2; column-gap: 24px; }
+.set-group { break-inside: avoid; display: inline-block; width: 100%; }
+.set-group { margin: 0 0 14px; }
+.set-group h2 { margin: 0; font-size: 1.15rem; }
+.set-group > p { margin: 2px 0 8px; font-size: .9rem; }
+.set-list { list-style: none; padding: 0; margin: 0; overflow: hidden; }
+.set-list li + li { border-top: 1px solid var(--line, #e4ded2); }
+.set-row { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 16px; cursor: pointer; }
+.set-row:hover { background: rgba(47, 93, 70, .06); }
+.set-row:focus-visible { outline: 3px solid #2f5d46; outline-offset: -3px; }
+.set-row strong { display: block; }
+.set-row .hint { display: block; font-size: .9rem; color: var(--muted, #5b6760); margin-top: 2px; }
+.set-row .chev { font-size: 1.4rem; color: var(--muted, #5b6760); }
+@media (max-width: 760px) { .set-groups { columns: 1; } }
 .shell { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .bottom-nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .bottom-nav button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--nav-h);
@@ -566,23 +582,55 @@ function shell(content) {
     </div></header>
     <main class="shell ${staff ? "wide" : ""} ${staff && view.tab === "sessions" && view.calId ? "cal-open" : ""}">${content}</main>`;
 }
-// The gear: every setting and extra tool, in a few plain groups, each one a click away.
+// The gear: every setting and extra tool, in plain groups. Each row says what's inside, and the search box filters them.
 function settingsHubPage() {
-  const staff = view.who === "c", L = (page, label, hint) => `<li><button type="button" class="linkish" data-act="nav" data-tab="more" data-page="${page}">${esc(label)}</button>${hint ? `<span class="hint"> ${esc(hint)}</span>` : ""}</li>`;
+  const staff = view.who === "c";
+  const P = (page, t, d) => ({ at: `data-act="nav" data-tab="more" data-page="${page}"`, t, d });
+  const T = (id, t, d) => ({ at: `data-act="tool" data-id="${id}"`, t, d });
+  // Only the few tools used most; everything else is one click away on the full tools page.
+  const all = Object.fromEntries(TOOL_GROUPS.flatMap(([, list]) => list).map(([id, t, d]) => [id, T(id, t, d)]));
+  const tools = [...(staff ? ["waiting", "call", "automations", "notepad"] : ["call", "calm", "cbt"]).map((id) => all[id]).filter(Boolean),
+    { at: 'data-act="tool" data-id="apps"', t: "All tools", d: staff ? "Whiteboard, timer, fax, interpreter, group sessions and more." : "Whiteboard, timer, conversation cards and more." }];
   const groups = staff ? [
-    ["My practice", [L("privacy", "Practice settings", "name, hours, AI features on or off"), L("reports", "Practice reports"), L("apps", "Tools & video visits", "video, whiteboard, timer, fax and more")]],
-    ["Billing", [L("billing", "Fees, payments, insurance and superbills")]],
-    ["Patient care", [L("forms", "Forms & intake"), L("prep", "Prep for next session"), L("sharing", "Sharing & automation", "what reaches patients, and when")]],
-    ["Notifications", [L("notifications", "Notifications")]],
-    ["Privacy", [L("settings", "Your account, sign-in and privacy"), L("audit", "Activity log")]],
+    ["My practice", "How your practice runs.", [
+      T("privacy", "Practice settings", "How you practice, note wording, AI for each patient, and transcripts."),
+      P("booking", "Online booking", "The times patients can book, and the sessions they booked online."),
+      P("outcomes", "Outcomes and treatment plans", "Check-in scores over time, treatment goals and check-in settings."),
+      T("reports", "Practice reports", "Caseload, income, claims and notes waiting for review.")]],
+    ["Billing", "Money in and out.", [
+      P("billing", "Fees, payments and insurance", "Invoices, payments, balances, insurance claims and superbills."),
+      T("payment", "Saved cards and AutoPay", "How patients pay by card. Simulated in this demo.")]],
+    ["Patient care", "What patients fill in, see and receive.", [
+      P("forms", "Forms and intake", "Intake questions, consents and signatures."),
+      T("assess", "Check-ins", "PHQ-9, GAD-7 and relationship check-ins, scored and charted."),
+      T("worksheets", "Activity library", "Worksheets and exercises to give as homework."),
+      T("prep", "Prep for next session", "Last session's plan, goals, homework and scores on one page."),
+      P("sharing", "Sharing and automation", "What reaches patients on its own, and what waits for you to approve.")]],
+    ["Notifications", "What you hear about, and how.", [
+      P("notifications", "Notifications", "Updates from your practice. They never include clinical details."),
+      P("settings", "Notification settings", "Choose what you hear about, how, and when appointment reminders go out.")]],
+    ["Privacy and your data", "Who sees what.", [
+      T("privacy", "Your data and AI limits", "What AI never does here, and how your practice's data is kept."),
+      P("audit", "Activity log", "Who did what, and when. It never holds clinical text.")]],
+    ["Tools", "The ones used most. Simulated in this demo.", tools],
   ] : [
-    ["My account", [L("settings", "Settings", "sign-in, privacy, reminders")]],
-    ["Tools", [L("apps", "Tools & video visits"), ...(S.tools?.practice?.assistant !== false ? [L("assistant", "AI relationship assistant", "optional")] : [])]],
-    ["Notifications", [L("notifications", "Notifications")]],
-    ["Help", [L("help", "Help & safety")]],
+    ["Your care", "What you and your counselor are working on.", [
+      P("plan", "Your treatment plan", "The goals you're working on with your counselor."),
+      P("checkins", "Check-ins", "Short questionnaires before sessions, and how your answers change."),
+      P("journal", "Reflection journal", "Private by default. You choose who can read each entry.")]],
+    ["Your account", "Reminders and what you hear about.", [
+      P("notifications", "Notifications", "Updates from your practice. They never include clinical details."),
+      P("settings", "Notification settings", "Choose what you hear about, how, and when appointment reminders go out.")]],
+    ["Help", "If you need support.", [
+      P("help", "Help and safety", "What to do in a crisis, and how to reach your counselor."),
+      ...(S.tools?.practice?.assistant !== false ? [T("assistant", "AI relationship assistant", "Optional. Your counselor can turn it off.")] : [])]],
+    ["Tools", "The ones used most. Simulated in this demo.", tools],
   ];
-  return `<div class="page-head"><h1>Settings</h1><p>Everything that isn't in the menu at the top is here.</p></div>
-    <div class="hub">${groups.map(([h, items]) => `<section class="card"><h2>${esc(h)}</h2><ul class="list">${items.join("")}</ul></section>`).join("")}</div>`;
+  const row = (r) => `<li><button type="button" class="set-row" ${r.at} data-q="${esc((r.t + " " + r.d).toLowerCase())}"><span><strong>${esc(r.t)}</strong><span class="hint">${esc(r.d)}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`;
+  return `<div class="page-head"><h1>Settings</h1><p>Set up how your practice works. Everything that isn't in the top menu is here.</p></div>
+    <div class="set-search"><label for="set-q">Find a setting</label><input id="set-q" type="search" autocomplete="off" placeholder="for example, reminders, fees or video"></div>
+    <p id="set-none" class="muted" hidden>No settings match that. Try another word.</p>
+    <div class="set-groups">${groups.map(([h, sub, items]) => `<section class="set-group"><h2>${esc(h)}</h2><p class="muted">${esc(sub)}</p><ul class="set-list card">${items.map(row).join("")}</ul></section>`).join("")}</div>`;
 }
 
 /* ============================================================== counselor screens */
@@ -3418,6 +3466,9 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "ib-q") { const q = e.target.value.trim().toLowerCase(); let n = 0;
     document.querySelectorAll(".ib-row").forEach((r) => { const on = !q || r.dataset.q.includes(q); r.parentElement.hidden = !on; if (on) n++; });
     const none = document.getElementById("ib-none"); if (none) none.hidden = n > 0; }
+  if (e.target.id === "set-q") { const q = e.target.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll(".set-group").forEach((g) => { let k = 0; g.querySelectorAll(".set-row").forEach((r) => { const on = !q || r.dataset.q.includes(q); r.parentElement.hidden = !on; if (on) k++; }); g.hidden = !k; n += k; });
+    const none = document.getElementById("set-none"); if (none) none.hidden = n > 0; }
   if (e.target.id === "notepad") { T_().notes[view.who] = e.target.value; save(); const h = document.getElementById("np-saved"); if (h) h.textContent = "Saved."; }
 });
 document.addEventListener("change", (e) => {
