@@ -1022,7 +1022,7 @@ MK_ITEMS = [("tag", "Post drafts to approve", "12 a month, from our own template
   ("users", "Referral and outreach drafts", "30 a month. Introductions to local professionals that you edit, approve and send yourself."),
   ("list", "A scored check of your marketing", "Tell us where you are now and paste your profile text. You get a score and a concrete fix for each weak spot."),
   ("bell", "A monthly plan with due dates", "Built from your weak spots, with reminders on your to-do list and a re-check each month."),
-  ("key", "Guided setup on new platforms", "Step-by-step checklists for up to 6 platforms. You create and own every account; we never hold logins."),
+  ("key", "We set up your accounts for you", "Tell us about your practice once. Our team sets up to 6 platforms for you, in your name and email, so you own every account. We never keep your passwords or post for you."),
   ("eye", "Progress you can see", "Plan steps done, posts published, and inquiries by source, so you can tell whether a paid listing is working.")]
 page("marketing.html", "Marketing service", "A separate marketing service for therapists, coming soon: $20 a month on its own, $15 a month if you have a plan. You approve everything.",
      chero("Marketing service", "Help getting found, without doing it all yourself.", MK_LINE + " It is not part of any plan. You approve everything, and nothing is posted or sent for you.", buttons=False)
