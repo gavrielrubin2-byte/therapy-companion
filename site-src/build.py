@@ -35,7 +35,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .drop a:hover{background:var(--sage-soft)}
 .drop small{display:block;color:var(--muted);font-weight:400}
 .hdr-actions{display:flex;gap:10px;align-items:center}
-.hdr-actions .btn{min-height:42px;padding:8px 16px}
+.hdr-actions .btn{min-height:42px;padding:8px 16px}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
 .cta-band{text-align:center}
 .cta-band .btn-row{justify-content:center}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
@@ -129,7 +129,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .pv-steps .dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--cream);z-index:1}
 .pv-steps .st-done .dot{background:var(--sage);border-color:var(--sage)}
 .pv-steps .txt{flex:1}.pv-steps .pill{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-soft);color:var(--amber)}
-.pv-steps .st-done .pill{background:var(--sage-soft);color:var(--sage-strong)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
+.pv-steps .st-done .pill,.st-built .pill{background:var(--sage-soft);color:var(--sage-strong)}.st-built .dot{border-color:var(--sage)}.pv-steps .st-after .pill{background:#eceae4;color:var(--muted)}
 .ins-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
 .ins-step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
 .ins-step.on{opacity:1}.ins-step h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:.2em 0 .4em}.ins-step p:not(.eyebrow){font-size:1.08rem;color:var(--muted);max-width:520px}
@@ -308,14 +308,16 @@ def header(active):
 <header class="site-header"><div class="inner">
   <a class="logo" href="index.html"><img src="icon.png" alt="">{e(BRAND)}</a>
   <nav aria-label="Main">{links}</nav>
-  <div class="hdr-actions"><a class="btn secondary" href="{PORTAL}">Sign in</a><a class="btn" href="early-access.html">Get early access</a></div>
+  <div class="hdr-actions"><a class="hdr-signin" href="{PORTAL}">Sign in</a><a class="btn secondary" href="{PORTAL}">Try the demo</a><a class="btn" href="early-access.html">Get early access</a></div>
 </div></header>"""
 
 def footer():
     # different from the top menu on purpose: next steps, honest status and how to reach a person
-    cols = [("Get started", [(PORTAL, "Try the demo (made-up data)"), ("early-access.html", "Ask for early access"), ("early-access.html?type=marketing", "Marketing service only (coming soon)")]),
-            ("Where things stand", [("pricing.html#features", "What's built and what's coming soon"), ("privacy.html#status", "Our HIPAA status"), ("marketing.html", "Marketing service, separate from the plans")]),
-            ("Talk to a person", [(f"mailto:{EMAIL}", "Email us"), ("tel:+15512864066", f"Call {PHONE}"), ("contact.html", "Send a message")]),
+    cols = [("Product", [("features.html", "Features"), ("pricing.html", "Pricing"), ("compare.html", "How we compare"), ("switching.html", "Switching from another system")]),
+            ("Get started", [(PORTAL, "Try the demo (made-up data)"), ("early-access.html", "Ask for early access"), ("early-access.html?type=marketing", "Marketing service only (coming soon)")]),
+            ("Privacy and security", [("privacy.html", "Privacy and safety"), ("index.html#protect", "How we protect records"), ("privacy.html#status", "Our HIPAA status"), ("pricing.html#features", "What's built and what's coming soon")]),
+            ("Support", [("faq.html", "Questions and answers"), ("contact.html", "Contact support"), ("about.html", "About us")]),
+            ("Talk to a person", [(f"mailto:{EMAIL}", "Email us"), ("tel:+15512864066", f"Call {PHONE}")]),
             ("In a crisis", [("tel:988", "Call or text 988"), ("tel:911", "In an emergency, call 911")])]
     return f"""<footer class="site-footer"><div class="inner">
   <div class="foot-top"><a class="logo" href="index.html" style="color:#fff"><img src="icon.png" alt="">{e(BRAND)}</a><p class="foot-contact"><a href="mailto:{EMAIL}">{EMAIL}</a> · {PHONE}</p></div>
@@ -973,7 +975,7 @@ page("policy-watch.html", "Policy Watch", "A free list of federal rules and bill
 # ---------- privacy
 STATUS = [("Fictional data only in the demo", "done"), ("Secrets kept on the server, never in the browser", "done"),
           ("Signed BAAs with hosting and service providers", "planned"), ("Security risk assessment", "planned"),
-          ("Written privacy and security policies", "planned"), ("Two-step sign-in", "planned"), ("First real patients", "after the above")]
+          ("Written privacy and security policies", "planned"), ("Two-step sign-in (built, not live yet)", "built"), ("First real patients", "after the above")]
 page("privacy.html", "Privacy and safety", "How patient information is protected, what we will never do, and our honest HIPAA status.",
      chero("Privacy and safety", "Privacy choices are built into every screen.", "What protects information today, the lines we won't cross, and exactly where we are before real patients.", buttons=False)
      + '<div class="inner"><div class="pv-flow" aria-label="How a patient answer is shared">'
@@ -982,7 +984,7 @@ page("privacy.html", "Privacy and safety", "How patient information is protected
        '<div class="pv-node">' + ico("users") + '<strong>Only those people see it</strong><small>Nothing is shared by default</small></div></div></div>'
      + section("Built in", "How information is protected.", "", tiles([
         ("eye", "Patients choose who sees what", "Every answer, journal and check-in has its own sharing setting."),
-        ("bell", "Nothing private in reminders", "Texts, emails and notifications never name an exercise, condition or session detail."),
+        ("bell", "Private details stay out of alerts", "Texts, emails and notifications never name an exercise, condition or session detail."),
         ("users", "Each role sees only its part", "Patients, partners and therapists see what their role allows, nothing more."),
         ("list", "A record of access", "A log of who opened or changed what."),
         ("key", "Keys stay on the server", "Payment and insurance keys never reach anyone's browser."),
@@ -1104,6 +1106,9 @@ page("index.html", "Practice software that keeps going after the session",
         ("payments.html", "card", "Payments", "Cards, AutoPay with consent, and superbills."), ("outcomes.html", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C, scored and charted."),
         ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("activity-library.html", "book", "Activity library", "525 exercises and worksheets, from couples to eating disorders."),
         ("for-couples.html", "heart", "Couples tools", "A daily question both partners answer before either sees the other's.")]) + '</div>')
+     + section("How we protect records", "Built in from the start.", "Everything below is built and tested. None of it is live yet: no real patient information is used until the steps on our privacy page are done.",
+        '<div class="feat-grid">' + "".join(f'<div class="feat">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in [('lock', 'Records stored scrambled', "Notes, forms and messages are encrypted before they're saved."), ('shield', 'Two-step sign-in', 'A password plus a 6-digit code from an app on your phone.'), ('list', 'A record of every access', 'An activity log shows who opened or changed what, and when.'), ('note', "Signed forms can't be quietly changed", 'Each signed form is sealed, and the record check shows if anything changed after signing.'), ('users', 'Each person sees only their part', 'Therapists, patients and each partner in a couple see only what their role allows.'), ('bell', 'Nothing private in reminders', 'Texts and emails never name an exercise, condition or session detail.')]) + '</div>'
+        + '<div style="padding-top:28px"><div class="btn-row"><a class="btn secondary" href="privacy.html">Privacy and safety</a><a class="btn secondary" href="privacy.html#status">Our HIPAA status</a></div></div>', "", "protect")
      + section("Getting started", "Four steps, and we do most of the work.", "", '<ol class="steps4">' + "".join(f'<li><span>{i}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate([
         ("Request early access", "Two minutes. Tell us your practice type and what you use now."), ("Have a 20-minute call", "We walk you through it and answer every question."),
         ("Bring your records", "We move your patient list and past notes with you, after a signed BAA."), ("Invite your patients", "You choose when. They get a link, no app to install.")], 1)) + '</ol>'
