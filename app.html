@@ -29,6 +29,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ai-pill i { width: 8px; height: 8px; border-radius: 50%; background: #9aa59c; display: inline-block; }
 .ai-pill.on i { background: #7fd29a; }
 .topbar { position: static; }
+.wide-top { max-width: 1240px; flex-wrap: wrap; }
+.topnav { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.topnav button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 15.5px; font-weight: 500; color: var(--charcoal); }
+.topnav button:hover { background: var(--sage-soft); }
+.topnav button:focus-visible, .gear:focus-visible { outline: 2px solid var(--sage-strong); outline-offset: 2px; }
+.topnav button[aria-current="page"], .gear[aria-current="page"] { background: var(--sage-soft); color: var(--sage-strong); font-weight: 700; }
+.top-right { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.shell { padding-bottom: 48px !important; }
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.hub .card { margin: 0; }
 .shell { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .bottom-nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .bottom-nav button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--nav-h);
@@ -485,18 +495,43 @@ const go = (tab, page = null, id = null) => { if (page && PAGE_TAB[page]) tab = 
 const say = (kind, text) => { view.flash = [kind, text]; };
 
 function shell(content) {
-  const staff = view.who === "c";
-  const more = staff ? [["apps", "Tools & video visits"], ["prep", "Prep for next session"], ["marketing", "Marketing"], ["reports", "Practice reports"], ["privacy", "Practice settings"], ["billing", "Billing & insurance"], ["forms", "Forms & intake"], ["sharing", "Sharing & automation"], ["settings", "Settings"], ["audit", "Activity log"]]
-    : [["apps", "Tools & video visits"], ["billing", "Billing & payments"], ["forms", "Forms & documents"], ["assistant", "AI relationship assistant"], ["settings", "Settings"], ["help", "Help & safety"]].filter(([k]) => k !== "assistant" || S.tools?.practice?.assistant !== false);
-  const tabs = [["home", "Home"], ["sessions", "Sessions"], ["summaries", "Patient Summaries"], ["activities", "Activities"], ["contact", unreadMsgs(view.who) ? `Messages (${unreadMsgs(view.who)})` : "Messages"]];
-  return `<header class="topbar"><div class="topbar-inner">
-      <span class="brand">${esc(S.practice.name)}</span>${badge(staff ? "Counselor" : "Patient")}
-      <button type="button" class="btn quiet" data-act="nav" data-tab="more" data-page="notifications" aria-label="Notifications, ${unread()} unread">🔔${unread() ? ` <span class="badge danger">${unread()}</span>` : ""}</button>
-      <div style="position:relative"><button type="button" class="btn quiet" data-act="menu" aria-expanded="${view.menu}">More ▾</button>
-        ${view.menu ? `<div class="card more-menu"><ul class="list">${more.map(([p, l]) => `<li style="padding:6px 0"><button type="button" class="linkish" data-act="nav" data-tab="more" data-page="${p}">${l}</button></li>`).join("")}<li style="padding:6px 0"><button type="button" class="linkish" data-act="signout">Sign out</button></li></ul></div>` : ""}</div>
+  const staff = view.who === "c", msgs = unreadMsgs(view.who) ? `Messages (${unreadMsgs(view.who)})` : "Messages";
+  // One row of main sections, always visible. Everything else is on the Settings page (the gear). No hidden menus.
+  const nav = staff
+    ? [["home", null, "Today", ["home"]], ["sessions", null, "Calendar", ["sessions"]], ["summaries", null, "Patients", ["summaries", "activities"]],
+       ["contact", null, msgs, ["contact"]], ["more", "billing", "Billing"], ["more", "marketing", "Marketing"]]
+    : [["home", null, "Home", ["home", "summaries", "activities"]], ["sessions", null, "Appointments", ["sessions"]], ["more", "forms", "Forms & documents"],
+       ["more", "billing", "Payments"], ["contact", null, msgs, ["contact"]]];
+  const isOn = ([t, p, , tabs]) => t === "more" ? view.tab === "more" && view.page === p : (tabs || [t]).includes(view.tab);
+  const anyOn = nav.some(isOn) || (view.tab === "more" && view.page === "notifications");
+  return `<header class="topbar"><div class="topbar-inner wide-top">
+      <span class="brand">${esc(S.practice.name)}</span>
+      <nav aria-label="Main"><ul class="topnav">${nav.map((n) => `<li><button type="button" data-act="nav" data-tab="${n[0]}" ${n[1] ? `data-page="${n[1]}"` : ""} ${isOn(n) ? 'aria-current="page"' : ""}>${esc(n[2])}</button></li>`).join("")}</ul></nav>
+      <span class="top-right">
+        <button type="button" class="btn quiet" data-act="nav" data-tab="more" data-page="notifications" aria-label="Notifications, ${unread()} unread">🔔${unread() ? ` <span class="badge danger">${unread()}</span>` : ""}</button>
+        <button type="button" class="btn quiet gear" data-act="nav" data-tab="more" data-page="settingshub" ${!anyOn ? 'aria-current="page"' : ""} aria-label="Settings" title="Settings">⚙︎ Settings</button>
+        <button type="button" class="btn quiet" data-act="signout">Sign out</button>
+      </span>
     </div></header>
-    <main class="shell ${staff ? "wide" : ""}">${content}</main>
-    <nav class="bottom-nav" aria-label="Main"><ul>${tabs.map(([t, l]) => `<li><button type="button" data-act="nav" data-tab="${t}" ${view.tab === t ? 'aria-current="page"' : ""}><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg></span><span>${esc(l)}</span></button></li>`).join("")}</ul></nav>`;
+    <main class="shell ${staff ? "wide" : ""}">${content}</main>`;
+}
+// The gear: every setting and extra tool, in a few plain groups, each one a click away.
+function settingsHubPage() {
+  const staff = view.who === "c", L = (page, label, hint) => `<li><button type="button" class="linkish" data-act="nav" data-tab="more" data-page="${page}">${esc(label)}</button>${hint ? `<span class="hint"> ${esc(hint)}</span>` : ""}</li>`;
+  const groups = staff ? [
+    ["My practice", [L("privacy", "Practice settings", "name, hours, AI features on or off"), L("reports", "Practice reports"), L("apps", "Tools & video visits", "video, whiteboard, timer, fax and more")]],
+    ["Billing", [L("billing", "Fees, payments, insurance and superbills")]],
+    ["Patient care", [L("forms", "Forms & intake"), L("prep", "Prep for next session"), L("sharing", "Sharing & automation", "what reaches patients, and when")]],
+    ["Notifications", [L("notifications", "Notifications")]],
+    ["Privacy", [L("settings", "Your account, sign-in and privacy"), L("audit", "Activity log")]],
+  ] : [
+    ["My account", [L("settings", "Settings", "sign-in, privacy, reminders")]],
+    ["Tools", [L("apps", "Tools & video visits"), ...(S.tools?.practice?.assistant !== false ? [L("assistant", "AI relationship assistant", "optional")] : [])]],
+    ["Notifications", [L("notifications", "Notifications")]],
+    ["Help", [L("help", "Help & safety")]],
+  ];
+  return `<div class="page-head"><h1>Settings</h1><p>Everything that isn't in the menu at the top is here.</p></div>
+    <div class="hub">${groups.map(([h, items]) => `<section class="card"><h2>${esc(h)}</h2><ul class="list">${items.join("")}</ul></section>`).join("")}</div>`;
 }
 
 /* ============================================================== counselor screens */
@@ -533,7 +568,7 @@ function cHome() {
     [toFile, `${n(toFile, "insurance claim", "insurance claims")} ready to file`, 'data-act="nav" data-tab="more" data-page="billing"', false, "Review and send in Billing"],
   ].filter(([k]) => k > 0);
   const key = S.demoPlan || "standard", near = typeof planUsageCard === "function" && typeof PLAN_LIMIT !== "undefined" && seenThisWeek() >= Math.ceil(PLAN_LIMIT[key][1] * 0.8);
-  return `${S.ui?.hideIntro ? "" : `<div class="intro row between"><p style="margin:0"><strong>Demo with fictional patients.</strong> Start with the first item below, then sign in as Jordan (More ▾) to see the patient side.</p>${btn("Hide", "hide-intro", "", "btn secondary")}</div>`}
+  return `${S.ui?.hideIntro ? "" : `<div class="intro row between"><p style="margin:0"><strong>Demo with fictional patients.</strong> Start with the first item below, then sign in as Jordan (Sign out, top right) to see the patient side.</p>${btn("Hide", "hide-intro", "", "btn secondary")}</div>`}
     <div class="page-head row between"><div><h1>Good day, ${esc(S.people.c.name)}</h1><p>${upcoming[0] ? `Next appointment: ${fmtDT(upcoming[0].when)}` : "No upcoming appointments"}</p></div>${btn("＋ New session summary", "new-session", "", "btn big")}</div>
     ${flash()}
     ${near ? planUsageCard() : ""}
@@ -542,7 +577,7 @@ function cHome() {
       ${todo.length > 6 ? `<p class="muted">Also waiting: ${todo.slice(6).map(([, t, at]) => `<button type="button" class="linkish" ${at}>${esc(t)}</button>`).join(" · ")}</p>` : ""}`
     : `<div class="card"><p class="muted" style="margin:0">All caught up.</p></div>`}
     ${done.length ? `<h2>Recently completed by patients</h2><div class="card"><ul class="list">${done.slice(0, 5).map(({ a, w }) => `<li>${esc(a.title)} · ${esc(nameOf(w))} ${badge("Completed", "ok")}</li>`).join("")}</ul></div>` : ""}
-    <p class="muted">Also in the menu: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["Marketing", 'data-act="nav" data-tab="more" data-page="marketing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
+    <p class="muted">Shortcuts: ${[["Outcomes", 'data-act="nav" data-tab="more" data-page="outcomes"'], ["Prep for next session", 'data-act="tool" data-id="prep"'], ["Billing", 'data-act="nav" data-tab="more" data-page="billing"'], ["Marketing", 'data-act="nav" data-tab="more" data-page="marketing"'], ["All tools", 'data-act="tool" data-id="apps"']].map(([t, at]) => `<button type="button" class="linkish" ${at}>${t}</button>`).join(" · ")}</p>`;
 }
 
 function cSessions() {
@@ -1983,9 +2018,13 @@ function pricingPage() {
 
 /* ============================================================== render */
 const SUBNAV = {
-  p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], activities: [[null, "Activities"], ["couple", "Couple space"], ["checkins", "Check-ins"], ["plan", "Treatment plan"], ["journal", "Journal"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
-  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], activities: [[null, "Activities"], ["outcomes", "Outcomes & plan"], ["exercises", "Exercise templates"], ["worksheets", "Activity library"], ["programs", "Programs"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
+  p: { sessions: [[null, "My sessions"], ["book", "Book a session"]], contact: [[null, "Messages"], ["request", "Contact & requests"]] },
+  c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
 };
+// Rows that cover more than one section: each entry is [section, page, label].
+const PT_ROW = [["summaries", null, "All patients"], ["activities", null, "Activities"], ["activities", "outcomes", "Outcomes & plan"], ["activities", "exercises", "Exercise templates"], ["activities", "worksheets", "Activity library"], ["activities", "programs", "Programs"]];
+const HOME_ROW = [["home", null, "Home"], ["summaries", null, "Session summaries"], ["activities", null, "Activities"], ["activities", "couple", "Couple space"], ["activities", "checkins", "Check-ins"], ["activities", "plan", "Treatment plan"], ["activities", "journal", "Journal"]];
+SUBNAV.c.summaries = SUBNAV.c.activities = PT_ROW; SUBNAV.p.home = SUBNAV.p.summaries = SUBNAV.p.activities = HOME_ROW;
 function render() {
   if (S?.queue) processQueue();
   document.getElementById("whoLabel").textContent = view.who ? `Signed in as ${view.who === "c" ? S.people.c.name : nameOf(view.who)}` : "Not signed in";
@@ -2000,8 +2039,10 @@ function render() {
         activities: view.page === "assignment" ? pAssignment : view.page === "couple" ? coupleSpacePage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "journal" ? pJournal : pActivities, contact: view.page === "request" ? pContact : messagesPage,
         more: view.page === "book" ? pBook : view.page === "messages" ? messagesPage : view.page === "forms" ? formsPage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "billing" ? pBilling : view.page === "superbill" ? superbillPage : view.page === "journal" ? pJournal : view.page === "voice" ? pVoice : view.page === "help" ? pHelp : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : pAssistant };
   if (c && view.page === "session") view.tab = view.tab === "summaries" ? "summaries" : view.tab;
-  const sub = (SUBNAV[c ? "c" : "p"][view.tab] || []), subBar = sub.length ? `<nav class="row" aria-label="Section" style="flex-wrap:wrap;gap:6px;margin:14px 0 0">${sub.map(([p, l]) => { const on = (view.page || null) === p || (p === null && !sub.some(([q]) => q && q === view.page));
-    return `<button type="button" class="btn ${on ? "" : "secondary"}" data-act="nav" data-tab="${view.tab}" ${p ? `data-page="${p}"` : ""} ${on ? 'aria-current="page"' : ""}>${esc(typeof l === "function" ? l() : l)}</button>`; }).join("")}</nav>` : "";
+  const sub = (SUBNAV[c ? "c" : "p"][view.tab] || []).map((e) => e.length === 3 ? e : [view.tab, e[0], e[1]]);
+  const subBar = sub.length && !(c && view.page === "session") ? `<nav class="row" aria-label="Section" style="flex-wrap:wrap;gap:6px;margin:14px 0 0">${sub.map(([t, p, l]) => {
+      const on = t === view.tab && ((view.page || null) === p || (p === null && !sub.some(([tt, q]) => tt === view.tab && q && q === view.page)));
+      return `<button type="button" class="btn ${on ? "" : "secondary"}" data-act="nav" data-tab="${t}" ${p ? `data-page="${p}"` : ""} ${on ? 'aria-current="page"' : ""}>${esc(typeof l === "function" ? l() : l)}</button>`; }).join("")}</nav>` : "";
   // A marketing-only account sees only the marketing tools (demo switch on Marketing > Overview).
   if (c && S.mkt?.accountType === "marketing") { document.getElementById("app").innerHTML = shell(`<section class="card tint"><strong>Marketing-only account ($20/month).</strong> Patient records and clinical tools aren't included. <button type="button" class="linkish" data-act="mk-acct">Upgrade to a main plan</button> (then Marketing is $15/month).</section>` + marketingPage()); afterRender(); return; }
   document.getElementById("app").innerHTML = shell(subBar + (view.tab === "more" && TOOL_PAGES[view.page] ? TOOL_PAGES[view.page] : pages[view.tab] || pages.home)());
@@ -2935,7 +2976,7 @@ function faxPage() {
       ${btn("Send fax", "fax-send")}</section>
     ${T_().faxes.length ? `<h2>Sent</h2><ul class="list">${T_().faxes.map((f) => `<li class="row between"><span>${esc(f.doc)} to ${esc(f.to)} · ${esc(f.num)}<br><small class="muted">${esc(fmtDT(f.at))}</small></span>${badge("Sent (simulated)", "ok")}</li>`).join("")}</ul>` : ""}`;
 }
-const TOOL_PAGES = { helpnow: () => helpNowPage(), audio: () => audioPage(), prep: prepPage, privacy: privacyPage, reports: reportsPage, apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
+const TOOL_PAGES = { settingshub: () => settingsHubPage(), helpnow: () => helpNowPage(), audio: () => audioPage(), prep: prepPage, privacy: privacyPage, reports: reportsPage, apps: appsPage, waiting: waitingPage, call: callPage, transcript: transcriptPage, notepad: notepadPage, photo: photoPage, cbt: cbtPage, calm: calmPage, cards: cardsPage, timer: timerPage, whiteboard: whiteboardPage, emdr: emdrPage, interpreter: interpreterPage, files: filesPage, fax: faxPage };
 const TOOL_LINKS = { assess: (c) => c ? ["activities", "outcomes"] : ["activities", "checkins"], worksheets: (c) => c ? ["activities", "exercises"] : ["activities", null], consent: () => ["more", "forms"], payment: () => ["more", "billing"] };
 
 function toolsAct(a, el) {
