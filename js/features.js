@@ -68,12 +68,12 @@ window.CC_FEATURES = {
     {
       "status": "tested",
       "label": "Works with sample data",
-      "text": "sign-in and encrypted records, appointments and a calendar link, notes, messages and chat, to-dos and automations, scored check-ins, the 525-activity library, group therapy and visit notes."
+      "text": "sign-in and encrypted records, appointments and a calendar link, notes, intake forms with e-signatures, messages and chat, homework and goals, couples tools, letters, to-dos and automations, scored check-ins, the 525-activity library, group therapy and visit notes."
     },
     {
       "status": "soon",
       "label": "Coming soon",
-      "text": "AI notes, video and phone sessions, online booking, reminders, insurance claims, card payments, intake forms, homework, goals, couples tools, superbills, letters, bookkeeping and more."
+      "text": "AI notes, video and phone sessions, online booking, reminders, insurance claims, card payments, superbills, programs, moving your records, bookkeeping sync and more."
     }
   ]
 };

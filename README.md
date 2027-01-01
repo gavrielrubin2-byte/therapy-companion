@@ -16,4 +16,4 @@ Small ($29, up to 10 patients a week), Light ($59, 20), Standard ($89, 35) and F
 
 An interactive demo of Counseling Companion that runs entirely in the browser. All people and data are fictional and are saved only in the visitor's own browser.
 
-Contact: Gavriel Rubin · TherapyCompanion1@gmail.com · (551) 286-4066
+Contact: Gavriel Rubin · counselingcompanion@gmail.com · (551) 286-4066
