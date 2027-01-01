@@ -1043,18 +1043,18 @@ page("marketing.html", "Marketing service", "A separate marketing service for th
 
 # ---------- about + contact
 page("about.html", "About and contact", f"Why {BRAND} exists, who is building it, and how to reach us.",
-     chero("About", "We're small, and we're trying to help.", "Counseling Companion is being built by one student with advice from therapists who run their own practices. Here's the whole story.", buttons=False)
+     chero("About", "One price. No hidden fees or add‑ons.", "That's what we stand for. Counseling Companion is being built with advice from therapists who run their own practices, so you always know what you'll pay.", buttons=False)
      + '<section class="site-section" style="padding-top:10px"><div class="inner prose">'
      + "<h2>How it started</h2>"
      + f"<p>{BRAND} began as a college project. Gavriel Rubin, a student at Yeshiva University, set out to interview psychologists about what makes their work harder than it needs to be. The answers were remarkably alike.</p>"
      + "<p>Therapists told us they pay for one system for notes, another for video, another for reminders and sometimes another for worksheets. They told us the price on a pricing page is rarely the price on the bill, once AI notes, claims, text reminders and eligibility checks are each charged separately. And they told us that the work patients do between sessions matters a great deal, but the software they use barely supports it, especially for couples.</p>"
      + "<h2>Who's behind it</h2>"
      + "<p>Gavriel builds the product. He is advised by several licensed therapists who own and run their own practices and employ other therapists. They run the business side every day, so they know what scheduling, billing and paperwork cost in time and money. They review what we build and tell us when something won't work in a real practice.</p>"
-     + "<h2>What we're trying to do</h2>"
-     + "<p>Build one place that runs a practice and helps patients between sessions, at one price that covers the whole practice. No per-claim fees, no AI add-on and no charge for each text reminder. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p>"
+     + "<!--nosoon--><h2>What we're trying to do</h2>"
+     + "<p>Build one place that runs a practice and helps patients between sessions, at <strong>one price that covers the whole practice</strong>. No per-claim fees, no AI add-on and no charge for each text reminder. The only other cost is the card processor's usual fee when patients pay by card. Most therapists in private practice are running a small business, and they shouldn't have to read the fine print to know what they'll pay.</p><!--/nosoon-->"
      + "<h2>Where we are, honestly</h2>"
      + "<ul class='checks'><li>The portal is in development. The demo uses made-up patients only.</li><li>We are not HIPAA compliant yet. Our <a href='privacy.html'>Privacy page</a> lists exactly what's left before any real patient data.</li><li>Prices are planned and may change before launch.</li><li>We'll tell you plainly what we can't do yet, and won't promise what we haven't built.</li></ul>"
-     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no surprise fees. The only add-on is optional Marketing help.</li></ul></div></section>"
+     + "<h2>What we believe</h2><ul class='checks'><li>Therapists control every setting.</li><li>Patients control what they share.</li><li>AI helps with paperwork and never makes clinical decisions.</li><li>One clear price, with no hidden fees or add-ons. Marketing help is a separate service you can choose (coming soon).</li></ul></div></section>"
      + section("Get in touch", "Questions, or want a walkthrough?", "", '<div class="btn-row"><a class="btn" href="contact.html">Contact us</a><a class="btn secondary" href="early-access.html">Get early access</a></div>', "alt"))
 
 # ---------- contact
