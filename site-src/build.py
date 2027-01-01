@@ -8,6 +8,8 @@ BRAND = "Counseling Companion"
 EMAIL = "counselingcompanion@gmail.com"
 PHONE = "(551) 286-4066"
 PORTAL = "app.html"
+# paste the Google Form's share link here (Send > link icon); leave empty to keep the email form
+GFORM = ""
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
 
@@ -35,7 +37,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .drop a:hover{background:var(--sage-soft)}
 .drop small{display:block;color:var(--muted);font-weight:400}
 .hdr-actions{display:flex;gap:10px;align-items:center}
-.hdr-actions .btn{min-height:42px;padding:8px 16px}.co-wrap{position:relative}.co{position:absolute;display:flex;gap:8px;align-items:center;background:var(--charcoal);color:#fff;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:260px}.co b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--charcoal);font-size:13px}.co-r{transform:translateX(-100%);white-space:nowrap;max-width:none}@media(max-width:760px){.co{position:static;transform:none;margin:8px 0 0;max-width:none}}.soon-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.soon-row a{padding:8px 14px;border:1px dashed var(--border);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card,#fffdf8)}.soon-row a:hover{border-color:var(--sage)}.grp-h{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}.grp-h h3{margin:0}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
+.hdr-actions .btn{min-height:42px;padding:8px 16px}.gform{display:block;width:100%;height:1250px;border:0}.hero-split{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:56px 0 28px}.hero-split h1{margin:10px 0 16px}.hero-split .btn-row{justify-content:flex-start}.hero-photo{margin:0}.hero-photo img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12)}.hero-photo figcaption{font-size:13px;color:var(--muted);margin-top:8px}.hero-photo figcaption a{color:inherit}@media(max-width:900px){.hero-split{grid-template-columns:1fr;gap:24px;padding-top:34px}}.co-wrap{position:relative}.co{position:absolute;display:flex;gap:8px;align-items:center;background:var(--charcoal);color:#fff;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:260px}.co b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--charcoal);font-size:13px}.co-r{transform:translateX(-100%);white-space:nowrap;max-width:none}@media(max-width:760px){.co{position:static;transform:none;margin:8px 0 0;max-width:none}}.soon-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.soon-row a{padding:8px 14px;border:1px dashed var(--border);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card,#fffdf8)}.soon-row a:hover{border-color:var(--sage)}.grp-h{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}.grp-h h3{margin:0}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
 .cta-band{text-align:center}
 .cta-band .btn-row{justify-content:center}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
@@ -392,11 +394,15 @@ ICON.update({
  "chat": '<path d="M4 5h16v11H9l-5 4z"/>',
 })
 
-def chero(eyebrow, h1, lede, buttons=True, img=None, callouts=()):
+def chero(eyebrow, h1, lede, buttons=True, img=None, callouts=(), photo=None):
     btns = f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Try the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a></div>' if buttons else ""
     co = "".join(f'<span class="co{" co-r" if r else ""}" style="left:{x}%;top:{y}%"><b>{n}</b>{e(t)}</span>' for n, (x, y, r, t) in enumerate(callouts, 1))
     pic = f'<div class="wide-shot"><div class="shot co-wrap"><img src="img/{img}.png" alt="Screenshot from the demo portal with fictional data">{co}</div></div>' if img else ""
-    return f'<div class="inner"><div class="hero-c"><p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1>{f"<p class=lede>{e(lede)}</p>" if lede else ""}{btns}</div></div>{pic}'
+    text = f'<p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1>{f"<p class=lede>{e(lede)}</p>" if lede else ""}{btns}'
+    if photo:
+        src, alt, cap = photo
+        return f'<div class="inner"><div class="hero-split"><div class="hero-txt">{text}</div><figure class="hero-photo"><img src="img/{src}" alt="{e(alt)}" width="793" height="419"><figcaption>{cap}</figcaption></figure></div></div>{pic}'
+    return f'<div class="inner"><div class="hero-c">{text}</div></div>{pic}'
 
 def section(eyebrow, h2, p, inner, cls="", id_=""):
     i = f' id="{id_}"' if id_ else ""
@@ -1071,10 +1077,20 @@ page("contact.html", "Contact us", "Email, call or send a message to the Counsel
 TYPES = [("solo", "Solo private practice", "Just me"), ("new", "Pre-licensed or new graduate", "Still building hours"), ("couples", "Couples and family", "Mostly two-partner cases"),
          ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote"),
          ("marketing", "Marketing service only", "Coming soon: $20/month, no patient records")]
+def ea_swap(body):
+    # with a Google Form link set, show the form instead of the email form
+    if not GFORM: return body
+    base = GFORM.split("?")[0].rsplit("/", 1)[0] if GFORM.split("?")[0].endswith(("/viewform", "/edit")) else GFORM.split("?")[0]
+    card = ('<div class="card" style="margin:0;padding:18px 18px 10px"><h2 style="margin:8px 8px 12px">Request early access</h2>'
+            f'<iframe class="gform" src="{base}/viewform?embedded=true" title="Early access request form" loading="lazy">Loading the form…</iframe>'
+            f'<p class="hint" style="margin:10px 8px">Your answers go to a Google Form we read ourselves. Please don\'t include any patient information. <a href="{base}/viewform" target="_blank" rel="noopener">Open the form in a new tab</a>.</p></div>')
+    i, j = body.index("<!--eaform-->"), body.index("<!--/eaform-->")
+    return body[:i] + card + body[j + len("<!--/eaform-->"):]
+
 page("early-access.html", "Early access", "Be one of the first therapists to use Counseling Companion and help decide what we build next.",
-     chero("Early access", "Be one of the first therapists to use it.", "Early-access therapists talk with us regularly about what to build next. A person reads every request.", buttons=False)
+     ea_swap(chero("Early access", "Be one of the first therapists to use it.", "Early-access therapists talk with us regularly about what to build next. A person reads every request.", buttons=False)
      + f"""<section class="site-section" style="padding-top:10px"><div class="inner"><div class="split" style="align-items:start">
-  <div class="card" style="margin:0;padding:26px"><h2 style="margin-top:0">Request early access</h2>
+<!--eaform-->  <div class="card" style="margin:0;padding:26px"><h2 style="margin-top:0">Request early access</h2>
   <form id="fm" onsubmit="event.preventDefault();const f=new FormData(this);location.href='mailto:{EMAIL}?subject='+encodeURIComponent('Early access request: '+f.get('type'))+'&body='+encodeURIComponent(['Practice: '+f.get('type'),'Name: '+f.get('name'),'License: '+f.get('lic'),'State: '+f.get('state'),'Patients a week: '+f.get('n'),'Clinicians (group only): '+f.get('team'),'Current software: '+f.get('sw'),'Biggest headache: '+f.get('pain')].join('\\n'));">
     <p style="margin:0 0 4px;font-weight:600">What kind of practice?</p><div class="chooser">{''.join(f'<label><input type="radio" name="type" value="{e(t)}" data-k="{k}"{" checked" if k == "solo" else ""}>{e(t)}<small>{e(d)}</small></label>' for k, t, d in TYPES)}</div>
     <div id="teamwrap" hidden><label for="team">How many clinicians?</label><input id="team" name="team" type="text"></div>
@@ -1086,18 +1102,19 @@ page("early-access.html", "Early access", "Be one of the first therapists to use
     <label for="pain">What eats up the most time in your week?</label><textarea id="pain" name="pain" rows="3"></textarea>
     <div class="btn-row"><button class="btn big" type="submit">Send request</button></div>
     <p class="hint">This opens an email to us. Please don't include any patient information.</p></form></div>
-  <div><h2>What you get</h2><ul class="checks"><li>Regular calls where your feedback shapes what we build</li><li>One-on-one setup, and help moving your records</li><li>All of it confirmed in writing</li></ul>
+<!--/eaform-->  <div><h2>What you get</h2><ul class="checks"><li>Regular calls where your feedback shapes what we build</li><li>One-on-one setup, and help moving your records</li><li>All of it confirmed in writing</li></ul>
   <h2>What it isn't</h2><ul class="checks"><li>No card and no charge to ask</li><li>No account is created until we talk</li><li>Asking doesn't guarantee a spot</li></ul></div>
 </div></div></section>
 <script>(()=>{{const tw=document.getElementById("teamwrap");const upd=()=>{{const c=document.querySelector('input[name=type]:checked');tw.hidden=!c||c.dataset.k!=="group";}};
-document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("change",upd));const k=new URLSearchParams(location.search).get("type");const r=k&&document.querySelector('input[data-k="'+k+'"]');if(r)r.checked=true;upd();}})();</script>""")
+document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("change",upd));const k=new URLSearchParams(location.search).get("type");const r=k&&document.querySelector('input[data-k="'+k+'"]');if(r)r.checked=true;upd();}})();</script>"""))
 
 # ---------- home
 page("index.html", "Practice software that keeps going after the session",
      "Scheduling, notes, billing and video, plus 525 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
      chero("Counseling software for therapists and the patients they help",
            "Your patients spend one hour with you and 167 without you.",
-           f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start.", img="counselor-today", callouts=[(22, 14, False, "Everything waiting for you, in one list"), (98, 10, True, "Start the note right from the schedule"), (5, 80, False, "See who hasn't confirmed yet")])
+           f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start.", img="counselor-today",
+           photo=("hero-photo.jpg", "A counselor with a tablet listens to a patient talking on a sofa in a cozy office", 'Stock photo of models, who are not {BRAND} users and don\'t endorse it.'.replace("{BRAND}", BRAND)), callouts=[(22, 14, False, "Everything waiting for you, in one list"), (98, 10, True, "Start the note right from the schedule"), (5, 80, False, "See who hasn't confirmed yet")])
      + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft will be waiting after the session (coming soon). You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered.</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
      + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
