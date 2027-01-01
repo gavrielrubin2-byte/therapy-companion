@@ -401,7 +401,7 @@ def chero(eyebrow, h1, lede, buttons=True, img=None, callouts=(), photo=None):
     text = f'<p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1>{f"<p class=lede>{e(lede)}</p>" if lede else ""}{btns}'
     if photo:
         src, alt, cap = photo
-        return f'<div class="inner"><div class="hero-split"><div class="hero-txt">{text}</div><figure class="hero-photo"><img src="img/{src}" alt="{e(alt)}" width="793" height="419"><figcaption>{cap}</figcaption></figure></div></div>{pic}'
+        return f'<div class="inner"><div class="hero-split"><div class="hero-txt">{text}</div><figure class="hero-photo"><img src="img/{src}" alt="{e(alt)}" width="980" height="517"><figcaption>{cap}</figcaption></figure></div></div>{pic}'
     return f'<div class="inner"><div class="hero-c">{text}</div></div>{pic}'
 
 def section(eyebrow, h2, p, inner, cls="", id_=""):
