@@ -180,6 +180,7 @@ function seed() {
     assignments: [a1, a2],
     subs: { as1: { A: { status: "completed", answers: ["Sam made coffee before my early shift.", "It made me look for small things."], reflection: "", visibility: "on_completion", at: iso(Date.now() - DAY) } } },
     appointments: [
+      { id: "p0", when: at(0, Math.min(19, Math.max(9, new Date().getHours() + 1))), attendees: "A", format: "Video", status: "scheduled", minutes: 50, note: "Individual session" },
       { id: "p1", when: at(-2, 17), attendees: "both", format: "In person", status: "completed", sessionId: "s1", minutes: 50 },
       { id: "p2", when: at(-9, 16), attendees: "B", format: "Video", status: "completed", sessionId: "s0", minutes: 60 },
       { id: "p3", when: at(5, 17), attendees: "both", format: "In person", status: "scheduled" },
@@ -564,6 +565,18 @@ const latestSummary = (sid, approvedOnly = false) => S.summaries.filter((m) => m
 const draftOrApproved = (sid) => S.summaries.filter((m) => m.sessionId === sid && m.status !== "superseded").sort((a, b) => b.version - a.version)[0];
 const statusBadge = (s) => s.status === "draft" ? badge("Notes draft", "warn") : s.status === "summary_draft" ? badge("AI draft awaiting review", "ai") : badge("Summary approved", "ok");
 
+// Today's sessions, in time order. Each opens the same side panel as the Calendar.
+function todaySessions() {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0.getTime() + DAY), now = new Date();
+  const list = S.appointments.filter((a) => a.status !== "cancelled" && new Date(a.when) >= d0 && new Date(a.when) < d1).sort((x, y) => x.when.localeCompare(y.when));
+  const tm = (a) => new Date(a.when).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const state = (a) => a.status === "completed" ? badge("Done", "ok") : apptEnd(a) < now ? badge("Time has passed", "warn") : new Date(a.when) <= now ? badge("Happening now", "info") : "";
+  return `<h2>Today's sessions ${badge(list.length)}</h2><div class="card">${list.length ? `<ul class="list today-list">${list.map((a) => { const live = a.status === "scheduled" && apptEnd(a) > now && a.format !== "In person";
+      return `<li class="row between" style="flex-wrap:wrap;gap:8px"><span><strong>${tm(a)}</strong> · ${esc(S.couple)} · ${esc(apptWho(a))} · ${esc(a.format)} ${state(a)}</span>
+        <span class="btn-row" style="margin:0">${live ? btn("Open the waiting room", "tool", 'data-id="waiting"', "btn secondary") : ""}${btn("Details", "today-open", `data-id="${a.id}"`, "btn quiet")}</span></li>`; }).join("")}</ul>`
+    : `<p class="muted" style="margin:0">No sessions today. ${btn("Open the Calendar", "nav", 'data-tab="sessions"', "linkish")}</p>`}</div>`;
+}
+
 function cHome() {
   /* Kept short on purpose: only what needs the counselor today. Everything else is one click away in the menu. */
   const upcoming = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date()).sort((x, y) => x.when.localeCompare(y.when));
@@ -582,12 +595,12 @@ function cHome() {
     [waiting, `${n(waiting, "patient is", "patients are")} in the waiting room`, 'data-act="tool" data-id="waiting"', true, "Start the video visit"],
     [alerts, `${n(alerts, "check-in answer needs", "check-in answers need")} follow-up`, 'data-act="nav" data-tab="more" data-page="outcomes"', true, "See the answers in Outcomes"],
     [safetyTopic ? 1 : 0, "A patient chat mentions a possible safety concern", 'data-act="open-session" data-id="s1"', true, "Read it before the next session"],
-    [drafts.length, `${n(drafts.length, "session summary", "session summaries")} to approve`, 'data-act="nav" data-tab="summaries"', false, "Read, edit and share"],
-    [proposals.length, `${n(proposals.length, "suggested activity", "suggested activities")} to review`, 'data-act="nav" data-tab="activities"', false, "Approve or change them"],
+    [drafts.length, `${n(drafts.length, "session summary", "session summaries")} to approve`, 'data-act="pt" data-ptab="notes"', false, "Read, edit and share"],
+    [proposals.length, `${n(proposals.length, "suggested activity", "suggested activities")} to review`, 'data-act="pt" data-ptab="activities"', false, "Approve or change them"],
     [unread, n(unread, "unread message", "unread messages"), 'data-act="nav" data-tab="more" data-page="messages"', false, "Open Messages"],
     [requests, n(requests, "appointment request", "appointment requests"), 'data-act="nav" data-tab="contact" data-page="requests"', false, "Accept or suggest a time"],
     [safetyTopic ? 0 : topics.length, `${n(topics.length, "topic", "topics")} from patient chats`, 'data-act="open-session" data-id="s1"', false, "To bring up next session"],
-    [unsignedN, `${n(unsignedN, "form", "forms")} not signed yet`, 'data-act="nav" data-tab="more" data-page="messages"', false, "Waiting on patients"],
+    [unsignedN, `${n(unsignedN, "form", "forms")} not signed yet`, 'data-act="pt" data-ptab="forms"', false, "Waiting on patients"],
     [tasks.length, n(tasks.length, "item on your to-do list", "items on your to-do list"), 'data-act="tool" data-id="todo"', false, "Open your to-do list"],
     [toFile, `${n(toFile, "insurance claim", "insurance claims")} ready to file`, 'data-act="nav" data-tab="more" data-page="billing"', false, "Review and send in Billing"],
   ].filter(([k]) => k > 0);
@@ -596,6 +609,7 @@ function cHome() {
     <div class="page-head row between"><div><h1>Good day, ${esc(S.people.c.name)}</h1><p>${upcoming[0] ? `Next appointment: ${fmtDT(upcoming[0].when)}` : "No upcoming appointments"}</p></div>${btn("＋ New session summary", "new-session", "", "btn big")}</div>
     ${flash()}
     ${near ? planUsageCard() : ""}
+    ${todaySessions()}
     <h2>Needs you</h2>
     ${todo.length ? `<div class="grid">${todo.slice(0, 6).map(([, t, at, urgent, hint]) => `<button type="button" class="tile as-button" ${at}><strong>${esc(t)}</strong><span>${urgent ? badge("Look at this first", "danger") + " " : ""}${esc(hint)}</span></button>`).join("")}</div>
       ${todo.length > 6 ? `<p class="muted">Also waiting: ${todo.slice(6).map(([, t, at]) => `<button type="button" class="linkish" ${at}>${esc(t)}</button>`).join(" · ")}</p>` : ""}`
@@ -654,7 +668,7 @@ function calPanel() {
       <section><h3>Note</h3>${note}</section>
       <section><h3>Video</h3>${video}</section>
       <section><h3>Payment</h3>${pay}<div class="btn-row">${btn("Open Billing", "nav", 'data-tab="more" data-page="billing"', "btn secondary")}</div></section>
-      <section><div class="btn-row">${btn("Open the patient's page", "nav", 'data-tab="summaries"', "btn quiet")}</div></section></aside>`;
+      <section><div class="btn-row">${btn("Open the patient's page", "pt", 'data-ptab="overview"', "btn quiet")}</div></section></aside>`;
 }
 
 function sessionFields(s) {
@@ -694,7 +708,7 @@ function cSession() {
   const props = S.proposals.filter((p) => p.sessionId === s.id && p.status !== "discarded");
   const shares = S.shares.filter((x) => x.sessionId === s.id);
   const earlier = S.sessions.filter((x) => x.id !== s.id && latestSummary(x.id, true));
-  return `<div class="page-head"><p><button type="button" class="linkish" data-act="nav" data-tab="summaries">← Patient Summaries</button></p>
+  return `<div class="page-head"><p><button type="button" class="linkish" data-act="pt" data-ptab="notes">← ${esc(S.couple)}: Notes</button></p>
       <h1>${esc(S.couple)} · ${fmtDate(s.date)}</h1><div class="row">${badge(s.type === "joint" ? "Joint session" : "Individual session · " + nameOf(s.subject))}${statusBadge(s)}${badge("Private clinical record: never visible to clients", "danger")}</div></div>
     ${flash()}
     ${s.type === "individual" ? `<p class="notice info">Individual session: its content can only be shared with, or assigned to, ${esc(nameOf(s.subject))}.</p>` : ""}
@@ -783,9 +797,9 @@ function proposalCard(p, s) {
   </article>`;
 }
 
-function cSummaries() {
+function cSummaries(inTab) {
   const groups = [["Awaiting your review", "summary_draft"], ["Notes drafts (no summary yet)", "draft"], ["Approved", "summary_approved"]];
-  return `<div class="page-head row between"><div><h1>Patient Summaries</h1><p>Create, review, approve and share session summaries</p></div>${btn("＋ Start New Session Summary", "new-session", "", "btn big")}</div>
+  return `${inTab ? `<div class="row between"><p class="muted" style="margin:0">Session notes and summaries: create, review, approve and share.</p>${btn("＋ New session summary", "new-session", "", "btn")}</div>` : `<div class="page-head row between"><div><h1>Patient Summaries</h1><p>Create, review, approve and share session summaries</p></div>${btn("＋ Start New Session Summary", "new-session", "", "btn big")}</div>`}
     <section class="card tint" id="record-new"><h2 style="margin-top:0">🎙 Start summary recording</h2>
       <p>Record the session (or dictate your notes afterwards). When you press Stop, the platform transcribes it and automatically generates the summary with key points, strengths, challenges and observations, then answers the key questions and proposes follow-up activities.</p>
       <div class="grid"><div><label for="qr-couple">Couple</label><select id="qr-couple"><option>${esc(S.couple)} (${esc(nameOf("A"))} &amp; ${esc(nameOf("B"))})</option></select></div>
@@ -796,9 +810,58 @@ function cSummaries() {
     ${groups.map(([t, st]) => { const rows = S.sessions.filter((s) => s.status === st); return `<h2>${t} ${badge(rows.length)}</h2><div class="card">${rows.length ? `<ul class="list">${rows.map((s) => `<li class="row between"><button type="button" class="linkish" data-act="open-session" data-id="${s.id}">${esc(S.couple)} · ${fmtDate(s.date)} · ${s.type}</button><small class="muted">shared with ${S.shares.filter((x) => x.sessionId === s.id && !x.revoked).length} · ${S.proposals.filter((p) => p.sessionId === s.id && p.status === "assigned").length} activities assigned</small></li>`).join("")}</ul>` : '<p class="muted">None.</p>'}</div>`; }).join("")}`;
 }
 
-function cActivities() {
+// Patients: a search box and one row per patient. Each opens one page with tabs.
+const PT_TABS = [["overview", "Overview"], ["notes", "Notes"], ["forms", "Forms"], ["activities", "Activities"], ["billing", "Billing"]];
+function cPatientList() {
+  const next = S.appointments.filter((a) => a.status === "scheduled" && new Date(a.when) > new Date()).sort((x, y) => x.when.localeCompare(y.when))[0];
+  const bal = ["A", "B"].reduce((t, w) => t + balanceOf(w), 0);
+  const rows = [{ q: `${S.couple} ${nameOf("A")} ${nameOf("B")} couple joint`, title: `${S.couple}`, sub: `${nameOf("A")} & ${nameOf("B")} · Couple` }];
+  return `<div class="page-head row between"><div><h1>Patients</h1><p>Search, then open a patient's page</p></div>${btn("＋ New session summary", "new-session", "", "btn big")}</div>${flash()}
+    <div class="card"><label for="pt-q">Search patients</label><input id="pt-q" type="search" autocomplete="off" placeholder="Name or couple" oninput="const v=this.value.trim().toLowerCase();let n=0;document.querySelectorAll('.pt-row').forEach(r=>{const on=!v||r.dataset.q.includes(v);r.hidden=!on;n+=on});document.getElementById('pt-none').hidden=n>0">
+      <ul class="list" style="margin-top:12px">${rows.map((r) => `<li class="pt-row" data-q="${esc(r.q.toLowerCase())}"><button type="button" class="linkish" data-act="pt" data-ptab="overview"><strong>${esc(r.title)}</strong></button> <span class="muted">${esc(r.sub)}</span>
+        <div><small class="muted">${next ? "Next: " + esc(fmtDT(next.when)) : "No session booked"}${bal > 0 ? " · Balance " + money(bal) : ""}</small></div></li>`).join("")}</ul>
+      <p id="pt-none" class="muted" hidden>No patient matches that search.</p>
+      <p class="hint">The demo has one fictional couple. A real practice lists every patient and couple here.</p></div>`;
+}
+function ptOverview() {
+  const now = new Date(), appts = S.appointments.filter((a) => a.status !== "cancelled").sort((x, y) => x.when.localeCompare(y.when));
+  const next = appts.find((a) => a.status === "scheduled" && new Date(a.when) > now), last = appts.filter((a) => new Date(a.when) <= now && a.status === "completed").pop();
+  const drafts = S.sessions.filter((s) => s.status !== "summary_approved").length, props = S.proposals.filter((p) => p.status === "proposed").length;
+  const open = [[drafts, `${drafts} session ${drafts === 1 ? "summary" : "summaries"} to approve`, "notes"], [props, `${props} suggested ${props === 1 ? "activity" : "activities"} to review`, "activities"],
+    ...["A", "B"].map((w) => [unsigned(w).length, `${nameOf(w)}: ${unsigned(w).length} ${unsigned(w).length === 1 ? "form" : "forms"} not signed`, "forms"]),
+    ...["A", "B"].map((w) => [balanceOf(w) > 0 ? 1 : 0, `${nameOf(w)} owes ${money(balanceOf(w))}`, "billing"])].filter(([k]) => k > 0);
+  const goals = C_().plan.goals.filter((g) => g.status === "active");
+  const score = (w) => ["phq9", "gad7", "rel"].map((m) => { const r = lastResult(w, m); return r && MEASURES[m] ? `${esc(MEASURES[m].name)}: <strong>${r.score}</strong>` : ""; }).filter(Boolean).join(" · ") || '<span class="muted">No check-ins yet</span>';
+  return `<div class="cols"><section class="card"><h2 style="margin-top:0">Sessions</h2><dl class="kv"><dt>Next</dt><dd>${next ? `${esc(fmtDT(next.when))} · ${esc(apptWho(next))} · ${esc(next.format)}` : "None booked"}</dd>
+      <dt>Last</dt><dd>${last ? `${esc(fmtDT(last.when))} · ${esc(apptWho(last))}` : "None yet"}</dd></dl>
+      <div class="btn-row">${btn("Open in Calendar", "nav", 'data-tab="sessions"', "btn secondary")}${btn("＋ New session summary", "new-session", "", "btn secondary")}</div></section>
+    <section class="card"><h2 style="margin-top:0">Needs you for this patient</h2>${open.length ? `<ul class="list">${open.map(([, t, tab]) => `<li><button type="button" class="linkish" data-act="pt" data-ptab="${tab}">${esc(t)}</button></li>`).join("")}</ul>` : '<p class="muted">Nothing waiting.</p>'}</section></div>
+    <div class="cols"><section class="card"><h2 style="margin-top:0">Partners</h2><ul class="list">${["A", "B"].map((w) => `<li><strong>${esc(nameOf(w))}</strong><br><small class="muted">${score(w)}</small></li>`).join("")}</ul>
+      <div class="btn-row">${btn("See check-ins and outcomes", "nav", 'data-tab="activities" data-page="outcomes"', "btn quiet")}</div></section>
+    <section class="card"><h2 style="margin-top:0">Treatment goals</h2>${goals.length ? `<ul class="list">${goals.map((g) => `<li>${esc(g.text)}</li>`).join("")}</ul>` : '<p class="muted">No active goals.</p>'}
+      <div class="btn-row">${btn("Edit the treatment plan", "nav", 'data-tab="activities" data-page="outcomes"', "btn quiet")}</div></section></div>`;
+}
+function ptBilling() {
+  const invs = B_().invoices.slice().sort((x, y) => (y.date || y.at || "").localeCompare(x.date || x.at || ""));
+  const kind = (w) => { const c = bc(w); return c.type === "insurance" && c.ins ? `Insurance: ${esc(c.ins.payer || c.ins.name || "on file")}` : c.type === "insurance" ? "Insurance" : "Self-pay"; };
+  return `<div class="cols">${["A", "B"].map((w) => `<section class="card"><h2 style="margin-top:0">${esc(nameOf(w))}</h2><dl class="kv"><dt>Pays by</dt><dd>${kind(w)}</dd><dt>Balance</dt><dd>${balanceOf(w) > 0 ? `<strong>${money(balanceOf(w))}</strong>` : "Nothing owed"}</dd>
+      <dt>Card on file</dt><dd>${bc(w).card ? `${esc(bc(w).card.brand)} •••• ${esc(bc(w).card.last4)}` : "None"}</dd></dl>
+      ${balanceOf(w) > 0 ? `<div class="btn-row">${btn(`Send ${nameOf(w)} a reminder`, "bill-remind", `data-who="${w}"`, "btn secondary")}</div>` : ""}</section>`).join("")}</div>
+    <section class="card"><h2 style="margin-top:0">Invoices</h2>${invs.length ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Who</th><th>Amount</th><th>Status</th></tr></thead><tbody>${invs.map((i) => `<tr><td>${esc(i.id)}</td><td>${esc(nameOf(i.client))}</td><td>${money(i.amount)}</td><td>${invStatus(i)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">No invoices yet.</p>'}
+      <div class="btn-row">${btn("Open Billing", "nav", 'data-tab="more" data-page="billing"', "btn secondary")}</div></section>`;
+}
+function cPatient() {
+  const t = PT_TABS.some(([k]) => k === view.ptab) ? view.ptab : "overview";
+  const body = { overview: ptOverview, notes: () => cSummaries(true), forms: () => cForms(true), activities: () => cActivities(true), billing: ptBilling }[t]();
+  return `<div class="page-head"><p><button type="button" class="linkish" data-act="nav" data-tab="summaries">← All patients</button></p>
+      <div class="row between"><div><h1>${esc(S.couple)}</h1><p>${esc(nameOf("A"))} &amp; ${esc(nameOf("B"))} · Couple · Counselor: ${esc(S.people.c.name)}</p></div>${btn("Message", "nav", 'data-tab="contact"', "btn secondary")}</div></div>
+    <nav class="row pt-tabs" aria-label="Patient sections" style="flex-wrap:wrap;gap:6px;margin:0 0 16px">${PT_TABS.map(([k, l]) => `<button type="button" class="btn ${k === t ? "" : "secondary"}" data-act="pt" data-ptab="${k}" ${k === t ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>
+    ${flash()}${body}`;
+}
+
+function cActivities(inTab) {
   const props = S.proposals.filter((p) => p.status === "proposed");
-  return `<div class="page-head"><h1>Activities</h1><p>Review proposals, assign exercises and track completion</p></div>${flash()}
+  return `${inTab ? "" : `<div class="page-head"><h1>Activities</h1><p>Review proposals, assign exercises and track completion</p></div>${flash()}`}
     <h2>Proposed activities awaiting your review ${badge(props.length, "ai")}</h2>
     <div class="card">${props.length ? `<ul class="list">${props.map((p) => `<li class="row between"><span><strong>${esc(p.title)}</strong></span>${btn("Review", "open-session", `data-id="${p.sessionId}"`, "btn secondary")}</li>`).join("")}</ul>` : '<p class="muted">Nothing awaiting review.</p>'}</div>
     <h2>Assigned activities: completion</h2>
@@ -1855,8 +1918,8 @@ function formsPage() {
         ${["No", "Yes", "I'd rather talk about it privately"].map((o) => `<label class="choice"><input type="radio" name="in-safe" value="${o}" ${intake?.answers.safe === o ? "checked" : ""}><span>${o}</span></label>`).join("")}</fieldset>
       <div class="btn-row">${btn("Submit", "intake-save")}</div>`}</div>`;
 }
-function cForms() {
-  return `<div class="page-head"><h1>Forms & intake</h1><p>Who has signed what, and each partner's intake answers</p></div>${flash()}
+function cForms(inTab) {
+  return `${inTab ? "" : `<div class="page-head"><h1>Forms & intake</h1><p>Who has signed what, and each partner's intake answers</p></div>${flash()}`}
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Document</th>${["A", "B"].map((w) => `<th>${esc(nameOf(w))}</th>`).join("")}</tr></thead><tbody>
       ${DOCS.map((d) => `<tr><td>${esc(d.title)}</td>${["A", "B"].map((w) => { const s = C_().signed[w]?.[d.id]; return `<td>${s ? badge("Signed " + fmtDate(s.at), "ok") : badge("Not signed", "warn")}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div><div class="btn-row">${["A", "B"].filter((w) => unsigned(w).length).map((w) => btn(`Remind ${nameOf(w)}`, "forms-remind", `data-who="${w}"`, "btn secondary")).join("")}</div></div>
@@ -2092,7 +2155,7 @@ const SUBNAV = {
   c: { sessions: [[null, "Sessions"], ["booking", "Online booking"]], contact: [[null, "Messages"], ["requests", () => `Appointment requests (${S.requests.filter((r) => r.status === "open").length})`]] },
 };
 // Rows that cover more than one section: each entry is [section, page, label].
-const PT_ROW = [["summaries", null, "All patients"], ["activities", null, "Activities"], ["activities", "outcomes", "Outcomes & plan"], ["activities", "exercises", "Exercise templates"], ["activities", "worksheets", "Activity library"], ["activities", "programs", "Programs"]];
+const PT_ROW = [["summaries", null, "All patients"], ["activities", null, "All activities"], ["activities", "outcomes", "Outcomes & plan"], ["activities", "exercises", "Exercise templates"], ["activities", "worksheets", "Activity library"], ["activities", "programs", "Programs"]];
 const HOME_ROW = [["home", null, "Home"], ["summaries", null, "Session summaries"], ["activities", null, "Activities"], ["activities", "couple", "Couple space"], ["activities", "checkins", "Check-ins"], ["activities", "plan", "Treatment plan"], ["activities", "journal", "Journal"]];
 SUBNAV.c.summaries = SUBNAV.c.activities = PT_ROW; SUBNAV.p.home = SUBNAV.p.summaries = SUBNAV.p.activities = HOME_ROW;
 function render() {
@@ -2103,7 +2166,7 @@ function render() {
   checkReminders(view.who);
   const c = view.who === "c";
   const pages = c
-    ? { home: cHome, sessions: view.page === "new" ? cNewSession : view.page === "booking" ? cBooking : cSessions, summaries: view.page === "session" ? cSession : cSummaries,
+    ? { home: cHome, sessions: view.page === "new" ? cNewSession : view.page === "booking" ? cBooking : cSessions, summaries: view.page === "session" ? cSession : view.page === "patient" ? cPatient : cPatientList,
         activities: view.page === "outcomes" ? cOutcomes : view.page === "exercises" ? cExercises : view.page === "worksheets" ? cWorksheets : view.page === "programs" ? programsPage : cActivities, contact: view.page === "requests" ? cContact : messagesPage, more: view.page === "messages" ? messagesPage : view.page === "outcomes" ? cOutcomes : view.page === "forms" ? cForms : view.page === "booking" ? cBooking : view.page === "billing" ? cBilling : view.page === "superbill" ? superbillPage : view.page === "audit" ? cAudit : view.page === "sharing" ? cSharing : view.page === "notifications" ? pNotifications : view.page === "settings" ? pSettings : cExercises }
     : { home: pHome, sessions: view.page === "book" ? pBook : pSessions, summaries: view.page === "share" ? pShare : pSummaries,
         activities: view.page === "assignment" ? pAssignment : view.page === "couple" ? coupleSpacePage : view.page === "checkins" ? checkinsPage : view.page === "plan" ? planPage : view.page === "journal" ? pJournal : pActivities, contact: view.page === "request" ? pContact : messagesPage,
@@ -2313,7 +2376,7 @@ async function act(el) {
     case "nav": go(el.dataset.tab, el.dataset.page || null); return;
     case "new-session": go("sessions", "new"); return;
     case "hide-intro": S.ui = { ...(S.ui || {}), hideIntro: true }; save(); render(); return;
-    case "goto-record": go("summaries"); document.getElementById("record-new")?.scrollIntoView({ behavior: "smooth" }); return;
+    case "goto-record": view = { ...view, tab: "summaries", page: "patient", ptab: "notes", flash: null }; render(); document.getElementById("record-new")?.scrollIntoView({ behavior: "smooth" }); return;
     case "quick-rec": {
       const t = document.getElementById("qr-type").value;
       const ns = { id: uid(), status: "draft", consent: null, transcripts: 0, created: iso(Date.now()), date: day(0), type: t === "joint" ? "joint" : "individual", subject: t.startsWith("individual_") ? t.slice(-1) : null, notes: "", observations: "", concerns: "", goals: "", topics: "" };
@@ -2321,6 +2384,8 @@ async function act(el) {
       document.getElementById("record")?.scrollIntoView({ behavior: "smooth" }); return;
     }
     case "open-session": openSession(el.dataset.id); return;
+    case "pt": view = { ...view, tab: "summaries", page: "patient", ptab: el.dataset.ptab || "overview", flash: null, calId: null }; render(); window.scrollTo(0, 0); return;
+    case "today-open": view = { ...view, tab: "sessions", page: null, calWeek: 0, calId: el.dataset.id, flash: null }; render(); document.querySelector(".cal-panel .x")?.focus(); return;
     case "cal-week": view.calWeek = el.dataset.d === "0" ? 0 : (view.calWeek || 0) + +el.dataset.d; view.calId = null; render(); return;
     case "cal-open": view.calId = el.dataset.id; render(); document.querySelector(".cal-panel .x")?.focus(); return;
     case "cal-close": { const id = view.calId; view.calId = null; render(); document.querySelector(`.cal-ev[data-id="${id}"]`)?.focus(); return; }
