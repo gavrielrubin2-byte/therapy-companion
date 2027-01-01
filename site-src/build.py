@@ -37,7 +37,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .drop a:hover{background:var(--sage-soft)}
 .drop small{display:block;color:var(--muted);font-weight:400}
 .hdr-actions{display:flex;gap:10px;align-items:center}
-.hdr-actions .btn{min-height:42px;padding:8px 16px}.gform{display:block;width:100%;height:2020px;border:0}@media(max-width:600px){.gform{height:2120px}}.hero-split{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:56px 0 28px}.hero-split h1{margin:10px 0 16px}.hero-split .btn-row{justify-content:flex-start}.hero-photo{margin:0}.hero-photo img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12)}.hero-photo figcaption{font-size:13px;color:var(--muted);margin-top:8px}.hero-photo figcaption a{color:inherit}@media(max-width:900px){.hero-split{grid-template-columns:1fr;gap:24px;padding-top:34px}}.co-wrap{position:relative}.co{position:absolute;display:flex;gap:8px;align-items:center;background:var(--charcoal);color:#fff;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:260px}.co b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--charcoal);font-size:13px}.co-r{transform:translateX(-100%);white-space:nowrap;max-width:none}@media(max-width:760px){.co{position:static;transform:none;margin:8px 0 0;max-width:none}}.soon-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.soon-row a{padding:8px 14px;border:1px dashed var(--border);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card,#fffdf8)}.soon-row a:hover{border-color:var(--sage)}.grp-h{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}.grp-h h3{margin:0}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
+.hdr-actions .btn{min-height:42px;padding:8px 16px}.hero-split{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:56px 0 28px}.hero-split h1{margin:10px 0 16px}.hero-split .btn-row{justify-content:flex-start}.hero-photo{margin:0}.hero-photo img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12)}.hero-photo figcaption{font-size:13px;color:var(--muted);margin-top:8px}.hero-photo figcaption a{color:inherit}@media(max-width:900px){.hero-split{grid-template-columns:1fr;gap:24px;padding-top:34px}}.co-wrap{position:relative}.co{position:absolute;display:flex;gap:8px;align-items:center;background:var(--charcoal);color:#fff;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:260px}.co b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--charcoal);font-size:13px}.co-r{transform:translateX(-100%);white-space:nowrap;max-width:none}@media(max-width:760px){.co{position:static;transform:none;margin:8px 0 0;max-width:none}}.soon-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.soon-row a{padding:8px 14px;border:1px dashed var(--border);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card,#fffdf8)}.soon-row a:hover{border-color:var(--sage)}.grp-h{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}.grp-h h3{margin:0}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
 .cta-band{text-align:center}
 .cta-band .btn-row{justify-content:center}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
@@ -1077,17 +1077,49 @@ page("contact.html", "Contact us", "Email, call or send a message to the Counsel
 TYPES = [("solo", "Solo private practice", "Just me"), ("new", "Pre-licensed or new graduate", "Still building hours"), ("couples", "Couples and family", "Mostly two-partner cases"),
          ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote"),
          ("marketing", "Marketing service only", "Coming soon: $20/month, no patient records")]
+GF_TYPES = [("solo", "Solo", "Just me"), ("group", "Group", "Several clinicians"), ("couples", "Couples and family", "Mostly two-partner cases"),
+            ("new", "Pre-licensed", "Still building hours"), ("tele", "Telehealth only", "All sessions remote")]
+# field IDs from the early-access Google Form (Practice type, clinicians, name, email, license, state, patients a week, current software, biggest time sink)
+GF = dict(type=656609976, team=135068518, name=1523526049, email=528653410, lic=1630764098, state=725370281, n=151708793, sw=647362218, pain=1322125145)
 def ea_swap(body):
-    # with a Google Form link set, show the form instead of the email form
+    # with a Google Form link set, the page's own form sends its answers to that Google Form
     if not GFORM: return body
-    base = GFORM.split("?")[0].rsplit("/", 1)[0] if GFORM.split("?")[0].endswith(("/viewform", "/edit")) else GFORM.split("?")[0]
-    card = ('<div class="card" style="margin:0;padding:18px 18px 10px"><h2 style="margin:8px 8px 12px">Request early access</h2>'
-            f'<iframe class="gform" src="{base}/viewform?embedded=true" title="Early access request form" loading="lazy">Loading the form…</iframe>'
-            f'<p class="hint" style="margin:10px 8px">Your answers go to a Google Form we read ourselves. Please don\'t include any patient information. <a href="{base}/viewform" target="_blank" rel="noopener">Open the form in a new tab</a>.</p></div>')
+    base = GFORM.split("?")[0]
+    base = base.rsplit("/", 1)[0] if base.endswith(("/viewform", "/edit")) else base
+    E = lambda k: f'entry.{GF[k]}'
+    card = (f'<div class="card" style="margin:0;padding:26px"><h2 style="margin-top:0">Request early access</h2>'
+      f'<form id="gf" data-action="{base}/formResponse" novalidate>'
+      '<p style="margin:0 0 4px;font-weight:600">What kind of practice?</p><div class="chooser">'
+      + "".join(f'<label><input type="radio" name="{E("type")}" value="{e(t)}" data-k="{k}"{" checked" if k == "solo" else ""}>{e(t)}<small>{e(d)}</small></label>' for k, t, d in GF_TYPES) + '</div>'
+      f'<div id="teamwrap" hidden><label for="team">How many clinicians?</label><input id="team" name="{E("team")}" type="text"></div>'
+      f'<label for="name">Your name</label><input id="name" name="{E("name")}" type="text" autocomplete="name" required>'
+      f'<label for="email">Email</label><input id="email" name="{E("email")}" type="email" autocomplete="email" required>'
+      f'<label for="lic">License</label><select id="lic" name="{E("lic")}"><option>LMFT</option><option>LCSW</option><option>LPC / LMHC</option><option>Psychologist (PhD / PsyD)</option><option>Pre-licensed / associate</option><option>Other</option></select>'
+      f'<label for="state">State</label><input id="state" name="{E("state")}" type="text">'
+      f'<label for="n">About how many patients a week?</label><input id="n" name="{E("n")}" type="text" inputmode="numeric">'
+      f'<label for="sw">What do you use now?</label><input id="sw" name="{E("sw")}" type="text" placeholder="e.g. SimplePractice, paper, nothing yet">'
+      f'<label for="pain">What eats up the most time in your week?</label><textarea id="pain" name="{E("pain")}" rows="3"></textarea>'
+      '<p id="gf-err" class="hint" style="color:#9b2c2c" hidden></p>'
+      '<div class="btn-row"><button class="btn big" type="submit">Send request</button></div>'
+      '<p class="hint">Please don\'t include any patient information.</p></form>'
+      '<div id="gf-done" hidden><h3 style="margin-top:0">Thanks, we got your request.</h3><p>A person reads every one. We\'ll email you to set up a short call.</p></div></div>')
     i, j = body.index("<!--eaform-->"), body.index("<!--/eaform-->")
     body = body[:i] + card + body[j + len("<!--/eaform-->"):]
-    # the old form's helper script has nothing to work on now
-    return re.sub(r'<script>\(\(\)=>\{const tw=document.getElementById\("teamwrap"\).*?</script>', "", body, flags=re.S)
+    js = ('<script>(()=>{const f=document.getElementById("gf"),tw=document.getElementById("teamwrap"),err=document.getElementById("gf-err");'
+      'const upd=()=>{const c=f.querySelector("input[type=radio]:checked");tw.hidden=!c||c.dataset.k!=="group";};'
+      'f.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",upd));'
+      'const k=new URLSearchParams(location.search).get("type");const r=k&&f.querySelector(\'input[data-k="\'+k+\'"]\');if(r)r.checked=true;upd();'
+      'f.addEventListener("input",()=>{err.hidden=true;});'
+      'f.addEventListener("submit",async ev=>{ev.preventDefault();err.hidden=true;'
+      'const nm=f.querySelector("#name"),em=f.querySelector("#email");'
+      'if(!nm.value.trim()||!em.value.trim()||!em.checkValidity()){err.textContent="Please add your name and a working email address.";err.hidden=false;(nm.value.trim()?em:nm).focus();return;}'
+      'const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Sending…";'
+      'const d=new URLSearchParams();new FormData(f).forEach((v,n)=>{if(n==="' + E("team") + '"&&tw.hidden)return;d.append(n,v);});'
+      'try{await fetch(f.dataset.action,{method:"POST",mode:"no-cors",body:d});f.hidden=true;document.getElementById("gf-done").hidden=false;}'
+      'catch(x){b.disabled=false;b.textContent="Send request";err.textContent="That didn\'t go through. Check your connection and try again, or email us.";err.hidden=false;}});})();</script>')
+    body = re.sub(r'<script>\(\(\)=>\{const tw=document.getElementById\("teamwrap"\).*?</script>', lambda m: js, body, flags=re.S)
+    assert "gf-done" in body and 'getElementById("gf")' in body
+    return body
 
 page("early-access.html", "Early access", "Be one of the first therapists to use Counseling Companion and help decide what we build next.",
      ea_swap(chero("Early access", "Be one of the first therapists to use it.", "Early-access therapists talk with us regularly about what to build next. A person reads every request.", buttons=False)
