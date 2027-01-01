@@ -63,6 +63,32 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .shell { padding-bottom: 48px !important; }
 .hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .hub .card { margin: 0; }
+.inbox { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 16px; align-items: start; }
+.inbox > .card { margin: 0; }
+.ib-list { padding: 0; overflow: hidden; }
+.ib-tools { padding: 12px 14px; border-bottom: 1px solid #e4ded2; display: grid; gap: 8px; }
+.ib-tools input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c9c2b4; border-radius: 10px; background: #fff; font-size: 1rem; }
+.ib-filter { display: flex; gap: 6px; }
+.ib-rows { list-style: none; margin: 0; padding: 0; max-height: 64vh; overflow-y: auto; }
+.ib-rows li + li { border-top: 1px solid #efe9de; }
+.ib-row { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: center; width: 100%; padding: 12px 14px; cursor: pointer; }
+.ib-row:hover { background: rgba(47, 93, 70, .06); }
+.ib-row.on { background: #e6efe8; box-shadow: inset 3px 0 0 #2f5d46; }
+.ib-row:focus-visible { outline: 3px solid #2f5d46; outline-offset: -3px; }
+.ib-av.smp { background: #8a9a90; }
+.ib-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #2f5d46; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
+.ib-main { flex: 1; min-width: 0; }
+.ib-top { display: flex; justify-content: space-between; gap: 8px; }
+.ib-top strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib-top small { color: #5b6760; flex: none; }
+.ib-row.unread .ib-top strong { font-weight: 800; }
+.ib-prev { display: block; color: #5b6760; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib-row.unread .ib-prev { color: #1f2d26; }
+.ib-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e4ded2; margin-bottom: 12px; }
+.ib-chat { display: flex; flex-direction: column; gap: 10px; min-height: 200px; max-height: 46vh; overflow-y: auto; margin-bottom: 12px; }
+.ib-set { margin-top: 14px; }
+.ib-set summary { cursor: pointer; color: #5b6760; }
+@media (max-width: 860px) { .inbox { grid-template-columns: 1fr; } .ib-rows { max-height: none; } }
 .shell { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .bottom-nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .bottom-nav button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--nav-h);
@@ -1883,20 +1909,65 @@ function msgList(t, viewer) {
   const canRemove = (m) => m.from === viewer && !m.removed && (viewer === "c" || C_().msgRemoval !== false);
   return list.length ? list.map((m) => `<div style="align-self:${m.from === viewer ? "flex-end" : "flex-start"};max-width:85%"><div class="bubble ${m.from === viewer ? "user" : ""}">${m.removed ? '<em class="muted">Message removed</em>' : esc(m.text)}</div><small class="muted">${m.from === "c" ? esc(S.people.c.name) : esc(nameOf(m.from))} · ${fmtDT(m.at)}</small>${canRemove(m) ? ` <button type="button" class="linkish" data-act="msg-remove" data-id="${m.id}" style="font-size:.85rem">Remove</button>` : ""}</div>`).join("") : '<p class="muted">No messages yet.</p>';
 }
+// Made-up sample conversations so the therapist's inbox looks like a full caseload. Read-only; messaging works in the D-101 conversations.
+const SAMPLE_INBOX = [
+  ["s1", "Maya R.", 0.2, true, [["p", "Could we switch Thursday to 4:30? Work moved my shift."]]],
+  ["s2", "Daniel K.", 1.5, true, [["p", "I finished the sleep log. Should I bring it or upload it?"]]],
+  ["s3", "Priya S.", 3, false, [["p", "Thank you for today. The breathing exercise helped on the train."], ["c", "Glad to hear it. Keep practicing once a day this week."]]],
+  ["s4", "The Alvarez family", 5, true, [["p", "Our son has a school event on the 14th. Can we do video that week?"]]],
+  ["s5", "Chris T.", 20, false, [["p", "Is the superbill for December ready?"], ["c", "Yes, it's in your Billing tab now."]]],
+  ["s6", "Leah M.", 26, false, [["p", "Running 5 minutes late, sorry!"]]],
+  ["s7", "Noah & Ari (couple)", 50, false, [["c", "A reminder that next week's session is at the new office."], ["p", "Got it, thanks."]]],
+  ["s8", "Hannah B.", 75, false, [["p", "Can I get a copy of the intake form I signed?"], ["c", "Sent to your Forms tab."]]],
+];
+const sampleThread = (id) => { const x = SAMPLE_INBOX.find((r) => r[0] === id); if (!x) return null; const [k, name, hrs, unread, lines] = x, base = Date.now() - hrs * 3600e3;
+  return { k, name, unread: unread && !(S.ui?.sampleRead || []).includes(k), msgs: lines.map(([f, text], i) => ({ id: k + i, from: f === "c" ? "c" : "p", text, at: new Date(base - (lines.length - 1 - i) * 1800e3).toISOString() })) }; };
+
+// Messages as an inbox: every conversation in a list (newest first, search and unread filter), the open one beside it.
 function messagesPage() {
-  const me = view.who, ts = threadsFor(me), t = ts.includes(view.thread) ? view.thread : ts.find((x) => C_().msgs.some((m) => m.thread === x && m.from !== me && !m.read[me])) || ts[0];
-  C_().msgs.forEach((m) => { if (m.thread === t) m.read[me] = true; }); save();
-  return `<div class="page-head"><h1>Messages</h1><p>${me === "c" ? "Each partner's private thread, plus one for the couple" : "Private to you, or shared with your partner. You choose for each message."}</p></div>${flash()}
-    <p class="notice danger"><strong>Not for emergencies.</strong> Messages are read during business hours. If you are in danger, call 911, or call or text 988.</p>
-    ${me === "c" ? `<label class="choice"><input type="checkbox" data-act="msg-removal" ${C_().msgRemoval !== false ? "checked" : ""}><span><strong>Let patients remove messages they sent.</strong> Removed messages are erased and show as "Message removed". Turn this off if your practice keeps every message in the record.</span></label>` : C_().msgRemoval !== false ? '<p class="hint">You can remove a message you sent. It will show as "Message removed" for everyone.</p>' : ""}
-    <div class="row" style="flex-wrap:wrap;gap:6px">${ts.map((x) => { const n = C_().msgs.filter((m) => m.thread === x && m.from !== me && !m.read[me]).length;
-      return `<button type="button" class="btn ${x === t ? "" : "secondary"}" data-act="thread" data-id="${x}">${threadName(x, me)}${n ? ` <span class="badge danger">${n}</span>` : ""}</button>`; }).join("")}</div>
-    <div class="card"><p class="hint" style="margin-top:0">${t === "couple" ? (me === "c" ? "Both partners can read this thread." : `${esc(nameOf(others(me)))} can read this thread.`) : me === "c" ? `Only ${esc(nameOf(t))} can read this thread. ${C_().secrets === "none" ? "Under your no-secrets policy, anything important to the relationship may come up in a joint session." : "Under your limited-secrets policy, this stays private unless they choose to share it."}` : `${esc(nameOf(others(me)))} can't see this thread.`}</p>
-      <div class="chat" style="display:flex;flex-direction:column;gap:10px">${msgList(t, me)}</div>
-      <label for="msg-text" class="sr-only">Message</label><textarea id="msg-text" rows="${view.msgDraft ? 7 : 3}" maxlength="2000" placeholder="Write a message">${esc(view.msgDraft || "")}</textarea>
-      ${view.removeId ? `<div class="notice warn">Remove this message? It will be erased for everyone and show as "Message removed". This can't be undone.<div class="btn-row">${btn("Remove message", "msg-remove-yes", `data-id="${view.removeId}"`, "btn danger")}${btn("Keep it", "msg-remove-no", "", "btn quiet")}</div></div>` : ""}
-      <div class="btn-row">${btn("Send", "msg-send", `data-id="${t}"`)}${me === "c" && T_().practice.voice ? btn("Draft a reply in my voice", "voice-draft", `data-id="${t}"`, "btn secondary") : ""}</div>
-      ${me === "c" && T_().practice.voice ? `${busy("voice", "Claude is drafting in your voice…")}<p class="hint">Drafts are never sent on their own. Read and edit before you press Send.</p>${voiceCard()}` : ""}</div>`;
+  const me = view.who, ts = threadsFor(me), msgs = C_().msgs;
+  const unreadIn = (x) => msgs.filter((m) => m.thread === x && m.from !== me && !m.read[me]).length;
+  const lastIn = (x) => msgs.filter((m) => m.thread === x).sort((a, b) => b.at.localeCompare(a.at))[0];
+  const t = ts.includes(view.thread) ? view.thread : ts.find((x) => unreadIn(x)) || ts[0];
+  const smp = me === "c" ? SAMPLE_INBOX.map((r) => sampleThread(r[0])) : [], open = view.thread && view.thread.startsWith?.("s") && me === "c" ? sampleThread(view.thread) : null;
+  if (open) { S.ui = S.ui || {}; S.ui.sampleRead = [...new Set([...(S.ui.sampleRead || []), open.k])]; open.unread = false; }
+  const rows = [...ts.map((x) => ({ x, n: x === t && !open ? 0 : unreadIn(x), last: lastIn(x) })), ...smp.map((z) => ({ x: z.k, sample: z, n: z.k === open?.k ? 0 : z.unread ? 1 : 0, last: { ...z.msgs.at(-1), from: z.msgs.at(-1).from === "c" ? me : "p" } }))]
+    .sort((p, q) => (q.last?.at || "").localeCompare(p.last?.at || ""));
+  if (!open) msgs.forEach((m) => { if (m.thread === t) m.read[me] = true; }); save();
+  const cur = open ? open.k : t, nameFor = (r) => r.sample ? esc(r.sample.name) : threadName(r.x, me);
+  const unreadOnly = view.msgFilter === "unread", total = rows.reduce((k, r) => k + r.n, 0);
+  const who = (r) => r.sample ? r.sample.name : r.x === "couple" ? (me === "c" ? S.couple : "Both of us") : me === "c" ? nameOf(r.x) : "Just me";
+  const initials = (r) => r.x === "couple" ? "👥" : esc(String(who(r)).replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase());
+  const when = (iso) => { if (!iso) return ""; const d = new Date(iso), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const preview = (m) => !m ? "No messages yet" : m.removed ? "Message removed" : `${m.from === me ? "You: " : ""}${m.text}`;
+  const list = rows.filter((r) => !unreadOnly || r.n || r.x === cur).map((r) => `<li><button type="button" class="ib-row ${r.x === cur ? "on" : ""} ${r.n ? "unread" : ""}" data-act="thread" data-id="${r.x}" data-q="${esc((who(r) + " " + nameFor(r) + " " + (r.sample ? r.sample.msgs : msgs.filter((m) => m.thread === r.x && !m.removed)).map((m) => m.text).join(" ")).toLowerCase())}" ${r.x === cur ? 'aria-current="true"' : ""}>
+      <span class="ib-av ${r.sample ? "smp" : ""}" aria-hidden="true">${initials(r)}</span>
+      <span class="ib-main"><span class="ib-top"><strong>${nameFor(r)}</strong><small>${when(r.last?.at)}</small></span><span class="ib-prev">${esc(preview(r.last))}</span></span>
+      ${r.n ? `<span class="badge danger" aria-label="${r.n} unread">${r.n}</span>` : ""}</button></li>`).join("");
+  const readers = t === "couple" ? (me === "c" ? "Both partners can read this conversation." : `${esc(nameOf(others(me)))} can read this conversation.`)
+    : me === "c" ? `Only ${esc(nameOf(t))} can read this conversation.${C_().secrets === "none" ? " Under your no-secrets policy, anything important to the relationship may come up in a joint session." : ""}` : `Only you and ${esc(S.people.c.name)} can read this.`;
+  return `<div class="page-head"><h1>Messages</h1><p>${me === "c" ? "Every conversation in one inbox, newest first." : "Your conversations with your counselor."} <small class="muted">Not for emergencies: call 911, or call or text 988.</small></p></div>${flash()}
+    <div class="inbox">
+      <aside class="ib-list card" aria-label="Conversations">
+        <div class="ib-tools"><label for="ib-q" class="sr-only">Search messages</label><input id="ib-q" type="search" autocomplete="off" placeholder="Search messages">
+          <div class="ib-filter" role="group" aria-label="Show">${btn("All", "msg-filter", 'data-f="all"', `btn tight ${unreadOnly ? "secondary" : ""}`)}${btn(`Unread${total ? ` (${total})` : ""}`, "msg-filter", 'data-f="unread"', `btn tight ${unreadOnly ? "" : "secondary"}`)}</div></div>
+        <ul class="ib-rows">${list}</ul><p id="ib-none" class="muted" hidden style="padding:0 14px">No conversations match.</p>
+      </aside>
+      <section class="ib-thread card" aria-label="Conversation">${open ? `
+        <div class="ib-head"><div><h2 style="margin:0">${esc(open.name)} <span class="badge">sample</span></h2><p class="hint" style="margin:2px 0 0">A made-up sample conversation, to show a fuller inbox. Replying works in the ${esc(S.couple)} conversations.</p></div></div>
+        <div class="chat ib-chat">${open.msgs.map((m) => `<div style="align-self:${m.from === "c" ? "flex-end" : "flex-start"};max-width:85%"><div class="bubble ${m.from === "c" ? "user" : ""}">${esc(m.text)}</div><small class="muted">${m.from === "c" ? "You" : esc(open.name)} · ${fmtDT(m.at)}</small></div>`).join("")}</div>
+        <p class="muted" style="margin:0">Sample only: you can't reply here.</p></section></div>` : `
+        <div class="ib-head"><div><h2 style="margin:0">${threadName(t, me)}</h2><p class="hint" style="margin:2px 0 0">${readers}</p></div>
+          ${me === "c" ? btn("Patient page", "pt", 'data-ptab="overview"', "btn secondary tight") : ""}</div>
+        <div class="chat ib-chat">${msgList(t, me)}</div>
+        <label for="msg-text" class="sr-only">Message</label><textarea id="msg-text" rows="${view.msgDraft ? 7 : 3}" maxlength="2000" placeholder="Write a message">${esc(view.msgDraft || "")}</textarea>
+        ${view.removeId ? `<div class="notice warn">Remove this message? It will be erased for everyone and show as "Message removed". This can't be undone.<div class="btn-row">${btn("Remove message", "msg-remove-yes", `data-id="${view.removeId}"`, "btn danger")}${btn("Keep it", "msg-remove-no", "", "btn quiet")}</div></div>` : ""}
+        <div class="btn-row">${btn("Send", "msg-send", `data-id="${t}"`)}${me === "c" && T_().practice.voice ? btn("Draft a reply in my voice", "voice-draft", `data-id="${t}"`, "btn secondary") : ""}</div>
+        ${me === "c" && T_().practice.voice ? `${busy("voice", "Claude is drafting in your voice…")}<p class="hint">Drafts are never sent on their own. Read and edit before you press Send.</p>` : ""}
+        ${me === "c" ? `<details class="ib-set"><summary>Message settings</summary>
+          <label class="choice"><input type="checkbox" data-act="msg-removal" ${C_().msgRemoval !== false ? "checked" : ""}><span><strong>Let patients remove messages they sent.</strong> Removed messages are erased and show as "Message removed". Turn this off if your practice keeps every message in the record.</span></label>
+          ${T_().practice.voice ? voiceCard() : ""}</details>` : ""}
+      </section></div>`}`;
 }
 
 /* ---------- forms and intake */
@@ -2040,6 +2111,7 @@ function careAct(a, el) {
       log("booking.settings_saved"); say("ok", "Booking settings saved."); return true;
     }
     case "thread": view.thread = el.dataset.id; view.msgDraft = null; return true;
+    case "msg-filter": view.msgFilter = el.dataset.f; return true;
     case "msg-send": {
       const text = document.getElementById("msg-text").value.trim(); if (!text) return false;
       const t = el.dataset.id, read = { c: false, A: false, B: false }; read[me] = true;
@@ -3343,6 +3415,9 @@ function afterRender() {
   }
 }
 document.addEventListener("input", (e) => {
+  if (e.target.id === "ib-q") { const q = e.target.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll(".ib-row").forEach((r) => { const on = !q || r.dataset.q.includes(q); r.parentElement.hidden = !on; if (on) n++; });
+    const none = document.getElementById("ib-none"); if (none) none.hidden = n > 0; }
   if (e.target.id === "notepad") { T_().notes[view.who] = e.target.value; save(); const h = document.getElementById("np-saved"); if (h) h.textContent = "Saved."; }
 });
 document.addEventListener("change", (e) => {

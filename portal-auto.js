@@ -155,7 +155,7 @@ function todoTile() {
 function autoAct(a, el) {
   if (a.startsWith("demo-plan") || a.startsWith("demo-busy")) return usageAct(a, el);
   if (a.startsWith("ins-rec")) return insRecAct(a, el);
-  if (/^(auth-|appeal-|tele-)/.test(a)) return careAct(a, el);
+  if (/^(auth-|appeal-|tele-)/.test(a)) return authTeleAct(a, el);
   const A = A_();
   const readBuilder = () => {
     const v = view.autoNew; v.name = document.getElementById("an-name").value; v.trigger = document.getElementById("an-trigger").value;
@@ -439,7 +439,7 @@ function teleNoteText(s) {
     `- Started ${hm(t.start)}, ended ${hm(t.end)}.`, `- Technical problems: ${(t.issues || "none noted").replace(/[.\s]+$/, "")}.`].filter(Boolean).join("\n");
 }
 
-function careAct(a, el) {
+function authTeleAct(a, el) { // prior auths, appeals, telehealth (own name so it does not replace the app's careAct)
   const b = B_(), v = (id) => document.getElementById(id)?.value.trim();
   switch (a) {
     case "auth-new": view.authNew = true; return "render";
