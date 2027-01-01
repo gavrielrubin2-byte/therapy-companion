@@ -1078,7 +1078,8 @@ TYPES = [("solo", "Solo private practice", "Just me"), ("new", "Pre-licensed or 
          ("group", "Group practice", "Several clinicians"), ("tele", "Telehealth only", "All sessions remote"),
          ("marketing", "Marketing service only", "Coming soon: $20/month, no patient records")]
 GF_TYPES = [("solo", "Solo", "Just me"), ("group", "Group", "Several clinicians"), ("couples", "Couples and family", "Mostly two-partner cases"),
-            ("new", "Pre-licensed", "Still building hours"), ("tele", "Telehealth only", "All sessions remote")]
+            ("new", "Pre-licensed", "Still building hours"), ("tele", "Telehealth only", "All sessions remote"),
+            ("marketing", "Marketing service only", "Coming soon: $20/month, no patient records")]
 # field IDs from the early-access Google Form (Practice type, clinicians, name, email, license, state, patients a week, current software, biggest time sink)
 GF = dict(type=656609976, team=135068518, name=1523526049, email=528653410, lic=1630764098, state=725370281, n=151708793, sw=647362218, pain=1322125145)
 def ea_swap(body):
