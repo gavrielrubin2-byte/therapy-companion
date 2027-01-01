@@ -18,7 +18,7 @@ window.CC_FEATURES = {
         "Secure messages, and live chat sessions",
         "To-do list and automations",
         "Scored check-ins (PHQ-9, GAD-7, PCL-5, AUDIT-C and a relationship check-in), with big changes flagged for you",
-        "The 579-activity library (private, for signed-in therapists)",
+        "The 746-activity library (private, for signed-in therapists)",
         "Group therapy",
         "Telehealth visit documentation"
       ]
@@ -68,7 +68,7 @@ window.CC_FEATURES = {
     {
       "status": "tested",
       "label": "Works with sample data",
-      "text": "sign-in and encrypted records, appointments and a calendar link, notes, intake forms with e-signatures, messages and chat, homework and goals, couples tools, letters, to-dos and automations, scored check-ins, the 579-activity library, group therapy and visit notes."
+      "text": "sign-in and encrypted records, appointments and a calendar link, notes, intake forms with e-signatures, messages and chat, homework and goals, couples tools, letters, to-dos and automations, scored check-ins, the 746-activity library, group therapy and visit notes."
     },
     {
       "status": "soon",
