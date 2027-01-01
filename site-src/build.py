@@ -5,7 +5,7 @@ The portal itself lives in app.html; every "Sign in" button points there."""
 import html, pathlib, re
 
 BRAND = "Counseling Companion"
-EMAIL = "TherapyCompanion1@gmail.com"
+EMAIL = "counselingcompanion@gmail.com"
 PHONE = "(551) 286-4066"
 PORTAL = "app.html"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -35,7 +35,7 @@ main>.inner{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-i
 .drop a:hover{background:var(--sage-soft)}
 .drop small{display:block;color:var(--muted);font-weight:400}
 .hdr-actions{display:flex;gap:10px;align-items:center}
-.hdr-actions .btn{min-height:42px;padding:8px 16px}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
+.hdr-actions .btn{min-height:42px;padding:8px 16px}.co-wrap{position:relative}.co{position:absolute;display:flex;gap:8px;align-items:center;background:var(--charcoal);color:#fff;font-size:15px;font-weight:600;line-height:1.3;padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:260px}.co b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--charcoal);font-size:13px}.co-r{transform:translateX(-100%);white-space:nowrap;max-width:none}@media(max-width:760px){.co{position:static;transform:none;margin:8px 0 0;max-width:none}}.soon-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.soon-row a{padding:8px 14px;border:1px dashed var(--border);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card,#fffdf8)}.soon-row a:hover{border-color:var(--sage)}.grp-h{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}.grp-h h3{margin:0}.hdr-signin{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 4px;white-space:nowrap}.hdr-signin:hover{text-decoration:underline}@media(max-width:1200px){.hdr-signin{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:8px 11px;font-size:15px}}@media(max-width:1100px) and (min-width:601px){.site-header .logo{font-size:0;gap:0}}
 .cta-band{text-align:center}
 .cta-band .btn-row{justify-content:center}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
@@ -327,12 +327,15 @@ def footer():
 
 # Anything describing a feature that isn't running for real gets a "coming soon" tag (cards, tiles, list items, FAQ answers).
 SOON_RE = re.compile(r"\b(AI|video|phone sessions?|reminders?|claims?|eligibility|coverage checks?|Apple Pay|Google Pay|AutoPay|HSA|FSA|superbills?|QuickBooks|Square|"
-    r"online booking|book(s|ing)? (online|from|a time)|self-book\w*|intake|e-sign\w*|signatures?|waitlist|homework|goals?|takeaways?|"
-    r"treatment plans?|programs?|tracker|letters?|fax|waiting room|transcri\w*|insurance|payments?|pay (online|by)|card payments?|cards?, |Help me right now|telehealth|"
+    r"online booking|book(s|ing)? (online|from|a time)|self-book\w*|waitlist|"
+    r"treatment plans?|programs?|tracker|fax|waiting room|transcri\w*|insurance|payments?|pay (online|by)|card payments?|cards?, |Help me right now|telehealth|"
     r"marketing|booking|text(s|ing)?\b|outcome reports?)", re.I)
 PILL = '<span class="soon">coming soon</span>'
 def _soon(txt): return bool(SOON_RE.search(re.sub(r"<[^>]+>", " ", txt))) and "coming soon" not in txt.lower() and ">planned<" not in txt
 def label_soon(body):
+    if "<!--nosoon-->" in body:
+        a, rest = body.split("<!--nosoon-->", 1); mid, b = rest.split("<!--/nosoon-->", 1)
+        return label_soon(a) + mid + label_soon(b)
     # leave the full feature list alone: its headings already say the status
     if '<details class="feat-more">' in body:
         a, rest = body.split('<details class="feat-more">', 1); mid, b = rest.split('</details>', 1)
@@ -389,9 +392,10 @@ ICON.update({
  "chat": '<path d="M4 5h16v11H9l-5 4z"/>',
 })
 
-def chero(eyebrow, h1, lede, buttons=True, img=None):
+def chero(eyebrow, h1, lede, buttons=True, img=None, callouts=()):
     btns = f'<div class="btn-row"><a class="btn big" href="{PORTAL}">Try the demo</a><a class="btn big secondary" href="early-access.html">Get early access</a></div>' if buttons else ""
-    pic = f'<div class="wide-shot"><div class="shot"><img src="img/{img}.png" alt="Screenshot from the demo portal with fictional data"></div></div>' if img else ""
+    co = "".join(f'<span class="co{" co-r" if r else ""}" style="left:{x}%;top:{y}%"><b>{n}</b>{e(t)}</span>' for n, (x, y, r, t) in enumerate(callouts, 1))
+    pic = f'<div class="wide-shot"><div class="shot co-wrap"><img src="img/{img}.png" alt="Screenshot from the demo portal with fictional data">{co}</div></div>' if img else ""
     return f'<div class="inner"><div class="hero-c"><p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1>{f"<p class=lede>{e(lede)}</p>" if lede else ""}{btns}</div></div>{pic}'
 
 def section(eyebrow, h2, p, inner, cls="", id_=""):
@@ -443,7 +447,7 @@ def feature_list():
 
 # feature-page items that aren't running for real yet
 SOON_ITEMS = {"AI drafts, only if you choose", "Always labeled as a draft", "Shorter or longer", "Prep before each session", "Treatment plans", "Keep your current EHR",
-  "Online booking", "Private reminders", "Intake forms and e-signatures", "Browser video", "Waiting room", "Phone sessions", "No extra subscription",
+  "Online booking", "Private reminders", "Browser video", "Waiting room", "Phone sessions", "No extra subscription",
   "Cards, Apple Pay and Google Pay", "HSA and FSA cards", "AutoPay with consent", "Superbills", "Clear patient bills", "QuickBooks and Square sync",
   "Tied to treatment plans", "Programs", "A 7-day tracker", "Your own activities", "Private notices to patients", "In person or video"}
 
@@ -465,11 +469,14 @@ def calculator():
 </div>"""
 
 # ---------- tabbed feature switcher (a common pattern on Doxy.me, Jane and SimplePractice; our own content)
+HOME_TABS = [("notes.html", "notes", "note", "Notes", "SOAP, DAP, BIRP or your own format. The note shows what's still empty, saves as you type, and locks when you sign."),
+  ("outcomes.html", "outcomes", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C check-ins, scored for you and charted over time."),
+  ("activity-library.html", "library", "book", "Activity library", "525 exercises and worksheets sorted by condition. Pick one and send it to a patient as homework."),
+  ("patients.html", "patient-home", "user", "What patients see", "Patients sign in to see what you sent them this week, their messages and their next appointment."),
+  ("for-couples.html", "couple-space", "heart", "Couples", "Two partners in one case. Each sees only their own items, plus a daily question both answer before seeing the other's.")]
 def tabs():
-    keys = [("notes.html","counselor-home"),("outcomes.html","outcomes"),("activity-library.html","programs"),("patients.html","patient-home"),("for-couples.html","couple-space")]
     btn, pan = [], []
-    for n,(slug,img) in enumerate(keys):
-        i,t,d = (FMAP[slug]["icon"],FMAP[slug]["name"],FMAP[slug]["lede"]) if slug in FMAP else (EXTRA[slug][0],EXTRA[slug][1],EXTRA[slug][2])
+    for n,(slug,img,i,t,d) in enumerate(HOME_TABS):
         btn.append(f'<button role="tab" aria-selected="{str(n==0).lower()}" aria-controls="tp{n}" id="tb{n}">{ico(i)}{e(t)}</button>')
         pan.append(f'<div class="tab-pane" role="tabpanel" id="tp{n}" aria-labelledby="tb{n}"{"" if n==0 else " hidden"}><div><h3>{e(t)}</h3><p>{e(d)}</p><a class="btn secondary" href="{slug}">Learn more</a></div><div class="shot"><img src="img/{img}.png" alt="Demo screenshot with fictional data" loading="lazy"></div></div>')
     return '<div class="tabs" data-tabs><div class="tab-list" role="tablist">' + "".join(btn) + '</div>' + "".join(pan) + '</div>'
@@ -509,11 +516,11 @@ page("pricing.html", "Pricing", "Small $29, Light $59, Standard $89, Full $119 a
      chero("Pricing", "All four plans include all the same features.", "You only pay for your caseload. Planned prices, which may change before launch. Nothing is live for real patients yet.", buttons=False)
      + '<div class="inner"><div class="card-grid plans4">' + "".join(f'<div class="card{" tint" if n == "Standard" else ""}"><h3>{n}</h3><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:2.2rem;color:var(--charcoal)">{p}</strong> a month</p><p><strong>{l}</strong></p><p>{f}</p><div class="btn-row"><a class="btn{"" if n == "Standard" else " secondary"}" href="early-access.html">Get early access</a></div></div>' for n, p, l, f in PLANS) + '</div>'
      + f'<div class="card" style="margin-top:18px;border-style:dashed"><div class="row between" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0">Marketing service <span class="soon">coming soon</span></h3><span class="badge">Separate from the plans</span></div><p style="margin:8px 0"><strong style="font-family:var(--serif);font-size:1.6rem">$20</strong> a month on its own · <strong style="font-family:var(--serif);font-size:1.6rem">$15</strong> a month if you have a plan</p><p class="muted" style="margin:0 0 10px">{e(MK_LINE)} Post and outreach drafts you approve, a scored check of your marketing, a monthly plan and setup help. Not part of any plan.</p><div class="btn-row" style="margin:0"><a class="btn secondary" href="marketing.html">What it includes</a><a class="btn secondary" href="early-access.html?type=marketing">Ask about marketing only</a></div></div>'
-     + f'<p style="margin-top:22px"><strong><span style="text-transform:uppercase">{e(SAME_LEAD)}</span> {e(SAME)}</strong></p><h3 style="margin-top:18px" id="features">On every plan</h3>' + feature_list() + '</div>'
-     + section("Keep your current EHR?", "The Notes plan: $29 a month (coming soon).", "A separate plan, not one of the four above. AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. It does not include everything: no scheduling or insurance tools. No weekly limit. Coming soon: AI notes aren't running yet.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
+     + f'<h3 style="margin-top:28px" id="features">On every plan</h3>' + feature_list() + '</div>'
      + section("Calculator", "What would you pay?", "Move the sliders to match your practice. All four plans include all the same features; you only pay for your caseload. The slider counts patients a week, assuming one session per patient per week.", calculator())
      + section("How we compare", "Real monthly totals, side by side.", "SimplePractice, TherapyNotes, Jane, TheraNest, IntakeQ, Sessions Health, TherapyStack and Upheal, worked out from their published fees.", '<div class="btn-row"><a class="btn secondary" href="compare.html">See the full comparison</a></div>', "alt")
      + section("Switching", "Coming from another EHR?", "Moving your records over is planned (coming soon). Nothing will go live until you've checked it.", '<div class="btn-row" id="switch"><a class="btn secondary" href="switching.html">How switching works</a></div>')
+     + section("Keep your current EHR?", "The Notes plan: $29 a month (coming soon).", "A separate plan, not one of the four above. AI notes and transcription for every session, plus a browser extension that puts each signed note into the EHR you already use. It does not include everything: no scheduling or insurance tools. No weekly limit. Coming soon: AI notes aren't running yet.", '<div class="btn-row"><a class="btn" href="early-access.html">Get early access</a><a class="btn secondary" href="notes.html">How AI notes work</a></div>', "alt")
      + section("Fine print", "In plain words.", "", faq([
         ("What if I go over my weekly number?", "You get a heads-up on your home page at 80% of your weekly number. Going over blocks nothing and there's no surprise charge. If it happens two weeks in a row, we'll suggest the next plan and you decide."),
         ("Is there a yearly price?", "Planned: pay for the year and get two months free. It starts when online checkout does (coming soon)."),
@@ -685,7 +692,7 @@ def detail(items):
     return '<div class="feat-grid">' + "".join(out) + '</div>'
 
 FEATURES = [
- dict(slug="notes.html", kind="timeline",  icon="note", name="Notes and AI drafts", short="SOAP, DAP, BIRP or your own", img="counselor-home",
+ dict(slug="notes.html", kind="timeline",  icon="note", name="Notes and AI drafts", short="SOAP, DAP, BIRP or your own", img="notes",
    h1="Finish your notes before the next session starts.", lede="Write notes in the format you already use, or start from an AI draft for patients who agree. Nothing is final until you sign it.",
    items=[("note", "Your format", "SOAP, DAP, BIRP, narrative, or a template you build yourself. Set a default and change it per patient."),
           ("mic", "AI drafts, only if you choose", "Turn on AI transcription for a patient who agrees, and a draft note is waiting after the session."),
@@ -844,7 +851,7 @@ FMAP = {f["slug"]: f for f in FEATURES}
 PAGE_STATUS = {"notes.html": "Note formats, signing, addenda and co-signing (in a group practice or with an outside supervisor) are built and tested with sample data. AI drafts and transcription are coming soon.",
   "for-couples.html": "Linked partner accounts, joint sessions, shared homework, the daily question and side-by-side check-ins are built and tested with sample data. Not yet used with real patients.",
   "for-group.html": "Clinician workspaces, practice reports, supervision, the shared calendar and practice-wide settings are built and tested with sample data. Group billing and insurance claims are coming soon.",
-  "scheduling.html": "Appointments, the calendar link and messages are built and tested with sample data. Online booking, intake forms and reminders are coming soon.",
+  "scheduling.html": "Appointments, the calendar link, messages, and intake forms with e-signatures are built and tested with sample data. Online booking and reminders are coming soon.",
   "video.html": "Live chat sessions and visit documentation are built and tested with sample data. Browser video, the waiting room and phone sessions are coming soon.",
   "payments.html": "Coming soon: card payments, AutoPay and superbills need a payment service connected first. Private-pay billing is built and tested with sample data.",
   "outcomes.html": "Scored check-ins are built and tested with sample data. Not yet used with real patients.",
@@ -984,7 +991,7 @@ page("privacy.html", "Privacy and safety", "How patient information is protected
        '<div class="pv-node">' + ico("users") + '<strong>Only those people see it</strong><small>Nothing is shared by default</small></div></div></div>'
      + section("Built in", "How information is protected.", "", tiles([
         ("eye", "Patients choose who sees what", "Every answer, journal and check-in has its own sharing setting."),
-        ("bell", "Private details stay out of alerts", "Texts, emails and notifications never name an exercise, condition or session detail."),
+        ("bell", "Nothing private in reminders", "Texts, emails and notifications never name an exercise, condition or session detail."),
         ("users", "Each role sees only its part", "Patients, partners and therapists see what their role allows, nothing more."),
         ("list", "A record of access", "A log of who opened or changed what."),
         ("key", "Keys stay on the server", "Payment and insurance keys never reach anyone's browser."),
@@ -995,7 +1002,7 @@ page("privacy.html", "Privacy and safety", "How patient information is protected
         ("steth", "AI never diagnoses", "AI text is labeled as a draft and is never a clinical finding."),
         ("share", "Journals are never shared automatically", "The patient decides, every time.")], "no"))
      + section("In plain words", "Consent, confidentiality and where information goes.", "", '<div class="prose">'
-        '<p><strong>Consent.</strong> Patients will sign intake and consent forms in the portal and see what they signed (coming soon; the demo shows it). Recording, transcription and every AI feature start off. A therapist turns each one on, per patient, only with that patient\'s consent.</p>'
+        '<p><strong>Consent.</strong> Patients sign intake and consent forms in the portal and keep a copy of what they signed (built and tested with sample data). Recording, transcription and every AI feature start off. A therapist turns each one on, per patient, only with that patient\'s consent.</p>'
         '<p><strong>Confidentiality.</strong> Patient details are stored scrambled (encrypted). Each person sees only what their role allows. Therapists sign in with a password and a 6-digit code. Psychotherapy notes are kept apart from the record and left out of sharing and exports unless the therapist chooses.</p>'
         '<p><strong>Where it goes.</strong> Information goes only where a feature needs it: insurance claims to the clearinghouse, payments to the card processor, and AI drafts to the AI service, if the therapist turned AI on. Session audio is not kept. You can export or delete a patient\'s record.</p>'
         '<p><strong>AI training.</strong> We don\'t use patient information to train AI, and we only plan to use AI services whose terms say they don\'t train on it.</p>'
@@ -1090,33 +1097,21 @@ page("index.html", "Practice software that keeps going after the session",
      "Scheduling, notes, billing and video, plus 525 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
      chero("Counseling software for therapists and the patients they help",
            "Your patients spend one hour with you and 167 without you.",
-           f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start. Nothing is live for real patients yet, and many features are coming soon.", img="counselor-home")
-     + '<section class="site-section" style="padding-top:36px"><div class="inner"><div class="trio">'
-       '<div><strong>One price for your caseload.</strong><p>AI notes, video, claims and reminders will come with every plan, with no per-claim, per-text or AI fees (coming soon). See how it compares in the calculator.</p></div>'
-       '<div><strong>Two partners, one case</strong><p>Joint and individual sessions, with separate privacy for each partner.</p></div>'
-       '<div><strong><span data-count="525">525</span> ready-made activities</strong><p>More than half are exercises to practice during the week, sorted by condition.</p></div></div></div></section>'
-     + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft will be waiting after the session (coming soon). You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered (coming soon).</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
+           f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start.", img="counselor-today", callouts=[(22, 14, False, "Everything waiting for you, in one list"), (98, 10, True, "Start the note right from the schedule"), (5, 80, False, "See who hasn't confirmed yet")])
+     + '<section class="site-section"><div class="inner"><div class="section-head"><p class="eyebrow">See it move</p><h2>Three things that happen in a normal week.</h2><p>Sample content with made-up patients.</p></div><div class="demo-row"><div class="demo-tile"><h3>A note drafts itself</h3><p class="muted">If you turn AI on for a patient, a draft will be waiting after the session (coming soon). You edit and sign.</p><div class="note-box" data-type-lines="[[&quot;S:&quot;, &quot;Partner A says arguments start over chores and end with both shutting down.&quot;], [&quot;O:&quot;, &quot;Both completed the listening exercise 4 of 7 days. Relationship check-in up 3 points.&quot;], [&quot;A:&quot;, &quot;Repair attempts are happening sooner. Draft for therapist review.&quot;], [&quot;P:&quot;, &quot;Continue the daily check-in; add a weekly 20-minute meeting.&quot;]]"><span class="tag">DRAFT</span><div class="typed"></div></div></div><div class="demo-tile"><h3>Practice adds up</h3><p class="muted">Patients tick off the days they practiced. Missed days don&#39;t erase anything.</p><div class="week" data-week="1101101"><div class="days"><div><div class="day"></div>Mon</div><div><div class="day"></div>Tue</div><div><div class="day"></div>Wed</div><div><div class="day"></div>Thu</div><div><div class="day"></div>Fri</div><div><div class="day"></div>Sat</div><div><div class="day"></div>Sun</div></div><div class="week-count">Done 0 of the last 1 day</div></div></div><div class="demo-tile"><h3>Answers open together</h3><p class="muted">In the couple space, each partner sees the other&#39;s answer only after both have answered.</p><div class="flip" tabindex="0" role="button" aria-label="Flip the couple card"><div class="flip-in"><div class="face"><small>Today&#39;s question</small><p style="font-family:var(--serif);font-size:1.2rem;margin-top:6px">What&#39;s one small thing your partner did this week that you appreciated?</p><small>Waiting for both of you…</small></div><div class="face back"><small>Both answered</small><p><b>Sam:</b> You made coffee before my early shift.</p><p><b>Jordan:</b> You asked how my interview went and really listened.</p><small>Tap to flip back</small></div></div></div></div></div></div></section>'
      + section("Who it's for", "Made for how you practice.", "", '<div class="aud-row">' + "".join(f'<a class="aud" href="{ {"solo":"for-solo.html","group":"for-group.html","couples":"for-couples.html","new":"for-new-practices.html","tele":"for-telehealth.html"}[k] }">{ico(i)}<strong>{e(t)}</strong><span>{e(d)}</span><em>Learn more →</em></a>' for k, i, t, d in [
         ("solo", "user", "Solo practice", "Run the whole practice yourself, without five tools."), ("group", "users", "Group practice", "Shared calendar, one bill, each clinician's own caseload."),
         ("couples", "heart", "Couples and family", "Two partners in one case, each with their own privacy."), ("new", "grad", "Pre-licensed", "Start small with a plan sized for a growing caseload."), ("tele", "video", "Telehealth only", "Video, booking and payments, all online.")]) + '</div>', "alt")
-     + section("Take a look", "See each part up close.", "Click a tab to switch.", tabs(), "alt")
-     + section("Everything in one place", "One login instead of five.", "Each part shares the same patient record, so nothing is typed twice.", '<div class="feat-grid">' + "".join(f'<a class="feat" href="{h}">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p><em>Explore →</em></a>' for h, i, t, d in [
-        ("notes.html", "note", "Notes", "Your format or ours, with optional AI drafts you review and sign."), ("scheduling.html", "cal", "Scheduling", "Online booking and reminders that never say what they're for."),
-        ("video.html", "video", "Video sessions", "Patients click a link. Phone and live chat work too."), ("insurance.html", "shield", "Insurance", "Coverage checks, claims from notes, payments posted for you."),
-        ("payments.html", "card", "Payments", "Cards, AutoPay with consent, and superbills."), ("outcomes.html", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C, scored and charted."),
-        ("patients.html", "user", "Patient app", "This week's exercise, a 7-day tracker and a Help me right now button."), ("activity-library.html", "book", "Activity library", "525 exercises and worksheets, from couples to eating disorders."),
-        ("for-couples.html", "heart", "Couples tools", "A daily question both partners answer before either sees the other's.")]) + '</div>')
+     + "<!--nosoon-->" + section("What's in it", "One place for the whole practice.", "Each part shares the same patient record, so nothing is typed twice.",
+        '<div class="grp-h"><h3>In the demo now</h3><span class="pill-t">works with sample data</span></div>' + tabs()
+        + '<div class="grp-h" style="margin-top:34px"><h3>Coming soon</h3></div><div class="soon-row">' + "".join(f'<a href="{h}">{e(t)}</a>' for h, t in [('notes.html', 'AI note drafts'), ('video.html', 'Video and phone sessions'), ('scheduling.html', 'Online booking'), ('scheduling.html', 'Reminders'), ('insurance.html', 'Insurance claims'), ('payments.html', 'Card payments and AutoPay'), ('payments.html', 'Superbills'), ('activity-library.html', 'Programs and the 7-day tracker'), ('switching.html', 'Moving your records')]) + '</div>', "alt") + "<!--/nosoon-->"
      + section("How we protect records", "Built in from the start.", "Everything below is built and tested. None of it is live yet: no real patient information is used until the steps on our privacy page are done.",
-        '<div class="feat-grid">' + "".join(f'<div class="feat">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in [('lock', 'Records stored scrambled', "Notes, forms and messages are encrypted before they're saved."), ('shield', 'Two-step sign-in', 'A password plus a 6-digit code from an app on your phone.'), ('list', 'A record of every access', 'An activity log shows who opened or changed what, and when.'), ('note', "Signed forms can't be quietly changed", 'Each signed form is sealed, and the record check shows if anything changed after signing.'), ('users', 'Each person sees only their part', 'Therapists, patients and each partner in a couple see only what their role allows.'), ('bell', 'Nothing private in reminders', 'Texts and emails never name an exercise, condition or session detail.')]) + '</div>'
+        '<div class="feat-grid">' + "".join(f'<div class="feat">{ico(i)}<h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in [('lock', 'Records stored scrambled', "Notes, forms and messages are encrypted before they're saved."), ('shield', 'Two-step sign-in', 'A password plus a 6-digit code from an app on your phone.'), ('list', 'A record of every access', 'An activity log shows who opened or changed what, and when.'), ('note', "Signed forms can't be quietly changed", 'Each signed form is sealed, and the record check shows if anything changed after signing.'), ('users', 'Each person sees only their part', 'Therapists, patients and each partner in a couple see only what their role allows.'), ('bell', 'Private details stay out of alerts', 'Texts and emails never name an exercise, condition or session detail.')]) + '</div>'
         + '<div style="padding-top:28px"><div class="btn-row"><a class="btn secondary" href="privacy.html">Privacy and safety</a><a class="btn secondary" href="privacy.html#status">Our HIPAA status</a></div></div>', "", "protect")
      + section("Getting started", "Four steps, and we do most of the work.", "", '<ol class="steps4">' + "".join(f'<li><span>{i}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate([
         ("Request early access", "Two minutes. Tell us your practice type and what you use now."), ("Have a 20-minute call", "We walk you through it and answer every question."),
-        ("Bring your records", "We move your patient list and past notes with you, after a signed BAA."), ("Invite your patients", "You choose when. They get a link, no app to install.")], 1)) + '</ol>'
+        ("Bring your records (coming soon)", "We'll move your patient list and past notes with you, after a signed BAA."), ("Invite your patients", "You choose when. They get a link, no app to install.")], 1)) + '</ol>'
         + '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn" href="early-access.html">Get early access</a></div>', "alt")
-     + section("What you can count on", "How we work with you.", "", '<div class="trio">'
-        '<div><strong>Shaped by practice owners</strong><p>Therapists who run their own practices review what we build.</p></div>'
-        '<div><strong>One clear price</strong><p>No per-claim fees, no AI add-on, no charge per reminder.</p></div>'
-        '<div><strong>A person answers</strong><p>Email or call us and you reach the person building it.</p></div></div>')
      + section("Pricing", "$29, $59, $89 or $119 a month.", "You choose by how many patients you see each week. All four plans have the same features.", '<div class="btn-row"><a class="btn secondary" href="pricing.html">See plans and how we compare</a></div>', "alt")
      + section("Questions", "Quick answers.", "", faq([
         ("Is it ready to use with real patients?", "Not yet. It's in development and the demo uses made-up patients. Early-access therapists will be the first to use it with real patients, after the privacy steps on our privacy page are done."),
