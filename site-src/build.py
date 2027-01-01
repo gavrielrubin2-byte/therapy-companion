@@ -284,7 +284,7 @@ MENU = [
      ("Run your practice", [("notes.html", "note", "Notes and AI drafts", "SOAP, DAP, BIRP or your own"), ("scheduling.html", "cal", "Scheduling and reminders", "Booking, forms, secure messages"),
                             ("video.html", "video", "Video, phone and chat", "No app for patients to install"), ("insurance.html", "shield", "Insurance billing", "Coverage checks, claims, payments"),
                             ("payments.html", "card", "Payments", "Cards, AutoPay and superbills"), ("outcomes.html", "chart", "Check-ins and outcomes", "PHQ-9, GAD-7 and more, charted"), ("automations.html", "arrow", "Automations", "Rules that do routine steps for you")]),
-     ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "525 exercises and worksheets"),
+     ("Between sessions and more", [("patients.html", "user", "Patient portal", "This week's exercise and a tracker"), ("activity-library.html", "book", "Activity library", "579 exercises and worksheets"),
                                     ("for-couples.html", "heart", "Couples tools", "Two partners, one case"), ("group-therapy.html", "users", "Group therapy", "2 to 15 patients, one bill each"),
                                     ("privacy.html", "lock", "Privacy and security", "Our honest HIPAA status")]),
   ], ("compare.html", "See how our price compares")),
@@ -477,7 +477,7 @@ def calculator():
 # ---------- tabbed feature switcher (a common pattern on Doxy.me, Jane and SimplePractice; our own content)
 HOME_TABS = [("notes.html", "notes", "note", "Notes", "SOAP, DAP, BIRP or your own format. The note shows what's still empty, saves as you type, and locks when you sign."),
   ("outcomes.html", "outcomes", "chart", "Outcomes", "PHQ-9, GAD-7, PCL-5 and AUDIT-C check-ins, scored for you and charted over time."),
-  ("activity-library.html", "library", "book", "Activity library", "525 exercises and worksheets sorted by condition. Pick one and send it to a patient as homework."),
+  ("activity-library.html", "library", "book", "Activity library", "579 exercises and worksheets sorted by condition. Pick one and send it to a patient as homework."),
   ("patients.html", "patient-home", "user", "What patients see", "Patients sign in to see what you sent them this week, their messages and their next appointment."),
   ("for-couples.html", "couple-space", "heart", "Couples", "Two partners in one case. Each sees only their own items, plus a daily question both answer before seeing the other's.")]
 def tabs():
@@ -492,7 +492,7 @@ page("patients.html", "For patients and couples", "What patients see: this week'
      chero("For patients and couples", "A calm place to do the work between appointments.", "Patients open the portal and see what their therapist suggested for this week. Here's what that looks like.", buttons=False)
      + '<div class="inner">'
      + block("week", "This week's practice", "One clear thing to do, with a way to mark the days they did it.",
-        ["Exercises and worksheets from a 525-activity library", "Programs that open one week at a time", "'Done 4 of the last 7 days' with no streaks to break", "Reminders that just say 'Time for your practice'", "A phone app (soon)"], "exercise", True)
+        ["Exercises and worksheets from a 579-activity library", "Programs that open one week at a time", "'Done 4 of the last 7 days' with no streaks to break", "Reminders that just say 'Time for your practice'", "A phone app (soon)"], "exercise", True)
      + block("support", "When it's hard", "Short, practical steps, and crisis numbers that never disappear.",
         ["Help me right now: steps for cravings, panic, triggers, anger and sleep", "988 and 911 always on screen", "Eight guided audio practices with captions", "Breathing, grounding, body scan and urge surfing", "Not monitored in real time; the patient decides if their therapist is told"], "help-now", True)
      + block("privacy", "Their privacy", "Patients decide who sees what, one answer at a time.",
@@ -586,7 +586,7 @@ PT = [
           ("card", "Payments that collect themselves", "Saved cards and AutoPay with the patient's consent, plus superbills for out-of-network patients.", "payments.html"),
           ("shield", "Insurance without a biller", "Check coverage, send claims from signed notes and see payments posted for you.", "insurance.html"),
           ("video", "Video built in", "Patients click a link. No app, no separate video subscription.", "video.html"),
-          ("book", "Homework ready to assign", "525 exercises and worksheets for couples, anxiety, depression, eating disorders and more, so you don't build them from scratch.", "activity-library.html")],
+          ("book", "Homework ready to assign", "579 exercises and worksheets for couples, anxiety, depression, eating disorders and more, so you don't build them from scratch.", "activity-library.html")],
    story=("A day in your practice", "Tuesday at a solo practice", "Made-up schedule, 6 sessions.", [
           ("Morning check", "8:30 a.m.", "One screen shows today's sessions, unsigned notes, unpaid balances and new messages."),
           ("Patients arrive by link", "9:00 a.m.", "The video waiting room lets you know when each patient joins."),
@@ -794,8 +794,8 @@ FEATURES = [
    control=["Which check-ins each patient gets", "How often they're sent", "Whether patients see their own chart"],
    faqs=[("Does it bill for check-ins?", "You can add the screening code 96127 by hand where insurers pay for it, and turn it off if you don't use it."), ("Do patients see their scores?", "Only if you choose to show them."), ("Can I add my own questionnaire?", "Not yet. The four standard check-ins and the relationship check-in are built in.")],
    related=["notes.html", "activity-library.html", "for-couples.html"]),
- dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="525 exercises and worksheets", img="programs",
-   h1="Homework that's ready when you are.", lede="525 exercises and worksheets for couples, anxiety, depression, eating disorders, trauma, addiction and more, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
+ dict(slug="activity-library.html", kind="phone",  icon="book", name="Activity library", short="579 exercises and worksheets", img="programs",
+   h1="Homework that's ready when you are.", lede="579 exercises and worksheets for couples, anxiety, depression, eating disorders, trauma, addiction and more, sorted by condition and approach. Assign one in two clicks, or a program that opens one week at a time. Available to signed-in therapists.",
    items=[("book", "276 exercises", "Short practices for during the week, each with a simple check-in."), ("note", "249 worksheets", "Fill-in worksheets the patient completes and can share with you."),
           ("list", "Sorted by condition", "Marriage and couples, family and parenting, anxiety, OCD, depression, bipolar and mood swings, psychosis and unusual experiences, eating disorders, picky eating, PTSD and trauma, abuse and relationship safety, self-harm and safety, grief and loss, anger, ADHD, sleep, self-esteem, boundaries and assertiveness, codependency, work stress and burnout, chronic illness and pain, family of origin, kids, LGBTQ+, alcohol, drug use and recovery, emotion skills, CBT skills, mindfulness and relaxation, goals and values, and tools for clinicians."),
           ("arrow", "Programs", "Multi-week programs that open one week at a time."),
@@ -1145,7 +1145,7 @@ document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("cha
 
 # ---------- home
 page("index.html", "Practice software that keeps going after the session",
-     "Scheduling, notes, billing and video, plus 525 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
+     "Scheduling, notes, billing and video, plus 579 exercises and worksheets your patients use during the week. Built with couples therapy in mind.",
      chero("Counseling software for therapists and the patients they help",
            "Your patients spend one hour with you and 167 without you.",
            f"{BRAND} is being built to run your practice and give patients something real to work on between appointments, with couples built in from the start.", img="counselor-today",
