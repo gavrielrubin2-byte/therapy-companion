@@ -1,12 +1,33 @@
 {
- "updated": "2026-12-31T18:50:58.734Z",
+ "updated": "2027-01-01T18:54:05.223Z",
  "since": "2025-01-01",
  "sources": [
   "Federal Register",
   "Congress.gov"
  ],
- "count": 25,
+ "count": 26,
  "items": [
+  {
+   "id": "us-119-hr11635",
+   "source": "Congress.gov",
+   "jurisdiction": "US",
+   "kind": "Bill",
+   "number": "H.R. 11635",
+   "title": "To establish grant programs for coordinated treatment of co-occurring mental health and substance use disorders for individuals affected by arrest, detention, or incarceration, and for other purposes.",
+   "summary": "",
+   "agency": "U.S. Congress",
+   "date": "2026-12-31",
+   "status": "Referred to the House Committee on the Judiciary.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11635",
+   "categories": [
+    "Substance use",
+    "Mental health access",
+    "Funding and grants"
+   ],
+   "licenses": [],
+   "impact": "low",
+   "why": "Affects addiction treatment, coverage and funding."
+  },
   {
    "id": "us-119-s3257",
    "source": "Congress.gov",
@@ -27,23 +48,23 @@
    "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
-   "id": "us-119-hr11475",
+   "id": "us-119-hr11615",
    "source": "Congress.gov",
    "jurisdiction": "US",
    "kind": "Bill",
-   "number": "H.R. 11475",
-   "title": "Cady Housh and Gemesha Thomas Student Suicide Prevention Act of 2026",
+   "number": "H.R. 11615",
+   "title": "Mental Health Matters Act",
    "summary": "",
    "agency": "U.S. Congress",
-   "date": "2026-12-16",
-   "status": "Referred to the Committee on Energy and Commerce, and in addition to the Committee on Education and Workforce, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.",
-   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11475",
+   "date": "2026-12-24",
+   "status": "Referred to the House Committee on Education and Workforce.",
+   "url": "https://www.congress.gov/bill/119th-congress/house-bill/11615",
    "categories": [
-    "Crisis and suicide prevention"
+    "Mental health access"
    ],
    "licenses": [],
    "impact": "low",
-   "why": "Affects crisis services and how you connect patients to them."
+   "why": "Could change access to mental health care, or the programs and coverage that pay for it."
   },
   {
    "id": "us-119-s5993",
